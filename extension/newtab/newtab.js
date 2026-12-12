@@ -1010,8 +1010,13 @@
     return records.length;
   }
 
+  // True while this page writes a restore — the board's own storage listener must not
+  // react to it (it would close Settings mid-restore and hide the summary).
+  let restoringBackup = false;
+
   async function restoreBackup(file, askPassword) {
     const B = window.kept.backup, S = window.kept.store, SS = window.kept.signalstore;
+    const themeKey = LEGACY.LEGACY_THEME_KEY;
     let env;
     try { env = JSON.parse(await file.text()); } catch { throw new Error('This isn’t a Kept backup file.'); }
     const check = B.validate(env);
@@ -1022,37 +1027,57 @@
       if (!pw) throw new Error('Restore cancelled.');
       data = await window.kept.backupCrypto.decrypt(env, pw, crypto.subtle);
     }
-    const dataCheck = B.validateData(data);
+    const dataCheck = B.validateData(data, LEGACY.LEGACY_THEME_KEY);
     if (!dataCheck.ok) throw new Error(dataCheck.error);
 
-    // Everything is checked — now merge (never delete).
-    const merged = B.mergeRecords(await S.getAll(), data.records, S.canonicalKeyOf);
-    for (const r of merged.put) await S.put(r);
-    const sigDeps = { withSignalStore: S.withSignalStore, reqToPromise: S.reqToPromise };
-    const sig = B.mergeSignal(await SS.loadAll(sigDeps), data.signal);
-    const urls = Object.keys(Object.assign({}, sig.dwell, sig.revisits, sig.lastActiveAt));
-    if (urls.length) await SS.save(sigDeps, sig, urls);
-    const settings = B.pickSettings(data.settings || {}, LEGACY.LEGACY_THEME_KEY);
-    if (Object.keys(settings).length) await chrome.storage.local.set(settings);
-    if (settings[LEGACY.LEGACY_THEME_KEY]) { try { localStorage.setItem(LEGACY.LEGACY_THEME_KEY, settings[LEGACY.LEGACY_THEME_KEY]); } catch { /* storage off */ } }
-    await send('backup-restored');
-    const snoozed = data.records.filter((r) => r.snoozeState).length;
-    return { added: merged.added, updated: merged.updated, snoozed, enabled: data.enabled || {} };
+    // Everything is checked — now merge (never delete). The archive lands in ONE
+    // transaction (all or nothing); the SW is told to rebuild whatever happened next.
+    restoringBackup = true;
+    try {
+      const merged = B.mergeRecords(await S.getAll(), data.records, S.canonicalKeyOf);
+      await S.putMany(merged.put);
+      const sigDeps = { withSignalStore: S.withSignalStore, reqToPromise: S.reqToPromise };
+      const sig = B.mergeSignal(await SS.loadAll(sigDeps), data.signal);
+      const urls = Object.keys(Object.assign({}, sig.dwell, sig.revisits, sig.lastActiveAt));
+      if (urls.length) await SS.save(sigDeps, sig, urls);
+      const here = await chrome.storage.local.get(B.SETTINGS_KEYS(themeKey));
+      const settings = B.mergeSettings(here, B.pickSettings(data.settings || {}, themeKey), themeKey);
+      if (Object.keys(settings).length) await chrome.storage.local.set(settings);
+      if (settings[themeKey]) { try { localStorage.setItem(themeKey, settings[themeKey]); } catch { /* storage off */ } }
+      const snoozed = merged.put.filter((r) => r.snoozeState === 'snoozed').length;
+      return { added: merged.added, updated: merged.updated, snoozed, enabled: data.enabled || {} };
+    } finally {
+      await send('backup-restored');
+      // Re-read the restored board while still flagged: the listener then finds the stored
+      // layout already showing, so a late storage event can't close Settings.
+      await loadAndRender();
+      restoringBackup = false;
+    }
   }
 
-  // What the backup had on, offered — never switched on silently (each needs this copy's grant).
-  function offerEnabled(container, enabled) {
+  // What the backup had on and this copy doesn't, offered — never switched on silently
+  // (each needs this copy's own grant). A button only shows ✓ once actually granted.
+  async function offerEnabled(container, enabled) {
+    const local = await chrome.storage.local.get(['autoEnabled', WEATHER_KEY]);
+    const has = (perm) => new Promise((res) => chrome.permissions.contains(perm, (r) => res(!chrome.runtime.lastError && !!r)));
     const offers = [];
-    if (enabled.auto) offers.push(['Turn on auto-let-go', (done) => chrome.permissions.request({ origins: ['<all_urls>'] }, (g) => { if (g) send('auto-enable').then(done); })]);
-    if (enabled.bookmarks) offers.push(['Allow bookmarks in recall', (done) => grantPermissionThenAdd('bookmarks', done)]);
-    if (enabled.weather) offers.push(['Allow weather', (done) => chrome.permissions.request({ origins: WEATHER_ORIGINS }, () => { done(); renderToday(); })]);
-    if (!offers.length && !enabled.semantic) return;
+    if (enabled.auto && local.autoEnabled !== true) {
+      offers.push(['Turn on auto-let-go', (done) => chrome.permissions.request({ origins: ['<all_urls>'] }, (g) => {
+        if (chrome.runtime.lastError || !g) { done(false); return; }
+        send('auto-enable').then(() => done(true));
+      })]);
+    }
+    if (enabled.bookmarks && !(await has({ permissions: ['bookmarks'] }))) offers.push(['Allow bookmarks in recall', (done) => grantPermissionThenAdd('bookmarks', done)]);
+    if (enabled.weather && !(await has({ origins: WEATHER_ORIGINS }))) {
+      offers.push(['Allow weather', (done) => chrome.permissions.request({ origins: WEATHER_ORIGINS }, (g) => { const ok = !chrome.runtime.lastError && !!g; done(ok); if (ok) renderToday(); })]);
+    }
+    if (!offers.length && !enabled.semantic) return;   // nothing the backup had on is missing here (already on)
     const p = document.createElement('p'); p.className = 'muted backup-offers';
     p.textContent = 'The backup had these on: ';
     for (const [label, run] of offers) {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'link'; b.textContent = label;
-      b.addEventListener('click', () => run(() => { b.disabled = true; b.textContent = label + ' ✓'; }));
-      p.appendChild(b);
+      const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'link'; btn.textContent = label;
+      btn.addEventListener('click', () => run((ok) => { if (!ok) return; btn.disabled = true; btn.textContent = label + ' ✓'; }));
+      p.appendChild(btn);
     }
     if (enabled.semantic) p.appendChild(document.createTextNode(' · switch on Recall by meaning above to rebuild it.'));
     container.appendChild(p);
@@ -1062,8 +1087,10 @@
     const g = settingsGroup('Backup');
     const row = document.createElement('div'); row.className = 'backup-row';
     const pw = document.createElement('input'); pw.type = 'password'; pw.placeholder = 'Password (optional)'; pw.autocomplete = 'new-password'; pw.setAttribute('aria-label', 'Backup password (optional)');
+    const pw2 = document.createElement('input'); pw2.type = 'password'; pw2.placeholder = 'Confirm password'; pw2.autocomplete = 'new-password'; pw2.setAttribute('aria-label', 'Confirm password'); pw2.hidden = true;
     const save = document.createElement('button'); save.type = 'button'; save.className = 'link'; save.textContent = 'Back up now';
-    row.append(pw, save);
+    row.append(pw, pw2, save);
+    pw.addEventListener('input', () => { pw2.hidden = !pw.value; if (!pw.value) pw2.value = ''; });
     const note = document.createElement('p'); note.className = 'muted';
     note.textContent = 'Without a password the file is readable; it holds the text of pages you let go.';
     const restore = document.createElement('button'); restore.type = 'button'; restore.className = 'link'; restore.textContent = 'Restore from a backup…';
@@ -1072,8 +1099,10 @@
     g.append(row, note, restore, file, msg); container.appendChild(g);
 
     save.addEventListener('click', () => {
+      // A typo in an encrypted backup's password would make it unrecoverable: ask twice.
+      if (pw.value && pw.value !== pw2.value) { msg.textContent = 'The passwords don’t match.'; return; }
       save.disabled = true; msg.textContent = 'Preparing your backup…';
-      exportBackup(pw.value).then((n) => { msg.textContent = `Saved a backup of ${n} pages.`; pw.value = ''; })
+      exportBackup(pw.value).then((n) => { msg.textContent = `Saved a backup of ${n} pages.`; pw.value = ''; pw2.value = ''; pw2.hidden = true; })
         .catch(() => { msg.textContent = 'Couldn’t make the backup.'; })
         .then(() => { save.disabled = false; });
     });
@@ -1083,13 +1112,14 @@
       file.value = '';
       if (!f) return;
       const ask = () => Promise.resolve(window.prompt('This backup is password-protected. Password:') || '');
+      const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
       msg.textContent = 'Restoring…';
       restoreBackup(f, ask).then((r) => {
-        const parts = [`${r.added} new pages`, `${r.updated} updated`];
-        if (r.snoozed) parts.push(`${r.snoozed} snoozes`);
+        const parts = [plural(r.added, 'new page'), `${r.updated} updated`];
+        if (r.snoozed) parts.push(plural(r.snoozed, 'snooze'));
         msg.textContent = `Restored ${parts.join(', ')}, your board and settings.`;
         offerEnabled(g, r.enabled);
-        loadAndRender(); renderToday();   // re-read the restored board layout
+        renderToday();
       }).catch((e) => { msg.textContent = e && e.message ? e.message : 'Couldn’t restore that file.'; });
     });
   }
@@ -2269,7 +2299,7 @@
   // Another board tab edited the config — converge so this tab doesn't show stale
   // state. Don't yank the board out from under an active edit; skip our own writes.
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area !== 'local' || !changes.boardConfig) return;
+    if (area !== 'local' || !changes.boardConfig || restoringBackup) return;   // our own restore re-reads the board itself
     const next = changes.boardConfig.newValue;
     if (!next || !Array.isArray(next.panels) || editing || boardBusy) return;
     if (JSON.stringify(next) === JSON.stringify(config)) return;

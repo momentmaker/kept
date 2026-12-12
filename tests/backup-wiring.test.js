@@ -61,3 +61,36 @@ test('the summary offers what the backup had on — nothing switches on by itsel
   assert.doesNotMatch(body, /send\('auto-enable'\)/);
   assert.match(nt, /function offerEnabled\(/);
 });
+
+test('I1: the board ignores its own restore write — the summary and offers stay on screen', () => {
+  const at = nt.indexOf("if (area !== 'local' || !changes.boardConfig");
+  assert.match(nt.slice(at, at + 200), /restoringBackup/);
+  const body = nt.slice(nt.indexOf('async function restoreBackup('), nt.indexOf('function offerEnabled('));
+  assert.match(body, /restoringBackup = true;/);
+  assert.match(body, /finally \{[\s\S]*restoringBackup = false;/);
+  // the board re-reads the restored layout BEFORE the flag clears, so a late storage event matches and is ignored
+  const fin = body.slice(body.indexOf('finally {'));
+  assert.ok(fin.indexOf('await loadAndRender()') >= 0 && fin.indexOf('await loadAndRender()') < fin.indexOf('restoringBackup = false;'));
+});
+
+test('I2/I3/I4: restore validates settings, writes the archive in one transaction, merges settings, and always tells the SW', () => {
+  const body = nt.slice(nt.indexOf('async function restoreBackup('), nt.indexOf('function offerEnabled('));
+  assert.match(body, /B\.validateData\(data, LEGACY\.LEGACY_THEME_KEY\)/);
+  assert.match(body, /S\.putMany\(merged\.put\)/);
+  assert.doesNotMatch(body, /S\.put\(r\)/);
+  assert.match(body, /B\.mergeSettings\(/);
+  assert.match(body, /finally \{[\s\S]*send\('backup-restored'\)/);
+});
+
+test('I6: an encrypted backup asks for the password twice', () => {
+  assert.match(nt, /Confirm password/);
+  assert.match(nt, /The passwords don’t match\./);
+});
+
+test('offers only mark ✓ when granted, and skip what this copy already has on; the summary counts honestly', () => {
+  const offer = nt.slice(nt.indexOf('function offerEnabled('), nt.indexOf('function buildBackupGroup('));
+  assert.match(offer, /run\(\(ok\) => \{ if \(!ok\) return;/);
+  assert.match(offer, /already/);
+  const body = nt.slice(nt.indexOf('async function restoreBackup('), nt.indexOf('function offerEnabled('));
+  assert.match(body, /merged\.put\.filter\(\(r\) => r\.snoozeState === 'snoozed'\)/);
+});

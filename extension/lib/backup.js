@@ -34,11 +34,50 @@
     return validateData(obj.data);
   }
 
-  function validateData(d) {
+  // Every field the archive or the service worker relies on must have the right type —
+  // a damaged file is refused before anything is written.
+  function recordOk(r) {
+    if (!isObj(r) || typeof r.id !== 'string' || !r.id || typeof r.url !== 'string' || !Number.isFinite(r.timestamp)) return false;
+    if (r.returnAt != null && !Number.isFinite(r.returnAt)) return false;
+    if (r.snoozeState != null && typeof r.snoozeState !== 'string') return false;
+    if (r.siblings != null && !Array.isArray(r.siblings)) return false;
+    for (const f of ['title', 'content', 'excerpt', 'host']) if (r[f] != null && typeof r[f] !== 'string') return false;
+    return true;
+  }
+
+  function settingsOk(s, themeKey) {
+    if (s.boardConfig !== undefined && !(isObj(s.boardConfig) && Array.isArray(s.boardConfig.panels))) return false;
+    if (s.userBlocklist !== undefined && !(Array.isArray(s.userBlocklist) && s.userBlocklist.every((x) => typeof x === 'string'))) return false;
+    if (s.protection !== undefined && !isObj(s.protection)) return false;
+    if (s.autoEagerness !== undefined && typeof s.autoEagerness !== 'string') return false;
+    if (themeKey && s[themeKey] !== undefined && typeof s[themeKey] !== 'string') return false;
+    if (s.weather !== undefined && !(isObj(s.weather) && Number.isFinite(s.weather.lat) && Number.isFinite(s.weather.lon))) return false;
+    if (s.scratchpad !== undefined && !(isObj(s.scratchpad) && typeof s.scratchpad.text === 'string')) return false;
+    return true;
+  }
+
+  function validateData(d, themeKey) {
     const bad = { ok: false, error: 'This backup file is damaged.' };
     if (!isObj(d) || !Array.isArray(d.records) || !isObj(d.signal) || !isObj(d.settings)) return bad;
-    for (const r of d.records) if (!isObj(r) || typeof r.url !== 'string' || !Number.isFinite(r.timestamp)) return bad;
+    if (!d.records.every(recordOk)) return bad;
+    if (!settingsOk(d.settings, themeKey)) return bad;
     return { ok: true, error: '' };
+  }
+
+  // Settings merge: the board as you left it (layout, theme, eagerness, weather) comes
+  // from the backup; the never-touch list and protected sites unite; the newer note wins.
+  // A key the backup doesn't have is left alone here.
+  function mergeSettings(here, back, themeKey) {
+    const h = here || {}, b = back || {};
+    const out = {};
+    for (const k of ['boardConfig', themeKey, 'autoEagerness', 'weather']) if (b[k] !== undefined) out[k] = b[k];
+    if (b.userBlocklist !== undefined) out.userBlocklist = [...new Set([].concat(h.userBlocklist || [], b.userBlocklist))];
+    if (b.protection !== undefined) out.protection = Object.assign({}, h.protection || {}, b.protection);
+    if (b.scratchpad !== undefined) {
+      const hs = h.scratchpad, bs = b.scratchpad;
+      out.scratchpad = (hs && (hs.savedAt || 0) > (bs.savedAt || 0)) ? hs : bs;
+    }
+    return out;
   }
 
   function mergeRecords(existing, incoming, keyOf) {
@@ -78,7 +117,7 @@
     return out;
   }
 
-  const api = { VERSION, FORMAT, SETTINGS_KEYS, build, validate, validateData, mergeRecords, mergeSignal, pickSettings };
+  const api = { VERSION, FORMAT, SETTINGS_KEYS, build, validate, validateData, mergeRecords, mergeSignal, pickSettings, mergeSettings };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.kept = Object.assign(root.kept || {}, { backup: api });
 })(typeof self !== 'undefined' ? self : globalThis);

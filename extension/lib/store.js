@@ -176,6 +176,22 @@
     );
   }
 
+  // All-or-nothing batch write (backup restore): one readwrite transaction; any bad
+  // record or quota failure aborts it, so none of the batch lands.
+  async function putMany(records) {
+    const rows = (records || []).map(normalize);
+    if (!rows.length) return 0;
+    const db = await openDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE, 'readwrite');
+      const os = tx.objectStore(STORE);
+      tx.oncomplete = () => resolve(rows.length);
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error || new Error('putMany aborted'));
+      try { for (const r of rows) os.put(r); } catch (e) { try { tx.abort(); } catch { /* already done */ } reject(e); }
+    });
+  }
+
   function get(id) {
     return withStore('readonly', (s) => reqToPromise(s.get(id)));
   }
@@ -376,7 +392,7 @@
   const withSignalStore = (mode, fn) => withNamedStore(SIGNAL_STORE, mode, fn);
 
   const api = {
-    reset, openDB, put, get, getAll, listRecent, listMetaRecent, getByDomain, getByCanonicalKey,
+    reset, openDB, put, putMany, get, getAll, listRecent, listMetaRecent, getByDomain, getByCanonicalKey,
     remove, deleteByDomain, touch, allIds, totalBytes, prune, quotaPrune, shouldPrune,
     withQuotaRetry, count, scrubSibling, scrubSiblings, backfillCanonicalKeys,
     withVectorStore, withSignalStore, reqToPromise, canonicalKeyOf,

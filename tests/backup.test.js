@@ -60,3 +60,42 @@ test('pickSettings carries only the allowlist — never autoEnabled or semanticE
   assert.deepEqual(Object.keys(out).sort(), ['autoEagerness', 'boardConfig', 'protection', 'scratchpad', 'theme-x', 'userBlocklist', 'weather']);
   assert.deepEqual(K.SETTINGS_KEYS('theme-x').includes('autoEnabled'), false);
 });
+
+const good = () => ({ records: [{ id: 'r', url: 'https://a.example/', timestamp: 1 }], signal: {}, settings: {} });
+
+test('validateData refuses records the archive can\'t safely store (Review Focus 1)', () => {
+  const bad = (rec) => { const d = good(); d.records = [rec]; return K.validateData(d).ok; };
+  assert.equal(bad({ url: 'https://a.example/', timestamp: 1 }), false);                       // no id
+  assert.equal(bad({ id: { x: 1 }, url: 'https://a.example/', timestamp: 1 }), false);         // non-key id
+  assert.equal(bad({ id: 'r', url: 'https://a.example/', timestamp: 1, returnAt: 'soon' }), false);
+  assert.equal(bad({ id: 'r', url: 'https://a.example/', timestamp: 1, snoozeState: 7 }), false);
+  assert.equal(bad({ id: 'r', url: 'https://a.example/', timestamp: 1, siblings: 'x' }), false);
+  assert.equal(bad({ id: 'r', url: 'https://a.example/', timestamp: 1, snoozeState: null, siblings: [], returnAt: 9 }), true);
+});
+
+test('validateData refuses settings with a broken shape (a damaged file is refused before any write)', () => {
+  const withSettings = (s) => { const d = good(); d.settings = s; return K.validateData(d, 'theme-x').ok; };
+  assert.equal(withSettings({ boardConfig: { panels: 'x' } }), false);
+  assert.equal(withSettings({ userBlocklist: { a: 1 } }), false);
+  assert.equal(withSettings({ userBlocklist: ['a.com', 3] }), false);
+  assert.equal(withSettings({ protection: ['a.com'] }), false);
+  assert.equal(withSettings({ autoEagerness: 3 }), false);
+  assert.equal(withSettings({ 'theme-x': {} }), false);
+  assert.equal(withSettings({ weather: { city: 'X', lat: 'n', lon: 1 } }), false);
+  assert.equal(withSettings({ scratchpad: { text: 5 } }), false);
+  assert.equal(withSettings({ boardConfig: { panels: [] }, userBlocklist: ['a.com'], protection: { 'a.com': true }, autoEagerness: 'bold', 'theme-x': 'star', weather: { city: 'X', lat: 1, lon: 2, unit: 'celsius' }, scratchpad: { text: 'hi', savedAt: 1 } }), true);
+});
+
+test('mergeSettings: layout/theme/eagerness/weather from the backup; never-touch + protection unite; the newer note wins', () => {
+  const here = { boardConfig: { panels: ['here'] }, userBlocklist: ['mine.com', 'both.com'], protection: { 'p1.com': true }, scratchpad: { text: 'newer here', savedAt: 200 }, autoEagerness: 'timid' };
+  const back = { boardConfig: { panels: ['back'] }, userBlocklist: ['both.com', 'theirs.com'], protection: { 'p2.com': true }, scratchpad: { text: 'older backup', savedAt: 100 }, autoEagerness: 'bold', weather: { city: 'X', lat: 1, lon: 2 } };
+  const m = K.mergeSettings(here, back, 'theme-x');
+  assert.deepEqual(m.boardConfig, { panels: ['back'] });
+  assert.equal(m.autoEagerness, 'bold');
+  assert.deepEqual(m.weather, { city: 'X', lat: 1, lon: 2 });
+  assert.deepEqual(m.userBlocklist.slice().sort(), ['both.com', 'mine.com', 'theirs.com']);
+  assert.deepEqual(m.protection, { 'p1.com': true, 'p2.com': true });
+  assert.equal(m.scratchpad.text, 'newer here');
+  assert.equal(K.mergeSettings({ scratchpad: { text: 'a', savedAt: 1 } }, { scratchpad: { text: 'b', savedAt: 2 } }, 't').scratchpad.text, 'b');
+  assert.equal('theme-x' in K.mergeSettings(here, back, 'theme-x'), false);   // absent in the backup → untouched here
+});

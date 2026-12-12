@@ -9,8 +9,20 @@
 
   const ITERATIONS = 310000;
   const FAIL = 'Wrong password, or the backup file is damaged.';
-  const toB64 = (u8) => { let s = ''; for (let i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]); return btoa(s); };
-  const fromB64 = (b64) => { const s = atob(b64); const u8 = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u8[i] = s.charCodeAt(i); return u8; };
+  // Chunked: building the binary string one character at a time costs ~40 bytes per
+  // input byte (gigabytes for a large archive); 32 KB chunks keep it near linear.
+  const CHUNK = 0x8000;
+  const toB64 = (u8) => {
+    const parts = [];
+    for (let i = 0; i < u8.length; i += CHUNK) parts.push(String.fromCharCode.apply(null, u8.subarray(i, i + CHUNK)));
+    return btoa(parts.join(''));
+  };
+  const fromB64 = (b64) => {
+    const s = atob(b64);
+    const u8 = new Uint8Array(s.length);
+    for (let i = 0; i < s.length; i++) u8[i] = s.charCodeAt(i);
+    return u8;
+  };
 
   async function keyFrom(password, salt, iterations, subtle) {
     const base = await subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
@@ -36,7 +48,7 @@
     }
   }
 
-  const api = { encrypt, decrypt, ITERATIONS };
+  const api = { encrypt, decrypt, ITERATIONS, _toB64: toB64, _fromB64: fromB64 };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.kept = Object.assign(root.kept || {}, { backupCrypto: api });
 })(typeof self !== 'undefined' ? self : globalThis);

@@ -28,3 +28,12 @@ test('salt and iv are fresh for every backup', async () => {
   assert.notEqual(a.kdf.salt, b.kdf.salt);
   assert.notEqual(a.cipher.iv, b.cipher.iv);
 });
+
+test('base64 helpers round-trip large buffers in chunks (no per-byte string building)', () => {
+  const big = new Uint8Array(300000);
+  for (let i = 0; i < big.length; i += 65536) globalThis.crypto.getRandomValues(big.subarray(i, Math.min(i + 65536, big.length)));
+  const back = C._fromB64(C._toB64(big));
+  assert.equal(back.length, big.length);
+  assert.deepEqual(Buffer.from(back), Buffer.from(big));
+  assert.equal(C._toB64(big), Buffer.from(big).toString('base64'));
+});
