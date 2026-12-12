@@ -26,3 +26,22 @@ test('scratchpad: one local note, capped, autosaved, never sent', () => {
   const body = nt.slice(at, nt.indexOf('registerPanelType(', at + 10));
   assert.doesNotMatch(body, /fetch\(|send\(/);
 });
+
+test('today line: composed, fed by snooze + summary + cached weather; weather only after a city is saved', () => {
+  const html = read('extension/newtab/newtab.html');
+  assert.match(html, /id="board-today"/);
+  assert.ok(html.indexOf('../lib/weather.js') < html.indexOf('src="newtab.js"'));
+  assert.ok(html.indexOf('../lib/today.js') < html.indexOf('src="newtab.js"'));
+  assert.match(nt, /function renderToday\(/);
+  assert.match(nt, /window\.kept\.today\.compose\(/);
+  assert.match(nt, /cacheKey: 'panel:weather'/);
+  assert.match(nt, /const WEATHER_KEY = 'weather';/);
+  assert.match(nt, /if \(!w \|\| !Number\.isFinite\(w\.lat\)\)/);
+});
+
+test('weather setting asks for the two Open-Meteo hosts in-gesture and discloses what it sends', () => {
+  assert.match(nt, /function buildWeatherGroup\(/);
+  assert.match(nt, /https:\/\/geocoding-api\.open-meteo\.com\/\*/);
+  assert.match(nt, /https:\/\/api\.open-meteo\.com\/\*/);
+  assert.match(nt, /fetches open-meteo\.com · sees your IP \+ the city’s rough location/);
+});

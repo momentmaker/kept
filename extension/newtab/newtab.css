@@ -668,3 +668,8 @@ body[data-mood="night"] .panel-empty { --empty-glow: rgba(150, 135, 190, 0.20); 
 .panel[data-type="scratchpad"] .panel-title::before { background: var(--muted); }
 .scratchpad { width: 100%; min-height: 140px; resize: vertical; border: none; background: transparent; color: var(--ink); font: inherit; line-height: 1.5; outline: none; }
 .scratch-status { font-size: 11px; display: block; height: 14px; }
+
+/* The "today" line (spec §3.3) — sits under the date, same quiet register. */
+.board-today { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
+.weather-row { display: flex; gap: 10px; align-items: center; }
+.weather-row input { flex: 1; min-width: 0; }

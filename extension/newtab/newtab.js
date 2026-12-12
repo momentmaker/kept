@@ -399,6 +399,7 @@
     });
   }
   const boardSub = document.getElementById('board-sub');
+  const boardToday = document.getElementById('board-today');
   const oneLineEl = document.getElementById('board-oneline');
 
   let config = { panels: [], minimalMode: false };
@@ -925,11 +926,63 @@
     });
   }
 
+  // Weather (spec §3.3): a city you type, looked up once; the two Open-Meteo hosts are
+  // requested in-gesture on save. Clearing the field removes the setting.
+  function buildWeatherGroup(container) {
+    const W = window.kept.weather;
+    const g = settingsGroup('Weather');
+    const row = document.createElement('div'); row.className = 'weather-row';
+    const input = document.createElement('input'); input.type = 'text'; input.placeholder = 'Your city'; input.setAttribute('aria-label', 'City for weather');
+    const save = document.createElement('button'); save.type = 'button'; save.className = 'link'; save.textContent = 'Save';
+    const unitBtn = document.createElement('button'); unitBtn.type = 'button'; unitBtn.className = 'link';
+    const msg = document.createElement('p'); msg.className = 'muted';
+    const note = document.createElement('p'); note.className = 'muted';
+    note.textContent = 'fetches open-meteo.com · sees your IP + the city’s rough location';
+    row.append(input, save, unitBtn); g.append(row, msg, note); container.appendChild(g);
+
+    let current = null;
+    const drawUnit = () => { unitBtn.textContent = (current && current.unit === 'fahrenheit') ? '°F' : '°C'; unitBtn.hidden = !current; };
+    chrome.storage.local.get(WEATHER_KEY).then((o) => { current = o[WEATHER_KEY] || null; input.value = current ? current.city : ''; drawUnit(); }).catch(() => {});
+
+    unitBtn.addEventListener('click', () => {
+      if (!current) return;
+      current = Object.assign({}, current, { unit: current.unit === 'fahrenheit' ? 'celsius' : 'fahrenheit' });
+      chrome.storage.local.set({ [WEATHER_KEY]: current }).then(() => { chrome.storage.local.remove('panel:weather'); drawUnit(); renderToday(); });
+    });
+
+    save.addEventListener('click', () => {
+      const city = input.value.trim();
+      if (!city) {
+        current = null;
+        chrome.storage.local.remove([WEATHER_KEY, 'panel:weather']).then(() => { drawUnit(); msg.textContent = 'Weather off.'; renderToday(); });
+        return;
+      }
+      // Request first, synchronously in the click (gesture), then look the city up.
+      chrome.permissions.request({ origins: ['https://geocoding-api.open-meteo.com/*', 'https://api.open-meteo.com/*'] }, (granted) => {
+        if (chrome.runtime.lastError || !granted) { msg.textContent = 'Kept needs access to open-meteo.com to show weather.'; return; }
+        msg.textContent = 'Looking up…';
+        fetch(W.geocodeUrl(city), { credentials: 'omit', referrerPolicy: 'no-referrer' })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((json) => {
+            const hit = W.parseGeocode(json);
+            if (!hit) { msg.textContent = `Couldn’t find “${city}”.`; return; }
+            current = { city: hit.city || city, lat: hit.lat, lon: hit.lon, unit: (current && current.unit) || W.defaultUnit(navigator.language) };
+            return chrome.storage.local.set({ [WEATHER_KEY]: current }).then(() => {
+              chrome.storage.local.remove('panel:weather');
+              input.value = current.city; msg.textContent = `Weather for ${current.city}.`; drawUnit(); renderToday();
+            });
+          })
+          .catch(() => { msg.textContent = 'Couldn’t reach open-meteo.com.'; });
+      });
+    });
+  }
+
   function buildSettingsGroups(container) {
     buildThemeControl(container);
     buildAutoGroup(container);
     buildSemanticGroup(container);
     buildBookmarksGroup(container);
+    buildWeatherGroup(container);
     buildNeverTouchGroup(container);
     buildBoardGroup(container);
     buildLegendGroup(container);
@@ -1000,6 +1053,33 @@
     let date = '';
     try { date = new Date().toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' }); } catch (e) { /* locale */ }
     boardSub.textContent = date ? `${date} · ${m.line}` : m.line;
+  }
+
+  // The "today" line (spec §3.3): weather (only once a city is saved), what's coming
+  // back today, what auto-let-go cleared this week — each part only when it has
+  // something to say. Nothing to say → the line hides.
+  const WEATHER_KEY = 'weather';
+  function weatherNow() {
+    return chrome.storage.local.get(WEATHER_KEY).then((o) => {
+      const w = o[WEATHER_KEY];
+      if (!w || !Number.isFinite(w.lat)) return '';
+      const W = window.kept.weather;
+      return broker.load({ cacheKey: 'panel:weather', url: W.forecastUrl(w), ttlMs: 30 * 60 * 1000, parse: (txt) => W.parse(JSON.parse(txt)) })
+        .then((r) => W.line(r && r.value, w.unit)).catch(() => '');
+    }).catch(() => '');
+  }
+  function renderToday() {
+    if (!boardToday) return;
+    const midnight = (() => { const d = new Date(); d.setHours(24, 0, 0, 0); return d.getTime(); })();
+    Promise.all([
+      weatherNow(),
+      send('snooze-list').then((r) => ((r && r.snoozed) || []).filter((s) => s.returnAt && s.returnAt < midnight).length).catch(() => 0),
+      send('auto-summary').then((r) => (r && r.enabled ? (r.week || 0) : 0)).catch(() => 0),
+    ]).then(([weather, comingBack, letGoThisWeek]) => {
+      const text = window.kept.today.compose({ weather, comingBack, letGoThisWeek });
+      boardToday.textContent = text;
+      boardToday.hidden = !text;
+    });
   }
 
   // --- ambient one-line (U6) ----------------------------------------------
@@ -1774,6 +1854,7 @@
   }
 
   renderMasthead();   // greet the hour (U4)
+  renderToday();      // the quiet "today" line under the date (spec §3.3)
   editBtn.textContent = ''; editBtn.append(icon('pencil'));   // U1: iconify the edit affordance
   editBtn.setAttribute('aria-label', 'Edit board'); editBtn.title = 'Edit board';
   editBtn.addEventListener('click', () => { editing = !editing; renderBoard(); });
