@@ -675,3 +675,8 @@ body[data-mood="night"] .panel-empty { --empty-glow: rgba(150, 135, 190, 0.20); 
 .weather-row input { flex: 1; min-width: 0; }
 .bm-dead-row { display: flex; align-items: center; gap: 8px; }
 .bm-dead-row .bm-row { flex: 1; min-width: 0; }
+
+/* Backup (spec 2026-12-12-backup-restore) */
+.backup-row { display: flex; gap: 10px; align-items: center; }
+.backup-row input { flex: 1; min-width: 0; }
+.backup-offers .link { margin-left: 8px; }

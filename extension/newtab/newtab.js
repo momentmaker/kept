@@ -981,12 +981,126 @@
     });
   }
 
+  // --- Backup & restore (spec 2026-12-12-backup-restore) ---------------------
+  // Runs here, in the board page: same origin as the SW, so it reads and writes Kept's
+  // IndexedDB directly (no 20 MB message). Restore merges and never deletes.
+  const dateStamp = () => new Date().toISOString().slice(0, 10);
+
+  async function exportBackup(password) {
+    const B = window.kept.backup, S = window.kept.store, SS = window.kept.signalstore;
+    const sigDeps = { withSignalStore: S.withSignalStore, reqToPromise: S.reqToPromise };
+    const themeKey = LEGACY.LEGACY_THEME_KEY;
+    const [records, signal, all, bmGranted] = await Promise.all([
+      S.getAll(), SS.loadAll(sigDeps),
+      chrome.storage.local.get(B.SETTINGS_KEYS(themeKey).concat(['autoEnabled', 'semanticEnabled'])),
+      chrome.permissions.contains({ permissions: ['bookmarks'] }).catch(() => false),
+    ]);
+    const enabled = { auto: all.autoEnabled === true, semantic: all.semanticEnabled === true, bookmarks: !!bmGranted, weather: !!all.weather };
+    let env = B.build({ records, signal, settings: B.pickSettings(all, themeKey), enabled, now: Date.now() });
+    if (password) {
+      const sealed = await window.kept.backupCrypto.encrypt(env.data, password, crypto.subtle, (a) => crypto.getRandomValues(a));
+      env = Object.assign({}, env, { encrypted: true }, sealed);
+    }
+    const blob = new Blob([JSON.stringify(env)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = `kept-backup-${dateStamp()}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    return records.length;
+  }
+
+  async function restoreBackup(file, askPassword) {
+    const B = window.kept.backup, S = window.kept.store, SS = window.kept.signalstore;
+    let env;
+    try { env = JSON.parse(await file.text()); } catch { throw new Error('This isn’t a Kept backup file.'); }
+    const check = B.validate(env);
+    if (!check.ok) throw new Error(check.error);
+    let data = env.data;
+    if (env.encrypted) {
+      const pw = await askPassword();
+      if (!pw) throw new Error('Restore cancelled.');
+      data = await window.kept.backupCrypto.decrypt(env, pw, crypto.subtle);
+    }
+    const dataCheck = B.validateData(data);
+    if (!dataCheck.ok) throw new Error(dataCheck.error);
+
+    // Everything is checked — now merge (never delete).
+    const merged = B.mergeRecords(await S.getAll(), data.records, S.canonicalKeyOf);
+    for (const r of merged.put) await S.put(r);
+    const sigDeps = { withSignalStore: S.withSignalStore, reqToPromise: S.reqToPromise };
+    const sig = B.mergeSignal(await SS.loadAll(sigDeps), data.signal);
+    const urls = Object.keys(Object.assign({}, sig.dwell, sig.revisits, sig.lastActiveAt));
+    if (urls.length) await SS.save(sigDeps, sig, urls);
+    const settings = B.pickSettings(data.settings || {}, LEGACY.LEGACY_THEME_KEY);
+    if (Object.keys(settings).length) await chrome.storage.local.set(settings);
+    if (settings[LEGACY.LEGACY_THEME_KEY]) { try { localStorage.setItem(LEGACY.LEGACY_THEME_KEY, settings[LEGACY.LEGACY_THEME_KEY]); } catch { /* storage off */ } }
+    await send('backup-restored');
+    const snoozed = data.records.filter((r) => r.snoozeState).length;
+    return { added: merged.added, updated: merged.updated, snoozed, enabled: data.enabled || {} };
+  }
+
+  // What the backup had on, offered — never switched on silently (each needs this copy's grant).
+  function offerEnabled(container, enabled) {
+    const offers = [];
+    if (enabled.auto) offers.push(['Turn on auto-let-go', (done) => chrome.permissions.request({ origins: ['<all_urls>'] }, (g) => { if (g) send('auto-enable').then(done); })]);
+    if (enabled.bookmarks) offers.push(['Allow bookmarks in recall', (done) => grantPermissionThenAdd('bookmarks', done)]);
+    if (enabled.weather) offers.push(['Allow weather', (done) => chrome.permissions.request({ origins: WEATHER_ORIGINS }, () => { done(); renderToday(); })]);
+    if (!offers.length && !enabled.semantic) return;
+    const p = document.createElement('p'); p.className = 'muted backup-offers';
+    p.textContent = 'The backup had these on: ';
+    for (const [label, run] of offers) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'link'; b.textContent = label;
+      b.addEventListener('click', () => run(() => { b.disabled = true; b.textContent = label + ' ✓'; }));
+      p.appendChild(b);
+    }
+    if (enabled.semantic) p.appendChild(document.createTextNode(' · switch on Recall by meaning above to rebuild it.'));
+    container.appendChild(p);
+  }
+
+  function buildBackupGroup(container) {
+    const g = settingsGroup('Backup');
+    const row = document.createElement('div'); row.className = 'backup-row';
+    const pw = document.createElement('input'); pw.type = 'password'; pw.placeholder = 'Password (optional)'; pw.autocomplete = 'new-password'; pw.setAttribute('aria-label', 'Backup password (optional)');
+    const save = document.createElement('button'); save.type = 'button'; save.className = 'link'; save.textContent = 'Back up now';
+    row.append(pw, save);
+    const note = document.createElement('p'); note.className = 'muted';
+    note.textContent = 'Without a password the file is readable; it holds the text of pages you let go.';
+    const restore = document.createElement('button'); restore.type = 'button'; restore.className = 'link'; restore.textContent = 'Restore from a backup…';
+    const file = document.createElement('input'); file.type = 'file'; file.accept = '.json,application/json'; file.hidden = true;
+    const msg = document.createElement('p'); msg.className = 'muted';
+    g.append(row, note, restore, file, msg); container.appendChild(g);
+
+    save.addEventListener('click', () => {
+      save.disabled = true; msg.textContent = 'Preparing your backup…';
+      exportBackup(pw.value).then((n) => { msg.textContent = `Saved a backup of ${n} pages.`; pw.value = ''; })
+        .catch(() => { msg.textContent = 'Couldn’t make the backup.'; })
+        .then(() => { save.disabled = false; });
+    });
+    restore.addEventListener('click', () => file.click());
+    file.addEventListener('change', () => {
+      const f = file.files && file.files[0];
+      file.value = '';
+      if (!f) return;
+      const ask = () => Promise.resolve(window.prompt('This backup is password-protected. Password:') || '');
+      msg.textContent = 'Restoring…';
+      restoreBackup(f, ask).then((r) => {
+        const parts = [`${r.added} new pages`, `${r.updated} updated`];
+        if (r.snoozed) parts.push(`${r.snoozed} snoozes`);
+        msg.textContent = `Restored ${parts.join(', ')}, your board and settings.`;
+        offerEnabled(g, r.enabled);
+        loadAndRender(); renderToday();   // re-read the restored board layout
+      }).catch((e) => { msg.textContent = e && e.message ? e.message : 'Couldn’t restore that file.'; });
+    });
+  }
+
   function buildSettingsGroups(container) {
     buildThemeControl(container);
     buildAutoGroup(container);
     buildSemanticGroup(container);
     buildBookmarksGroup(container);
     buildWeatherGroup(container);
+    buildBackupGroup(container);
     buildNeverTouchGroup(container);
     buildBoardGroup(container);
     buildLegendGroup(container);

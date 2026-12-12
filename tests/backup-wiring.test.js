@@ -28,3 +28,36 @@ test('no downloads permission was added', () => {
   const m = JSON.parse(read('extension/manifest.json'));
   assert.ok(!m.permissions.includes('downloads') && !(m.optional_permissions || []).includes('downloads'));
 });
+
+const nt = read('extension/newtab/newtab.js');
+const html = read('extension/newtab/newtab.html');
+
+test('the board loads the store and backup libs before newtab.js', () => {
+  for (const lib of ['../lib/store.js', '../lib/signalstore.js', '../lib/backup.js', '../lib/backupcrypto.js']) {
+    assert.ok(html.indexOf(lib) >= 0 && html.indexOf(lib) < html.indexOf('src="newtab.js"'), lib);
+  }
+});
+
+test('Settings has a Backup group: optional password, readable-file note, restore', () => {
+  assert.match(nt, /function buildBackupGroup\(/);
+  assert.match(nt, /Without a password the file is readable; it holds the text of pages you let go\./);
+  assert.match(nt, /async function exportBackup\(/);
+  assert.match(nt, /async function restoreBackup\(/);
+});
+
+test('restore validates (and decrypts) before any write; merges, never deletes (Review Focus 1/3)', () => {
+  const body = nt.slice(nt.indexOf('async function restoreBackup('), nt.indexOf('function buildBackupGroup('));
+  const v = body.indexOf('B.validate(');
+  const firstWrite = Math.min(...['S.put(', 'chrome.storage.local.set(', 'SS.save('].map((w) => body.indexOf(w)).filter((i) => i >= 0));
+  assert.ok(v >= 0 && v < firstWrite, 'validate before the first write');
+  assert.ok(body.indexOf('B.validateData(') < firstWrite, 'decrypted data validated before writing');
+  assert.match(body, /B\.mergeRecords\(/);
+  assert.doesNotMatch(body, /\.remove\(|\.clear\(/);
+  assert.match(body, /send\('backup-restored'\)/);
+});
+
+test('the summary offers what the backup had on — nothing switches on by itself (Review Focus 5)', () => {
+  const body = nt.slice(nt.indexOf('async function restoreBackup('), nt.indexOf('function offerEnabled('));
+  assert.doesNotMatch(body, /send\('auto-enable'\)/);
+  assert.match(nt, /function offerEnabled\(/);
+});
