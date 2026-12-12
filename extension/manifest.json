@@ -5,6 +5,7 @@
   "version": "2.0.0",
   "description": "Tabs you stop using tidy themselves away. Find any page again by what was on it. Snooze and feeds, calm and 100% local.",
   "permissions": ["tabs", "activeTab", "scripting", "storage", "unlimitedStorage", "notifications", "alarms", "offscreen", "topSites", "favicon"],
+  "optional_permissions": ["bookmarks"],
   "optional_host_permissions": ["<all_urls>", "https://github.com/momentmaker/kept/releases/*", "https://objects.githubusercontent.com/*", "https://release-assets.githubusercontent.com/*"],
   "incognito": "not_allowed",
   "chrome_url_overrides": { "newtab": "newtab/newtab.html" },

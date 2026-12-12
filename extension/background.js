@@ -36,6 +36,7 @@ importScripts(
   'lib/signalstore.js',
   'lib/tabstate.js',
   'lib/threads.js',
+  'lib/bookmarks.js',
   'lib/eligibility.js',
   'lib/protection.js',
   'lib/eagerness.js',
@@ -44,7 +45,7 @@ importScripts(
   'lib/blocklist.js',
 );
 
-const { legacyNames, boardclean, store, vectorstore, embed, modelasset, search, capture, cluster, exclusion, signal, signalstore, tabstate, threads, eligibility, protection, eagerness, digest, snooze, privacy, titles, recallrank, recallmerge, recallquery, proactive, recallpage, rationale } = self.kept;
+const { legacyNames, boardclean, store, vectorstore, embed, modelasset, search, capture, cluster, exclusion, signal, signalstore, tabstate, threads, bookmarks, eligibility, protection, eagerness, digest, snooze, privacy, titles, recallrank, recallmerge, recallquery, proactive, recallpage, rationale } = self.kept;
 
 const logErr = (e) => console.error('[kept]', e);
 
@@ -1427,6 +1428,90 @@ function projectStored(r, durable) {
 // fold live open tabs in and renders the pivots as dismissible chips; the ⌘⇧K
 // overlay does NOT (it only sees index rows it can action). The decidable parts
 // live in the pure recallrank.assemble / filterPivots + recallquery.parse seams.
+// --- bookmarks as a recall source (spec 2026-12-12 §2) --------------------
+// The optional `bookmarks` permission is the single gate: without it chrome.bookmarks
+// is absent and every path below returns empty / { granted:false }.
+const hasBookmarkAccess = () => chrome.permissions.contains({ permissions: ['bookmarks'] }).catch(() => false);
+let _bmMemo = { at: 0, list: null };
+const BM_MEMO_MS = 30000;
+
+async function bookmarkList() {
+  if (!(await hasBookmarkAccess()) || !chrome.bookmarks) return [];
+  if (_bmMemo.list && (Date.now() - _bmMemo.at) < BM_MEMO_MS) return _bmMemo.list;
+  const list = bookmarks.flatten(await chrome.bookmarks.getTree());
+  _bmMemo = { at: Date.now(), list };
+  return list;
+}
+const forgetBookmarkMemo = () => { _bmMemo = { at: 0, list: null }; };
+
+async function bookmarkRows(q, existing) {
+  const list = await bookmarkList();
+  if (!list.length) return [];
+  const lastActiveAt = (await loadDurable()).lastActiveAt || {};
+  const taken = new Set((existing || []).map((r) => (r.url ? cluster.originPathKey(r.url) : '')).filter(Boolean));
+  return bookmarks.rank(bookmarks.search(list, q), lastActiveAt)
+    .filter((b) => !taken.has(cluster.originPathKey(b.url)))
+    .slice(0, 5)
+    .map((b) => ({
+      kind: 'bookmark', id: null, url: b.url, title: b.title || b.url, host: tabstate.hostOf(b.url),
+      folderPath: b.folderPath, timestamp: bookmarks.lastUsed(b, lastActiveAt),
+      siblings: [], snippet: '', frequent: false, autoClosed: false,
+    }));
+}
+
+async function bookmarksOverview() {
+  const granted = await hasBookmarkAccess();
+  if (!granted) return { granted: false, top: [], dead: [] };
+  const list = await bookmarkList();
+  const lastActiveAt = (await loadDurable()).lastActiveAt || {};
+  const now = Date.now();
+  const ranked = bookmarks.rank(list, lastActiveAt);
+  const pick = (b) => ({ id: b.id, title: b.title || b.url, url: b.url, folderPath: b.folderPath, lastUsed: bookmarks.lastUsed(b, lastActiveAt) });
+  const dead = ranked.filter((b) => bookmarks.isDead(b, lastActiveAt, now) && b.folderPath.split(' / ').pop() !== bookmarks.LET_GO_FOLDER);
+  return { granted: true, top: ranked.slice(0, 8).map(pick), dead: dead.reverse().map(pick) };
+}
+
+async function openBookmark(url) {
+  const list = await bookmarkList();
+  if (!url || !list.some((b) => b.url === url)) return { ok: false };
+  await reopenUrl(url, await chrome.tabs.query({}).catch(() => []));
+  return { ok: true };
+}
+
+async function letGoFolderId() {
+  const tree = await chrome.bookmarks.getTree();
+  const otherId = bookmarks.findOtherFolder(tree);
+  if (!otherId) return null;
+  const kids = await chrome.bookmarks.getChildren(otherId);
+  const found = kids.find((k) => !k.url && k.title === bookmarks.LET_GO_FOLDER);
+  if (found) return found.id;
+  return (await chrome.bookmarks.create({ parentId: otherId, title: bookmarks.LET_GO_FOLDER })).id;
+}
+
+async function letGoBookmarks(ids) {
+  if (!(await hasBookmarkAccess())) return { ok: false, moves: [] };
+  const want = new Set(ids || []);
+  const chosen = (await bookmarkList()).filter((b) => want.has(b.id));
+  const folderId = await letGoFolderId();
+  if (!folderId || !chosen.length) return { ok: false, moves: [] };
+  const moves = bookmarks.planLetGo(chosen, folderId);
+  const done = [];
+  for (const m of moves) {
+    try { await chrome.bookmarks.move(m.id, { parentId: m.to.parentId }); done.push(m); } catch (e) { logErr(e); }
+  }
+  forgetBookmarkMemo();
+  return { ok: done.length > 0, moves: done };
+}
+
+async function undoBookmarks(moves) {
+  if (!(await hasBookmarkAccess())) return { ok: false };
+  for (const m of bookmarks.undoOrder(moves)) {
+    try { await chrome.bookmarks.move(m.id, { parentId: m.from.parentId, index: m.from.index }); } catch (e) { logErr(e); }
+  }
+  forgetBookmarkMemo();
+  return { ok: true };
+}
+
 async function getRecallResults(q, opts = {}) {
   await initIndex();
   await sweepPendingForget(Date.now()); // keep set offers free of just-forgotten siblings
@@ -1456,6 +1541,7 @@ async function getRecallResults(q, opts = {}) {
     // semantic actually contributed candidates — the keyword-only path stays
     // byte-for-byte unchanged (it was never capped here; hits is already <=20).
     results = semanticRows.length ? filtered.slice(0, RECALL_RESULT_CAP) : filtered;
+    if (opts.oneBox) results = results.concat(await bookmarkRows(parsed.text, results).catch(() => []));
   } else if (parsed.withTerm || parsed.timeRange) {
     // Pure-pivot query (no free text): narrow the recent archive by the pivot alone,
     // newest-first. Both let-go and snoozed records are eligible; live tabs aren't a
@@ -1736,6 +1822,10 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (msg.type === 'focus-tab' && msg.tabId != null) return respond(focusTab(msg.tabId));
   if (msg.type === 'restore-set' && msg.recordId) return respond(restoreSet(msg.recordId, msg.urls));
   if (msg.type === 'restore-thread' && msg.recordId) return respond(restoreThread(msg.recordId));
+  if (msg.type === 'bookmarks-overview') return respond(bookmarksOverview());
+  if (msg.type === 'open-bookmark' && msg.url) return respond(openBookmark(msg.url));
+  if (msg.type === 'bookmarks-let-go' && Array.isArray(msg.ids)) return respond(letGoBookmarks(msg.ids));
+  if (msg.type === 'bookmarks-undo' && Array.isArray(msg.moves)) return respond(undoBookmarks(msg.moves));
   if (msg.type === 'whats-indexed') return respond(whatsIndexed());
   if (msg.type === 'forget-page' && msg.recordId) return respond(forgetPage(msg.recordId));
   if (msg.type === 'forget-page-undo' && msg.recordId) return respond(forgetPageUndo(msg.recordId));
