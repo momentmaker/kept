@@ -66,12 +66,14 @@
   // The NARROW optional host permission opt-in requests in-gesture (U6 calls
   // requestHostPermission inside the user click) and opt-out revokes. NEVER
   // <all_urls> — revoking that would trip background.js's permissions.onRemoved
-  // and disable auto-let-go. Two origins: the release host AND its 302 redirect
-  // target (GitHub redirects /releases/download/* to objects.githubusercontent.com).
+  // and disable auto-let-go. The release host AND its 302 redirect
+  // targets (GitHub redirects /releases/download/* to release-assets.githubusercontent.com
+  // today, objects.githubusercontent.com before — both stay, since GitHub has moved it once).
   const HOST_PERMISSION = {
     origins: [
       'https://github.com/momentmaker/kept/releases/*',
       'https://objects.githubusercontent.com/*',
+      'https://release-assets.githubusercontent.com/*',
     ],
   };
 
