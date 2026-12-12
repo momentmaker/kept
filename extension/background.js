@@ -1307,13 +1307,13 @@ async function blocklistAdd(host) {
 async function listRecent(limit) {
   await sweepPendingForget(Date.now()); // keep shelf set-offers free of just-forgotten siblings
   const recs = await store.listRecent(limit);
-  return {
-    items: recs.filter((r) => !r.snoozeState).map((r) => ({ // snoozed/back-now live in their own groups
-      id: r.id, title: r.title, url: r.url, host: r.host,
-      timestamp: r.timestamp, contentLess: r.contentLess, autoClosed: !!r.autoClosed,
-      siblings: Array.isArray(r.siblings) ? r.siblings : [],
-    })),
-  };
+  const items = recs.filter((r) => !r.snoozeState).map((r) => ({ // snoozed/back-now live in their own groups
+    id: r.id, title: r.title, url: r.url, host: r.host,
+    timestamp: r.timestamp, contentLess: r.contentLess, autoClosed: !!r.autoClosed,
+    siblings: Array.isArray(r.siblings) ? r.siblings : [],
+    threadId: r.threadId || null, threadLead: !!r.threadLead,
+  }));
+  return { items: threads.collapse(items) };   // a settled thread is one row (spec §3.4)
 }
 
 // The snooze groups (U4): every snoozed / back-now record, regardless of recency
@@ -1431,10 +1431,11 @@ async function getRecallResults(q, opts = {}) {
     const page = (opts.page > 0) ? opts.page : 0;
     const openTabs = await chrome.tabs.query({}).catch(() => []);
     const openKeys = new Set(openTabs.map((t) => (t.url ? cluster.originPathKey(t.url) : null)).filter(Boolean));
-    const archive = recallmerge.dedupeRecords(
+    const archive = threads.collapse(recallmerge.dedupeRecords(
       (await store.listMetaRecent())
         .filter((m) => m.url && !m.snoozeState && !openKeys.has(cluster.originPathKey(m.url)))
-    );
+    ));
+    const threadSizes = new Map(archive.filter((m) => m.threadSize).map((m) => [m.id, m.threadSize]));
     // Page 0 = the proactive peek, ranked over the recent window (same peek (recency+frequency-dominated);
     // the candidate set is just filtered/deduped before the rank window, and cap is 6→7 when the board asks).
     // proactive.rank scores by url only, so metas rank exactly
@@ -1443,6 +1444,7 @@ async function getRecallResults(q, opts = {}) {
     const sel = recallpage.pageIds({ archive, page0Ids, page, pageSize });
     const records = (await Promise.all(sel.ids.map((id) => store.get(id)))).filter(Boolean);
     results = records.map((r) => projectStored(r, durable));
+    for (const r of results) if (threadSizes.has(r.id)) r.threadSize = threadSizes.get(r.id);
     pageInfo = { page: sel.page, pageSize: sel.pageSize, hasMore: sel.hasMore, archiveTotal: sel.total };
   }
   // "Why this" (U10): a quiet rationale on every row (search, pivot, and proactive),
@@ -1502,6 +1504,14 @@ async function restoreSet(recordId, urls) {
     if (res && res.created) opened += 1;
   }
   return { ok: true, opened };
+}
+
+// A settled thread's row: bring back the lead page and every page it settled with.
+async function restoreThread(recordId) {
+  const rec = await store.get(recordId);
+  if (!rec) return { ok: false };
+  await reopenRecord(recordId);
+  return restoreSet(recordId, (rec.siblings || []).map((s) => s.url));
 }
 
 async function reopenRecord(recordId) {
@@ -1671,6 +1681,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (msg.type === 'recall-open' && msg.recordId) return respond(reopenRecord(msg.recordId).then(() => ({ ok: true })));
   if (msg.type === 'focus-tab' && msg.tabId != null) return respond(focusTab(msg.tabId));
   if (msg.type === 'restore-set' && msg.recordId) return respond(restoreSet(msg.recordId, msg.urls));
+  if (msg.type === 'restore-thread' && msg.recordId) return respond(restoreThread(msg.recordId));
   if (msg.type === 'whats-indexed') return respond(whatsIndexed());
   if (msg.type === 'forget-page' && msg.recordId) return respond(forgetPage(msg.recordId));
   if (msg.type === 'forget-page-undo' && msg.recordId) return respond(forgetPageUndo(msg.recordId));

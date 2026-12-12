@@ -7,6 +7,7 @@
  * thread by their burst flag; a tab with no record never joins one (fail safe).
  *   group(openTabs, state, { burstWindowMs }) -> [{ id, memberIds, leadId }]
  *   isCold(thread, state, now, windowMs) -> boolean
+ *   collapse(items) -> items   (one row per settled thread, with threadSize)
  */
 (function (root) {
   'use strict';
@@ -64,7 +65,29 @@
     return true;
   }
 
-  const api = { group, isCold, MIN_SIZE };
+  // One row per thread in a newest-first list. The row sits where the thread's newest
+  // member was; it shows the lead (else the newest member) and carries threadSize.
+  function collapse(items) {
+    const byThread = new Map();
+    for (const it of items || []) {
+      if (!it || !it.threadId) continue;
+      const g = byThread.get(it.threadId) || { count: 0, lead: null, first: null };
+      g.count += 1;
+      if (!g.first) g.first = it;
+      if (it.threadLead && !g.lead) g.lead = it;
+      byThread.set(it.threadId, g);
+    }
+    const out = [];
+    for (const it of items || []) {
+      if (!it || !it.threadId) { out.push(it); continue; }
+      const g = byThread.get(it.threadId);
+      if (g.first !== it) continue;
+      out.push(Object.assign({}, g.lead || g.first, { threadSize: g.count }));
+    }
+    return out;
+  }
+
+  const api = { group, isCold, collapse, MIN_SIZE };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.kept = Object.assign(root.kept || {}, { threads: api });
 })(typeof self !== 'undefined' ? self : globalThis);

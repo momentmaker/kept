@@ -202,7 +202,8 @@
         const cur = req.result;
         if (!cur) { resolve(acc); return; }
         const v = cur.value;
-        acc.push({ id: v.id, url: v.url, timestamp: v.timestamp, snoozeState: v.snoozeState || null });
+        acc.push({ id: v.id, url: v.url, timestamp: v.timestamp, snoozeState: v.snoozeState || null,
+          threadId: v.threadId || null, threadLead: !!v.threadLead });
         cur.continue();
       };
       req.onerror = () => reject(req.error);

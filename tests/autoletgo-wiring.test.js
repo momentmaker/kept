@@ -68,3 +68,12 @@ test('a settled thread gets one notification whose Undo restores every member th
   assert.match(undo, /capture\.undo\(/);
   assert.match(undo, /recordIds/);
 });
+
+test('popup list and board browse collapse threads; restore-thread is routed', () => {
+  assert.match(fnBody('listRecent'), /threads\.collapse\(/);
+  assert.match(fnBody('getRecallResults'), /threads\.collapse\(/);
+  assert.match(bg, /msg\.type === 'restore-thread'/);
+  assert.match(read('extension/lib/store.js'), /threadId: v\.threadId/);
+  assert.match(read('extension/popup/popup.js'), /threadSize/);
+  assert.match(read('extension/newtab/newtab.js'), /threadSize/);
+});

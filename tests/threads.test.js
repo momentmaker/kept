@@ -70,3 +70,30 @@ test('isCold fails safe when a member lost its record', () => {
   delete s[2];
   assert.equal(threads.isCold(g, s, 1e12, 1), false);
 });
+
+test('collapse keeps one row per thread (the lead), counts it, leaves singles alone', () => {
+  const items = [
+    { id: 'a', threadId: 'T', timestamp: 9 },
+    { id: 'x', timestamp: 8 },
+    { id: 'b', threadId: 'T', threadLead: true, timestamp: 7 },
+    { id: 'c', threadId: 'T', timestamp: 6 },
+  ];
+  const out = threads.collapse(items);
+  assert.deepEqual(out.map((i) => i.id), ['b', 'x']);
+  assert.equal(out[0].threadSize, 3);
+  assert.equal(out[1].threadSize, undefined);
+});
+
+test('collapse: a thread whose lead was forgotten shows its newest member (members never reappear)', () => {
+  const out = threads.collapse([{ id: 'a', threadId: 'T', timestamp: 9 }, { id: 'c', threadId: 'T', timestamp: 6 }]);
+  assert.deepEqual(out.map((i) => [i.id, i.threadSize]), [['a', 2]]);
+});
+
+test('collapse keeps the thread row at its newest member\'s position', () => {
+  const out = threads.collapse([
+    { id: 'n', threadId: 'T', timestamp: 9 },
+    { id: 's', timestamp: 8 },
+    { id: 'L', threadId: 'T', threadLead: true, timestamp: 1 },
+  ]);
+  assert.deepEqual(out.map((i) => i.id), ['L', 's']);
+});
