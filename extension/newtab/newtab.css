@@ -288,10 +288,9 @@ html:not([data-theme="dark"]):not([data-theme="star"]) body[data-mood="night"] {
 }
 .panel[data-type="ypuf"]     .panel-title::before { background: var(--accent-amber); }
 .panel[data-type="rss"]      .panel-title::before { background: var(--accent-slate); }
-.panel[data-type="crypto"]   .panel-title::before { background: var(--accent-sage); }
 .panel[data-type="topsites"] .panel-title::before { background: var(--accent-rose); }
 
-/* Feed/price panels render in a sandboxed iframe; ypuf panel renders host-side. */
+/* Feed panels render in a sandboxed iframe; the Recall panel renders host-side. */
 .panel-frame {
   width: 100%;
   border: none;
@@ -365,7 +364,6 @@ html:not([data-theme="dark"]):not([data-theme="star"]) body[data-mood="night"] {
   margin-right: 7px; vertical-align: middle; position: relative; top: -1px; background: var(--warm-gray);
 }
 .add-tile[data-type="rss"] .add-tile-name::before { background: var(--accent-slate); }
-.add-tile[data-type="crypto"] .add-tile-name::before { background: var(--accent-sage); }
 .add-tile-hint { font-size: 11px; color: var(--muted); }
 .add-cancel { color: var(--muted); }
 
@@ -481,7 +479,7 @@ html:not([data-theme="dark"]):not([data-theme="star"]) body[data-mood="night"] {
 
 /* The recall panel is the hero — it fills the page height (search/relief stay pinned,
    the lists scroll within) rather than capping at a short peek. The accessory panels
-   (rss/crypto/top-sites) stay content-sized; columns are independent heights, so a tall
+   (rss/top-sites) stay content-sized; columns are independent heights, so a tall
    recall column reads as deliberate hierarchy. The offset ≈ masthead + search + padding. */
 .recall-scroll {
   max-height: calc(100vh - 200px);

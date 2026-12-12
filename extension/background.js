@@ -16,6 +16,7 @@ importScripts(
   'vendor/minisearch.min.js',
   'lib/attribution.js',
   'lib/legacynames.js',
+  'lib/boardclean.js',
   'lib/exclusion.js',
   'lib/store.js',
   'lib/vectorstore.js',
@@ -42,7 +43,7 @@ importScripts(
   'lib/blocklist.js',
 );
 
-const { legacyNames, store, vectorstore, embed, modelasset, search, capture, cluster, exclusion, signal, signalstore, tabstate, eligibility, protection, eagerness, digest, snooze, privacy, titles, recallrank, recallmerge, recallquery, proactive, recallpage, rationale } = self.kept;
+const { legacyNames, boardclean, store, vectorstore, embed, modelasset, search, capture, cluster, exclusion, signal, signalstore, tabstate, eligibility, protection, eagerness, digest, snooze, privacy, titles, recallrank, recallmerge, recallquery, proactive, recallpage, rationale } = self.kept;
 
 const logErr = (e) => console.error('[kept]', e);
 
@@ -1501,7 +1502,16 @@ async function rearmAutoAlarm() {
   if (await isAutoEnabled()) ensureAutoAlarm();
 }
 
-chrome.runtime.onInstalled.addListener(() => { initIndex(); rearmAutoAlarm().catch(() => {}); semanticStartup().catch(logErr); });
+// v2.0.0 retired the crypto panel; its price caches would otherwise sit in storage forever.
+async function clearStaleCaches() {
+  const keys = chrome.storage.local.getKeys
+    ? await chrome.storage.local.getKeys()
+    : Object.keys(await chrome.storage.local.get(null));
+  const stale = boardclean.staleCacheKeys(keys);
+  if (stale.length) await chrome.storage.local.remove(stale);
+}
+
+chrome.runtime.onInstalled.addListener(() => { initIndex(); rearmAutoAlarm().catch(() => {}); semanticStartup().catch(logErr); clearStaleCaches().catch(logErr); });
 chrome.runtime.onStartup.addListener(() => {
   // Stamp startup so tabs created in the next grace window are flagged as a
   // restored-session burst (U1/R3) and excluded from auto-close.
@@ -1510,6 +1520,7 @@ chrome.runtime.onStartup.addListener(() => {
   rearmAutoAlarm().catch(() => {});
   snoozeStartup().catch(logErr); // re-arm clock alarms + resolve "when I'm back" (U3/R9)
   semanticStartup().catch(logErr); // re-load the cached model into the seam + resume backfill (U4/U6)
+  clearStaleCaches().catch(logErr);
 });
 
 chrome.commands.onCommand.addListener((command) => {

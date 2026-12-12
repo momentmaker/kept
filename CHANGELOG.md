@@ -7,6 +7,9 @@ All notable changes to ypuf are documented here. The format follows
 
 ## [Unreleased]
 
+### Removed
+- The crypto price panel. Existing crypto panels disappear from the board and their cached prices are deleted.
+
 ## [1.3.1] — 2026-09-29
 
 ### Changed

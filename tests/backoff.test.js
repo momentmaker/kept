@@ -29,7 +29,7 @@ test('a Retry-After longer than the exponential wait is honored', () => {
 });
 
 test('a Retry-After shorter than the exponential wait does not shorten it', () => {
-  // CoinGecko's keyless 429 sends `retry-after: 50` — still wait the full minute.
+  // A keyless host's 429 can send `retry-after: 50` — still wait the full minute.
   assert.equal(backoff.afterFailure({}, '50', NOW).retryAt, NOW + MIN);
 });
 

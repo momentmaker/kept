@@ -40,7 +40,7 @@
     if (host === 'localhost' || host.endsWith('.localhost')) return { ok: false, reason: 'loopback' };
     // Reject ALL IPv6 literals. Embedded-IPv4 (::ffff:/::compat), 6to4 (2002::), and
     // NAT64 (64:ff9b::) forms can each smuggle a private target past a hand-rolled
-    // allow-list; no legitimate user RSS/crypto feed is served from a bare IPv6
+    // allow-list; no legitimate user RSS feed is served from a bare IPv6
     // literal, so blocking the whole class is the safe call (SSRF).
     if (host.includes(':')) return { ok: false, reason: 'ipv6-literal' };
     const v4 = parseIPv4(host);
