@@ -58,9 +58,10 @@ test('a tab activated at/above the floor is engaged regardless of URL', () => {
 test('AE3: tabs created inside the post-startup grace window are flagged burst', () => {
   const s = tabstate.emptyState();
   tabstate.recordCreated(s, 1, 1_000, { startupAt: 0, startupGraceMs: 5_000 });
+  assert.equal(s[1].burst, 'restore');
   assert.equal(tabstate.isBurst(s[1]), true);
   tabstate.recordCreated(s, 2, 9_000, { startupAt: 0, startupGraceMs: 5_000 });
-  assert.equal(tabstate.isBurst(s[2]), false);
+  assert.equal(s[2].burst, false);
 });
 
 test('AE3: a dense burst of opener-less tabs is flagged burst (open-all-bookmarks)', () => {
@@ -68,10 +69,8 @@ test('AE3: a dense burst of opener-less tabs is flagged burst (open-all-bookmark
   const opts = { burstWindowMs: 1_000, burstMinCluster: 3 };
   tabstate.recordCreated(s, 1, 100, opts);
   tabstate.recordCreated(s, 2, 200, opts);
-  tabstate.recordCreated(s, 3, 300, opts);   // third opener-less tab inside the window
-  assert.equal(tabstate.isBurst(s[1]), true);
-  assert.equal(tabstate.isBurst(s[2]), true);
-  assert.equal(tabstate.isBurst(s[3]), true);
+  tabstate.recordCreated(s, 3, 300, opts);
+  assert.deepEqual([s[1].burst, s[2].burst, s[3].burst], ['bulk', 'bulk', 'bulk']);
 });
 
 test('a tab opened from a link (has opener) is not treated as a burst', () => {
@@ -132,4 +131,86 @@ test('deleteByTabId and deleteByDomain purge per-tab records', () => {
   assert.deepEqual(Object.keys(s), ['3']);
   tabstate.deleteByTabId(s, 3);
   assert.deepEqual(Object.keys(s), []);
+});
+
+// --- tab sprawl (spec §2): burst kinds, opener, restart-surviving clocks ----
+
+test('the first activation clears a burst flag', () => {
+  const s = tabstate.emptyState();
+  tabstate.recordCreated(s, 1, 1_000, { startupAt: 0, startupGraceMs: 5_000 });
+  tabstate.recordActivated(s, 1, 2_000, 'https://a.com/');
+  assert.equal(s[1].burst, false);
+});
+
+test('recordCreated keeps the opener tab id', () => {
+  const s = tabstate.emptyState();
+  tabstate.recordCreated(s, 2, 0, { openerTabId: 7 });
+  tabstate.recordCreated(s, 3, 0, {});
+  assert.equal(s[2].openerTabId, 7);
+  assert.equal(s[3].openerTabId, null);
+});
+
+test('refTime is the last activation, else the creation time', () => {
+  const s = tabstate.emptyState();
+  tabstate.recordCreated(s, 1, 100, {});
+  assert.equal(tabstate.refTime(s[1]), 100);
+  tabstate.recordActivated(s, 1, 500);
+  assert.equal(tabstate.refTime(s[1]), 500);
+  assert.equal(tabstate.refTime(undefined), null);
+});
+
+const keyOf = (u) => { try { const x = new URL(u); return x.origin + x.pathname; } catch { return ''; } };
+
+test('restoreFrom: a URL seen open before the restart keeps its age and last view', () => {
+  const s = tabstate.emptyState();
+  tabstate.recordCreated(s, 1, 9_000, {});
+  const firstSeen = { 'https://a.com/x': 1_000 };
+  const lastActiveAt = { 'https://a.com/x?q=1': 4_000 };
+  tabstate.restoreFrom(s[1], 'https://a.com/x?q=1', { firstSeen, lastActiveAt, keyOf });
+  assert.equal(s[1].createdAt, 1_000);
+  assert.equal(s[1].lastActivatedAt, 4_000);
+  assert.equal(s[1].activations, 0);
+});
+
+test('restoreFrom: no first-seen entry leaves the record fresh (an old visit is not an open tab)', () => {
+  const s = tabstate.emptyState();
+  tabstate.recordCreated(s, 1, 9_000, {});
+  tabstate.restoreFrom(s[1], 'https://a.com/x', { firstSeen: {}, lastActiveAt: { 'https://a.com/x': 10 }, keyOf });
+  assert.equal(s[1].createdAt, 9_000);
+  assert.equal(s[1].lastActivatedAt, null);
+});
+
+test('restoreFrom: a last view older than first-seen is ignored', () => {
+  const s = tabstate.emptyState();
+  tabstate.recordCreated(s, 1, 9_000, {});
+  tabstate.restoreFrom(s[1], 'https://a.com/x', { firstSeen: { 'https://a.com/x': 5_000 }, lastActiveAt: { 'https://a.com/x': 10 }, keyOf });
+  assert.equal(s[1].createdAt, 5_000);
+  assert.equal(s[1].lastActivatedAt, null);
+});
+
+test('noteFirstSeen adds once per address; duplicates share the oldest', () => {
+  const fs = {};
+  assert.equal(tabstate.noteFirstSeen(fs, 'https://a.com/x?1', 100, keyOf), true);
+  assert.equal(tabstate.noteFirstSeen(fs, 'https://a.com/x?2', 900, keyOf), false);
+  assert.deepEqual(fs, { 'https://a.com/x': 100 });
+  assert.equal(tabstate.noteFirstSeen(fs, 'chrome://newtab/', 100, () => ''), false);
+});
+
+test('pruneFirstSeen keeps only addresses that are still open', () => {
+  const fs = { 'https://a.com/x': 1, 'https://b.com/y': 2 };
+  assert.equal(tabstate.pruneFirstSeen(fs, ['https://a.com/x?z'], keyOf), true);
+  assert.deepEqual(fs, { 'https://a.com/x': 1 });
+  assert.equal(tabstate.pruneFirstSeen(fs, ['https://a.com/x'], keyOf), false);
+});
+
+test('adopt records unrecorded open tabs, restoring what it can', () => {
+  const s = tabstate.emptyState();
+  tabstate.recordCreated(s, 1, 50, {});
+  const tabs = [{ id: 1, url: 'https://a.com/' }, { id: 2, url: 'https://b.com/p' }, { id: 3, url: 'https://c.com/' }];
+  const n = tabstate.adopt(s, tabs, 9_000, { firstSeen: { 'https://b.com/p': 2_000 }, lastActiveAt: {}, keyOf });
+  assert.equal(n, 2);
+  assert.equal(s[1].createdAt, 50);
+  assert.equal(s[2].createdAt, 2_000);
+  assert.equal(s[3].createdAt, 9_000);
+  assert.equal(s[2].host, 'b.com');
 });
