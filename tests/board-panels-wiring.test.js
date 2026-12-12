@@ -62,3 +62,20 @@ test('I3: the scratchpad never drops a note — flush on close/hide/teardown, fo
   assert.match(body, /chrome\.storage\.onChanged\.removeListener\(onStore\)/);
   assert.match(body, /return \(\) => \{ flush\(\);/);
 });
+
+test('the today parts continue the date line ("… · a quiet evening · 4° rain"), never a second line', () => {
+  const html = read('extension/newtab/newtab.html');
+  assert.match(html, /<span class="board-subline"><span class="board-sub" id="board-sub"><\/span><span class="board-today" id="board-today" hidden><\/span><\/span>/);
+  const css = read('extension/newtab/newtab.css');
+  assert.match(css, /\.board-today \{ display: inline;/);
+  assert.match(css, /\.board-today\[hidden\] \{ display: none; \}/);
+  assert.match(nt, /boardToday\.textContent = text \? ` · \$\{text\}` : '';/);
+});
+
+test('Settings text fields share the board\'s input style (themed colours, amber focus); lone link buttons sit left', () => {
+  const css = read('extension/newtab/newtab.css');
+  assert.match(css, /\.settings-group input\[type="text"\],\n\.settings-group input\[type="password"\] \{[^}]*background: var\(--paper\);[^}]*color: var\(--ink\);/);
+  assert.match(css, /\.settings-group input\[type="text"\]:focus,\n\.settings-group input\[type="password"\]:focus \{ outline: none; border-color: var\(--accent-amber\); \}/);
+  assert.match(css, /\.settings-group input::placeholder \{ color: var\(--muted\); \}/);
+  assert.match(css, /\.settings-group > \.link \{ align-self: flex-start; \}/);
+});

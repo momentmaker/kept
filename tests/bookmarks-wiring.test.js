@@ -84,3 +84,18 @@ test('I5: the panel follows the permission live (granted or revoked while open)'
   assert.match(panel, /chrome\.permissions\.onRemoved\.addListener\(onPerm\)/);
   assert.match(panel, /chrome\.permissions\.onRemoved\.removeListener\(onPerm\)/);
 });
+
+test('the bookmarks setting uses Kept\'s own switch like every other Settings toggle (no raw checkbox)', () => {
+  const at = nt.indexOf('function buildBookmarksGroup(');
+  const body = nt.slice(at, nt.indexOf('\n  function ', at + 10));
+  assert.match(body, /className = 'switch'/);
+  assert.match(body, /setAttribute\('role', 'switch'\)/);
+  assert.match(body, /className = 'toggle-row'/);
+  assert.doesNotMatch(body, /type = 'checkbox'/);
+});
+
+test('the bookmarks setting body spaces its switch and note like the other groups', () => {
+  const at = nt.indexOf('function buildBookmarksGroup(');
+  const body = nt.slice(at, nt.indexOf('\n  function ', at + 10));
+  assert.match(body, /body\.className = 'auto-body'/);
+});
