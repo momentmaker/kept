@@ -148,12 +148,13 @@
 
   function isBurst(t) { return !!(t && t.burst); }
 
-  // Trust a last-known dirty value only for a tab whose script could have
-  // reported it. A `frozen` tab keeps its DOM but can't run handlers, so a
-  // stale "clean" is untrustworthy → unknown → fail-safe keep.
+  // Trust a last-known dirty value only for a tab whose script could have reported it.
+  // A `frozen` tab can't run handlers → unknown. A never-loaded / discarded tab with NO
+  // report never ran a page script since restore, so it cannot hold unsaved input → clean.
   function dirtyOf(t, tab) {
     if (tab && tab.frozen) return 'unknown';
-    if (!t || t.dirty == null) return 'unknown';
+    const unloaded = !!(tab && (tab.discarded || tab.status === 'unloaded'));
+    if (!t || t.dirty == null || t.dirty === 'unknown') return unloaded ? false : 'unknown';
     return t.dirty;
   }
 

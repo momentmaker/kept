@@ -214,3 +214,13 @@ test('adopt records unrecorded open tabs, restoring what it can', () => {
   assert.equal(s[3].createdAt, 9_000);
   assert.equal(s[2].host, 'b.com');
 });
+
+test('dirtyOf: an unloaded or discarded tab with no report is clean; a report wins', () => {
+  const s = tabstate.emptyState();
+  tabstate.recordCreated(s, 1, 0, {});
+  assert.equal(tabstate.dirtyOf(s[1], { status: 'unloaded' }), false);
+  assert.equal(tabstate.dirtyOf(s[1], { discarded: true }), false);
+  tabstate.setDirty(s, 1, true);
+  assert.equal(tabstate.dirtyOf(s[1], { discarded: true }), true);
+  assert.equal(tabstate.dirtyOf(s[1], { frozen: true }), 'unknown');
+});

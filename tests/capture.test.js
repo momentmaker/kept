@@ -215,3 +215,10 @@ test('expirePending drops entries past their grace window', async () => {
   assert.equal(dropped, 1);
   assert.deepEqual((await capture.readPending(session)).map((p) => p.recordId), ['b']);
 });
+
+test('an unloaded (never-loaded) tab is captured as the title+URL floor, never injected', async () => {
+  const { deps, ctx } = makeDeps();
+  const res = await capture.letGo({ id: 5, url: 'https://example.com/unloaded', title: 'A', incognito: false, status: 'unloaded' }, deps);
+  assert.equal(ctx.injectCalls, 0);
+  assert.equal(res.record.contentLess, true);
+});

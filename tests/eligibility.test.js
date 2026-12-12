@@ -47,35 +47,40 @@ test('unknown or frozen dirty-state fails safe (keep)', () => {
   assert.equal(eligibility.classify({ ...TAB, frozen: true }, D()), 'keep'); // frozen → dirtyOf unknown
 });
 
-test('P0 URL-drift: an engaged tab is kept even with zero per-URL signal', () => {
+test('P0 URL-drift: an engaged tab gets twice the window even with zero per-URL signal', () => {
   const s = tabstate.emptyState();
   tabstate.recordCreated(s, 1, 0, {});
   tabstate.recordActivated(s, 1, 0, 'https://app.com/a');
-  tabstate.recordActivated(s, 1, 1, 'https://app.com/b'); // navigated within the app
+  tabstate.recordActivated(s, 1, 1, 'https://app.com/b');
   tabstate.recordActivated(s, 1, 2, 'https://app.com/c');
   tabstate.setDirty(s, 1, false);
-  // current URL has no dwell/revisit signal at all, yet the tab is engaged
-  assert.equal(eligibility.classify({ ...TAB, url: 'https://app.com/c' }, D({ rec: s[1] })), 'keep');
+  const tab = { ...TAB, url: 'https://app.com/c' };
+  assert.equal(eligibility.classify(tab, D({ rec: s[1], now: 1_500 })), 'keep');    // past W, inside 2W
+  assert.equal(eligibility.classify(tab, D({ rec: s[1], now: 2_500 })), 'zombie');  // past 2W
 });
 
-test('corroborating per-URL signal keeps a tab (revisited or above dwell floor)', () => {
-  assert.equal(eligibility.classify(TAB, D({ signal: { dwell: {}, revisits: { 'https://news.com/a': 1 } } })), 'keep');
-  assert.equal(eligibility.classify(TAB, D({ signal: { dwell: { 'https://news.com/a': 6_000 }, revisits: {} } })), 'keep');
+test('a revisit or dwell above the floor doubles the window instead of keeping forever', () => {
+  const revisited = D({ signal: { dwell: {}, revisits: { 'https://news.com/a': 1 } } });
+  const dwelled = D({ signal: { dwell: { 'https://news.com/a': 6_000 }, revisits: {} } });
+  for (const d of [revisited, dwelled]) {
+    assert.equal(eligibility.classify(TAB, { ...d, now: 1_500 }), 'keep');
+    assert.equal(eligibility.classify(TAB, { ...d, now: 2_500 }), 'zombie');
+  }
 });
 
-test('AE3: burst, in-grace, and never-observed tabs are kept', () => {
-  assert.equal(eligibility.classify(TAB, D({ rec: zombieRec({ burst: true }) })), 'keep');
-  // never observed (no record at all) → keep
+test('AE3: a burst flag is no longer immunity; a missing record still keeps', () => {
+  assert.equal(eligibility.classify(TAB, D({ rec: zombieRec({ burst: 'restore' }) })), 'zombie');
+  assert.equal(eligibility.classify(TAB, D({ rec: zombieRec({ burst: 'bulk' }) })), 'zombie');
   assert.equal(eligibility.classify(TAB, D({ rec: undefined })), 'keep');
-  // observed-but-not-yet-stale → keep
-  assert.equal(eligibility.classify(TAB, D({ now: 500 })), 'keep');
+  assert.equal(eligibility.classify(TAB, D({ now: 500 })), 'keep');   // not yet stale
 });
 
-test('AE3: a created-but-never-activated tab is not graced → keep', () => {
+test('a never-activated tab is judged from when it opened', () => {
   const s = tabstate.emptyState();
   tabstate.recordCreated(s, 1, 0, {});
   tabstate.setDirty(s, 1, false);
-  assert.equal(eligibility.classify(TAB, D({ rec: s[1] })), 'keep');
+  assert.equal(eligibility.classify(TAB, D({ rec: s[1], now: 500 })), 'keep');
+  assert.equal(eligibility.classify(TAB, D({ rec: s[1], now: 1_500 })), 'zombie');
 });
 
 test('AE4/R10: blocklisted, incognito, and restricted-scheme tabs are excluded', () => {
@@ -83,4 +88,28 @@ test('AE4/R10: blocklisted, incognito, and restricted-scheme tabs are excluded',
   assert.equal(eligibility.classify({ ...TAB, incognito: true }, D()), 'excluded');
   assert.equal(eligibility.classify({ ...TAB, url: 'chrome://settings' }, D()), 'excluded');
   assert.equal(eligibility.classify({ ...TAB, url: 'https://site.com/a.pdf' }, D()), 'excluded');
+});
+
+test('a never-loaded restored tab with no dirty report counts as clean', () => {
+  const rec = zombieRec({ dirty: 'unknown' });
+  assert.equal(eligibility.classify({ ...TAB, status: 'unloaded' }, D({ rec })), 'zombie');
+  assert.equal(eligibility.classify({ ...TAB, discarded: true }, D({ rec })), 'zombie');
+});
+
+test('a discarded tab that last reported typing stays (Review Focus 2)', () => {
+  assert.equal(eligibility.classify({ ...TAB, discarded: true }, D({ rec: zombieRec({ dirty: true }) })), 'keep');
+});
+
+test('neverTouch reports only the hard signals', () => {
+  assert.equal(eligibility.neverTouch(TAB, D()), null);
+  assert.equal(eligibility.neverTouch({ ...TAB, pinned: true }, D()), 'keep');
+  assert.equal(eligibility.neverTouch({ ...TAB, incognito: true }, D()), 'excluded');
+  assert.equal(eligibility.neverTouch(TAB, D({ isProtected: () => true })), 'keep');
+  assert.equal(eligibility.neverTouch(TAB, D({ rec: zombieRec({ dirty: true }) })), 'keep');
+});
+
+test('windowFor doubles for any engagement signal', () => {
+  assert.equal(eligibility.windowFor(TAB, D()), 1_000);
+  assert.equal(eligibility.windowFor(TAB, D({ rec: zombieRec({ activations: 3 }) })), 2_000);
+  assert.equal(eligibility.windowFor(TAB, D({ signal: { dwell: {}, revisits: { 'https://news.com/a': 2 } } })), 2_000);
 });

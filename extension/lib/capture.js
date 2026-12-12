@@ -93,7 +93,7 @@
 
       const now = deps.now();
       let record;
-      const canExtract = cls.kind === 'extractable' && !tab.discarded && !tab.frozen;
+      const canExtract = cls.kind === 'extractable' && !tab.discarded && !tab.frozen && tab.status !== 'unloaded';
       if (canExtract) {
         let extracted = null;
         try { extracted = await deps.inject(id); } catch { extracted = null; }

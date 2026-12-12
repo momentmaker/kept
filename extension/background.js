@@ -935,7 +935,7 @@ async function meetsObservationBar() {
 function projectTab(t) {
   return {
     id: t.id, url: t.url, title: t.title, incognito: t.incognito,
-    discarded: t.discarded, frozen: t.frozen, audible: t.audible, pinned: t.pinned,
+    discarded: t.discarded, frozen: t.frozen, audible: t.audible, pinned: t.pinned, status: t.status,
   };
 }
 
