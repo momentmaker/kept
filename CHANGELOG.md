@@ -7,6 +7,8 @@ All notable changes to Kept are documented here. The format follows
 
 ## [Unreleased]
 
+## [2.0.0] — 2026-12-11
+
 ### Changed
 - ypuf is now Kept: new name, new stacked-tab mark, and a new home at https://kept.orchurate.com. Your archive, settings and board carry over untouched.
 
@@ -145,7 +147,8 @@ First public release — submitted to the Chrome Web Store.
   when you turn on content indexing or add a panel source — never by default.
 - No remote code; the extension is unminified vanilla JS bundled in the package.
 
-[Unreleased]: https://github.com/momentmaker/kept/compare/v1.3.1...HEAD
+[Unreleased]: https://github.com/momentmaker/kept/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/momentmaker/kept/releases/tag/v2.0.0
 [1.3.1]: https://github.com/momentmaker/kept/releases/tag/v1.3.1
 [1.3.0]: https://github.com/momentmaker/kept/releases/tag/v1.3.0
 [1.2.0]: https://github.com/momentmaker/kept/releases/tag/v1.2.0
