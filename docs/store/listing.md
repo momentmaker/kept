@@ -36,7 +36,7 @@ Alternatives:
 
 ## Detailed description
 
-> **Stop managing tabs. Close everything; lose nothing.**
+> **A calm new tab that tidies itself.**
 >
 > Kept quietly clears the tabs you've stopped caring about and gives you instant,
 > full-text recall of everything you've ever had open. Tabs are open loops — let
@@ -71,7 +71,7 @@ Alternatives:
 > never captured. A visible "what's indexed" view and one-click "forget" put you
 > in control. Open source (MIT).
 >
-> Close everything. Trust that nothing important is lost.
+> Close what you're done with. Trust that nothing important is lost.
 
 ---
 
