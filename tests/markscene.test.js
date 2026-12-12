@@ -102,3 +102,13 @@ test('exported geometry is frozen and matches the dot', () => {
   assert.ok(Object.isFrozen(BACK) && Object.isFrozen(FRONT) && Object.isFrozen(DOT));
   assert.ok(inside(DOT, FRONT));
 });
+
+test('the board loads the mark modules (not the retired puff ones) and paints tab primitives', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const html = fs.readFileSync(path.join(__dirname, '../extension/newtab/newtab.html'), 'utf8');
+  const js = fs.readFileSync(path.join(__dirname, '../extension/newtab/newtab.js'), 'utf8');
+  assert.ok(html.includes('../lib/markscene.js') && html.includes('../lib/markmoment.js'));
+  assert.ok(!/puffscene|puffmoment/.test(html + js), 'no reference to the deleted puff modules');
+  assert.ok(js.includes("p.role === 'tab'"), 'the favicon painter strokes tab primitives');
+});
