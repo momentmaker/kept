@@ -662,3 +662,4 @@ body[data-mood="night"] .panel-empty { --empty-glow: rgba(150, 135, 190, 0.20); 
 .bm-foot { margin-top: 8px; font-size: 12px; }
 .bm-actions { display: flex; gap: 14px; margin-top: 10px; font-size: 12px; }
 .bm-undo { font-size: 12px; margin: 0 0 8px; }
+.panel[data-type="resume"] .panel-title::before { background: var(--accent-sage, var(--accent-slate)); }

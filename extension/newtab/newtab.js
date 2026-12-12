@@ -2976,5 +2976,49 @@
     },
   });
 
+  // --- Pick up where you left off (spec §3.1) --------------------------------
+  // Research threads that settled in the last 3 days, one row each; a row brings the
+  // whole thread back.
+  registerPanelType('resume', {
+    label: 'Pick up where you left off',
+    hint: 'threads you left',
+    addable: true,
+    single: true,
+    network: false,
+    buildForm(form) {
+      const note = document.createElement('p');
+      note.className = 'muted add-hint';
+      note.textContent = 'Research threads Kept let go of together in the last 3 days. Local-only.';
+      form.appendChild(note);
+      return () => ({});
+    },
+    mount(ctx) {
+      const SR = window.kept.shelfRender;
+      const T = (window.kept && window.kept.titles) || {};
+      const body = ctx.body;
+      let alive = true;
+      send('resume-list').then((resp) => {
+        if (!alive) return;
+        body.textContent = '';
+        const items = (resp && resp.items) || [];
+        if (!items.length) {
+          const p = document.createElement('p'); p.className = 'muted';
+          p.textContent = 'Research threads you leave settle here.';
+          body.appendChild(p);
+          return;
+        }
+        const ul = document.createElement('ul'); ul.className = 'recent';
+        for (const it of items) {
+          const r = Object.assign({}, it, { faviconUrl: faviconUrl(it.url) });
+          const tags = [`${it.size} pages`, T.timeAgo ? T.timeAgo(it.newest) : ''];
+          const handlers = { thread: () => send('restore-thread', { recordId: it.id }) };
+          ul.appendChild(SR.toDom(SR.itemRow(r, tags, T, { action: 'thread', id: it.id }), document, handlers));
+        }
+        body.appendChild(ul);
+      }).catch(() => { if (alive) body.textContent = 'Couldn’t load threads.'; });
+      return () => { alive = false; };
+    },
+  });
+
   loadAndRender();
 })();

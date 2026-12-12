@@ -1640,6 +1640,18 @@ async function restoreSet(recordId, urls) {
 // A settled thread's row: bring back the lead page and every page it settled with.
 // Restored from the thread's OWN records (full addresses): the stored set is query-
 // stripped, and origin+path de-dup would fold watch?v=a/b/c into one tab.
+const RESUME_MAX_AGE_MS = 3 * 86400000;
+const RESUME_CAP = 5;
+async function resumeList() {
+  const picks = threads.recent(await store.listMetaRecent(), Date.now(), { maxAgeMs: RESUME_MAX_AGE_MS, cap: RESUME_CAP });
+  const items = [];
+  for (const p of picks) {
+    const r = await store.get(p.id);
+    if (r) items.push({ id: r.id, title: r.title, url: r.url, host: r.host, size: p.size, newest: p.newest });
+  }
+  return { items };
+}
+
 async function restoreThread(recordId) {
   await sweepPendingForget(Date.now());
   const rec = await store.get(recordId);
@@ -1793,7 +1805,7 @@ chrome.commands.onCommand.addListener((command) => {
 // chain, so two open board tabs can't interleave or clobber each other (pattern 7).
 
 const BOARD_CONFIG_KEY = 'boardConfig';
-const DEFAULT_BOARD = { panels: [{ id: legacyNames.LEGACY_RECALL_PANEL_ID, type: legacyNames.LEGACY_RECALL_PANEL_TYPE }, { id: 'snooze-1', type: 'snooze', col: 1 }], minimalMode: false };
+const DEFAULT_BOARD = { panels: [{ id: legacyNames.LEGACY_RECALL_PANEL_ID, type: legacyNames.LEGACY_RECALL_PANEL_TYPE }, { id: 'snooze-1', type: 'snooze', col: 1 }, { id: 'resume-1', type: 'resume', col: 2 }], minimalMode: false };
 
 const boardGetConfig = async () => (await local.get(BOARD_CONFIG_KEY)) || DEFAULT_BOARD;
 
@@ -1822,6 +1834,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (msg.type === 'focus-tab' && msg.tabId != null) return respond(focusTab(msg.tabId));
   if (msg.type === 'restore-set' && msg.recordId) return respond(restoreSet(msg.recordId, msg.urls));
   if (msg.type === 'restore-thread' && msg.recordId) return respond(restoreThread(msg.recordId));
+  if (msg.type === 'resume-list') return respond(resumeList());
   if (msg.type === 'bookmarks-overview') return respond(bookmarksOverview());
   if (msg.type === 'open-bookmark' && msg.url) return respond(openBookmark(msg.url));
   if (msg.type === 'bookmarks-let-go' && Array.isArray(msg.ids)) return respond(letGoBookmarks(msg.ids));

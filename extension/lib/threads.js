@@ -108,7 +108,26 @@
     return out;
   }
 
-  const api = { group, isCold, anyActive, restoreUrls, collapse, MIN_SIZE };
+  // Settled threads whose newest member is within maxAgeMs, newest first, capped.
+  // Each shows its lead record, else its newest member (a forgotten lead never blanks a row).
+  function recent(metas, now, { maxAgeMs, cap }) {
+    const g = new Map();
+    for (const m of metas || []) {
+      if (!m || !m.threadId) continue;
+      const t = g.get(m.threadId) || { threadId: m.threadId, size: 0, newest: 0, lead: null, newestItem: null };
+      t.size += 1;
+      if ((m.timestamp || 0) > t.newest) { t.newest = m.timestamp || 0; t.newestItem = m; }
+      if (m.threadLead && !t.lead) t.lead = m;
+      g.set(m.threadId, t);
+    }
+    return [...g.values()]
+      .filter((t) => (now - t.newest) <= maxAgeMs)
+      .sort((a, b) => b.newest - a.newest)
+      .slice(0, cap)
+      .map((t) => ({ id: (t.lead || t.newestItem).id, threadId: t.threadId, size: t.size, newest: t.newest }));
+  }
+
+  const api = { group, isCold, anyActive, restoreUrls, collapse, recent, MIN_SIZE };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.kept = Object.assign(root.kept || {}, { threads: api });
 })(typeof self !== 'undefined' ? self : globalThis);
