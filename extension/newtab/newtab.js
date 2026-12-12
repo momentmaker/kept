@@ -28,8 +28,8 @@
   const moonrender = window.kept.moonrender;      // moon/star toggle glyph (DOM helper)
   const starfield = window.kept.starfield;        // pure star-field generation (tested in lib/starfield.js)
   const barometer = window.kept.barometer;        // pure snooze-queue → favicon state (tested in lib/barometer.js)
-  const puffscene = window.kept.puffscene;        // pure living-puff scene geometry (tested in lib/puffscene.js)
-  const puffmoment = window.kept.puffmoment;      // pure one-shot moment particle paths (tested in lib/puffmoment.js)
+  const markscene = window.kept.markscene;        // pure living-mark scene geometry (tested in lib/markscene.js)
+  const markmoment = window.kept.markmoment;      // pure one-shot moment particle paths (tested in lib/markmoment.js)
   const modelasset = window.kept.modelasset;      // semantic model download/cache/permission shell (U4)
   const semanticui = window.kept.semanticui;      // pure "recall by meaning" settings-state resolver (tested in lib/semanticui.js)
 
@@ -68,7 +68,7 @@
     renderThemeToggle();
     postThemeToPanels(currentTheme());   // U7: propagate into the sandboxed panels
     syncStarfield();                     // U8: start/stop the starfield for star mode
-    syncFavicon();                       // re-tint the living-puff favicon for the new palette
+    syncFavicon();                       // re-tint the living-mark favicon for the new palette
     if (typeof refreshThemeControl === 'function') refreshThemeControl();
   }
   function setTheme(mode) {
@@ -208,7 +208,7 @@
     if (currentTheme() === 'star' && !reduceMotion()) startStarfield();
     else stopStarfield();
   }
-  // Toggling the OS "reduce motion" live starts/stops the starfield and the puff breath.
+  // Toggling the OS "reduce motion" live starts/stops the starfield and the favicon breath.
   if (window.matchMedia) {
     const mm = window.matchMedia('(prefers-reduced-motion: reduce)');
     const onChange = () => { syncStarfield(); syncFavicon(); };
@@ -216,8 +216,8 @@
     else if (mm.addListener) mm.addListener(onChange);
   }
 
-  // --- living-puff favicon (slice 1) ---------------------------------------
-  // The tab's favicon as a calm barometer of the snooze queue: the Kept puff,
+  // --- living-mark favicon (slice 1) -----------------------------------------
+  // The tab's favicon as a calm barometer of the snooze queue: the Kept mark,
   // drawn to a tiny canvas and swapped into the <link rel=icon>, breathing (motion
   // welcome + tab focused only), tinted by the live theme/mood palette, with a
   // moon glow at night and a particle configuration from lib/barometer.js. Pure
@@ -234,17 +234,17 @@
   let favRAF = null;
   let favLastDraw = 0;
   let favSeq = 0;            // supersede a slow snooze-list reply with a fresher one
-  let favMomentRAF = null;   // a one-shot delight (arrival / let-go) animating over the resting puff (slice 2)
+  let favMomentRAF = null;   // a one-shot delight (arrival / let-go) animating over the resting mark (slice 2)
   let favMomentLastDraw = 0;
   let favWhisperTimer = null;
-  const FAV_PERIOD = 4800;   // breath cadence (ms) — shared with the .return-loop + .recall-puff empty-state animations (newtab.css)
+  const FAV_PERIOD = 4800;   // breath cadence (ms) — shared with the .return-loop + .recall-mark empty-state animations (newtab.css)
   // One bridge for the board events: the SW emits 'arrival' / 'let-go' (hyphen), the lib exports
   // arrival / letGo (camelCase) — this table is the single source mapping each event → fn + duration.
   const FAV_MOMENT = { arrival: { fn: 'arrival', ms: 1200 }, 'let-go': { fn: 'letGo', ms: 900 } };
   const favBreath = (now) => (Math.sin((now / FAV_PERIOD) * Math.PI * 2) + 1) / 2;
 
   // The favicon is a tiny swatch of the current mode: the tile takes the theme's own
-  // surface color (cream / dark / navy), the puff its ink, the dot its accent — all read
+  // surface color (cream / dark / navy), the mark its ink, the dot its accent — all read
   // LIVE from the palette so a theme toggle re-tints the whole chip (applyTheme calls
   // syncFavicon → readFavLook). A --muted border keeps the tile's full square visible even
   // when its fill matches a same-colored tab strip (the dark/navy tile no longer vanishes).
@@ -268,17 +268,17 @@
     favLook = {
       ink,
       tile: tok('--card-bg', '#fffdf9'),
-      dot: '#d98a52',   // the back-now signal stays a recognizable amber in every mode (in star --accent-amber is lavender and would vanish into the puff)
+      dot: '#d98a52',   // the back-now signal stays a recognizable amber in every mode (in star --accent-amber is lavender and would vanish into the mark)
       border: tok('--muted', '#9a918a'),
-      glow: night ? 0.10 + 0.18 * lit : 0,   // capped low so the puff stays dominant
-      puffScale: favLum(ink) > 0.5 ? 0.84 : 1,   // a light puff on a dark tile blooms — shrink it to read the same size
+      glow: night ? 0.10 + 0.18 * lit : 0,   // capped low so the mark stays dominant
+      markScale: favLum(ink) > 0.5 ? 0.84 : 1,   // a light mark on a dark tile blooms — shrink it to read the same size
     };
   }
 
   function favDraw(breath, overlay) {
-    if (!faviconLink || !puffscene || !favCtx) return;
+    if (!faviconLink || !markscene || !favCtx) return;
     if (!favLook) readFavLook();
-    const BOX = puffscene.BOX || 32, S = FAV_S, k = S / BOX, L = favLook, x = favCtx;
+    const BOX = markscene.BOX || 32, S = FAV_S, k = S / BOX, L = favLook, x = favCtx;
     x.clearRect(0, 0, S, S);
     // The tile fills the whole favicon (maximizing the slot); the border hugs the inner edge.
     x.beginPath(); x.roundRect(0, 0, S, S, 12); x.fillStyle = L.tile; x.fill();
@@ -291,12 +291,27 @@
       x.fillStyle = g; x.fillRect(0, 0, S, S);
       x.restore();
     }
-    const sc = L.puffScale, cb = BOX / 2;   // shrink a light (blooming) puff around the centre
+    const sc = L.markScale, cb = BOX / 2;   // shrink a light (blooming) mark around the centre
     const drawDot = (p) => { x.fillStyle = L.dot; x.beginPath(); x.arc(p.x * k, p.y * k, p.r * k, 0, Math.PI * 2); x.fill(); };
     const drawInk = (p) => { x.fillStyle = L.ink; x.beginPath(); x.arc((cb + (p.x - cb) * sc) * k, (cb + (p.y - cb) * sc) * k, p.r * k * sc, 0, Math.PI * 2); x.fill(); };
-    for (const p of puffscene.scene(favState, breath)) {
+    // Tab outline: open at the bottom. The back tab shows only its top and right edge
+    // (the rest sits behind the front tab), matching icons/kept-mark-small.svg.
+    const drawTab = (p) => {
+      const at = (v) => (cb + (v - cb) * sc) * k;
+      const X0 = at(p.x), Y0 = at(p.y), X1 = at(p.x + p.w), Y1 = at(p.y + p.h), R = p.r * k * sc;
+      x.strokeStyle = L.ink; x.lineWidth = p.sw * k * sc; x.lineCap = 'round'; x.lineJoin = 'round';
+      x.beginPath();
+      if (p.layer === 'back') x.moveTo(X0, Y0 + R); else x.moveTo(X0, Y1);
+      x.arcTo(X0, Y0, X0 + R, Y0, R);
+      x.arcTo(X1, Y0, X1, Y0 + R, R);
+      x.lineTo(X1, Y1);
+      x.stroke();
+    };
+    for (const p of markscene.scene(favState, breath)) {
       x.globalAlpha = p.opacity;
-      if (p.role === 'dot') drawDot(p); else drawInk(p);   // dot = full-size amber signal; the rest = bloom-shrunk ink
+      if (p.role === 'tab') drawTab(p);
+      else if (p.role === 'dot') drawDot(p);   // full-size amber signal
+      else drawInk(p);                          // bloom-shrunk ink (core dot, particles)
     }
     if (overlay) { x.globalAlpha = overlay.opacity; drawInk(overlay); }   // drawn last so the one-shot particle composites over the resting cluster
     x.globalAlpha = 1;
@@ -331,13 +346,13 @@
     }).catch(() => {});
   }
 
-  // A one-shot delight (slice 2): supersede the resting breath for ~1 s, drawing the puff
-  // plus a transient particle from lib/puffmoment (arrival descends in / let-go drifts off),
+  // A one-shot delight (slice 2): supersede the resting breath for ~1 s, drawing the mark
+  // plus a transient particle from lib/markmoment (arrival drops into the front tab / let-go settles into the back tab),
   // then settle back. Motion + visibility gated; supersedes a prior one-shot; never leaks.
   function playMoment(kind) {
     const m = FAV_MOMENT[kind];
-    if (!faviconLink || !puffmoment || !m || reduceMotion() || document.hidden) return;
-    const path = puffmoment[m.fn], D = m.ms;
+    if (!faviconLink || !markmoment || !m || reduceMotion() || document.hidden) return;
+    const path = markmoment[m.fn], D = m.ms;
     if (favMomentRAF) cancelAnimationFrame(favMomentRAF);   // supersede a prior one-shot — only one driver per canvas
     if (favRAF) { cancelAnimationFrame(favRAF); favRAF = null; }   // pause the resting breath
     favMomentLastDraw = 0;
@@ -487,20 +502,26 @@
     return wrap;
   }
 
-  // The puff mark as inline SVG (currentColor → --accent-amber), for the Recall empty state's
-  // scatter-and-reform animation. Built via createElementNS (the never-innerHTML convention).
-  function recallPuffSvg() {
+  // The Kept mark as inline SVG (currentColor → --accent-amber), for the Recall empty state's
+  // lift-and-return animation. Built via createElementNS (the never-innerHTML convention).
+  function recallMarkSvg() {
     const NS = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(NS, 'svg');
-    svg.setAttribute('viewBox', '0 0 16 16'); svg.setAttribute('class', 'recall-puff'); svg.setAttribute('aria-hidden', 'true');
-    const g = document.createElementNS(NS, 'g'); g.setAttribute('fill', 'currentColor');
-    for (const [cx, cy, r, o] of [[5.3, 10.7, 3.5, 1], [9.7, 7.3, 1.75, 0.72], [12.3, 4.9, 1.05, 0.5], [14, 3.2, 0.62, 0.32]]) {
-      const c = document.createElementNS(NS, 'circle');
-      c.setAttribute('cx', cx); c.setAttribute('cy', cy); c.setAttribute('r', r);
-      if (o < 1) c.setAttribute('opacity', o);
-      g.appendChild(c);
+    svg.setAttribute('viewBox', '0 0 16 16'); svg.setAttribute('class', 'recall-mark'); svg.setAttribute('aria-hidden', 'true');
+    for (const [cls, d, sw, op] of [
+      ['mark-back', 'M4.2 3.4 Q4.2 1.4 6.4 1.4 H12.6 Q15 1.4 15 3.8 V11.2', 1.2, 0.28],
+      ['mark-front', 'M1 15 V7.4 Q1 5 3.4 5 H10.4 Q12.8 5 12.8 7.4 V15', 1.4, 0.55],
+    ]) {
+      const p = document.createElementNS(NS, 'path');
+      p.setAttribute('class', cls); p.setAttribute('d', d); p.setAttribute('fill', 'none');
+      p.setAttribute('stroke', 'currentColor'); p.setAttribute('stroke-width', sw);
+      p.setAttribute('stroke-linecap', 'round'); p.setAttribute('opacity', op);
+      svg.appendChild(p);
     }
-    svg.appendChild(g);
+    const dot = document.createElementNS(NS, 'circle');
+    dot.setAttribute('class', 'mark-dot'); dot.setAttribute('cx', 6.9); dot.setAttribute('cy', 10.6); dot.setAttribute('r', 2.4);
+    dot.setAttribute('fill', 'currentColor');
+    svg.appendChild(dot);
     return svg;
   }
 
@@ -1745,7 +1766,7 @@
     if (e.key === THEME_KEY && e.newValue) applyTheme(e.newValue);
   });
   syncStarfield();    // U8: start the field if the pre-paint theme is already star
-  initFavicon();      // living-puff favicon: fetch the snooze queue, draw + breathe
+  initFavicon();      // living-mark favicon: fetch the snooze queue, draw + breathe
   reconcileTheme();   // durable chrome.storage ⇄ pre-paint mirror, after first paint
 
   addBtn.addEventListener('click', openAddPicker);
@@ -2391,7 +2412,7 @@
           recentWrap.textContent = '';
 
           if (!items.length && currentPage === 0) {   // first run / everything forgotten — calm empty state
-            recentWrap.appendChild(panelEmpty(recallPuffSvg(),
+            recentWrap.appendChild(panelEmpty(recallMarkSvg(),
               'Nothing let go yet. Let a tab go with ⌘⇧L — its content stays findable.',
               'Then find it again by what the page said — not just its title.'));
             return;
