@@ -23,8 +23,13 @@ All notable changes to Kept are documented here. The format follows
 - **Pick up where you left off.** A board panel with the research threads Kept let go of
   in the last 3 days — one click brings a whole thread back.
 - **Scratchpad.** One quick note on the board, saved on your device as you type.
-- **A "today" line.** Under the date: the weather for a city you choose, what's coming
-  back today, and what Kept let go of this week — each only when there's something to say.
+- **A "today" line.** Under the date: the weather for a city you choose and what's
+  coming back today — each only when there's something to say.
+
+### Fixed
+- **Your board layout can no longer be reset by a hiccup.** If the new tab couldn't read
+  your saved board for a moment, a one-time upgrade could save the default layout over
+  yours. It now retries, and never saves a board it didn't actually load.
 
 ## [2.0.0] — 2026-12-11
 

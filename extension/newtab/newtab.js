@@ -403,6 +403,9 @@
   const oneLineEl = document.getElementById('board-oneline');
 
   let config = { panels: [], minimalMode: false };
+  // False until the SAVED board was actually read: a default shown after a failed load is
+  // never written back over the user's real layout.
+  let configLoaded = false;
   let editing = false;
   let boardBusy = false;   // guards reorder/remove against reentrancy during an async save
   let dragId = null;       // id of the panel currently being dragged (Trello-style placement)
@@ -917,7 +920,7 @@
     const cb = document.createElement('input'); cb.type = 'checkbox';
     const text = document.createElement('span'); text.textContent = 'Include bookmarks in recall';
     const note = document.createElement('p'); note.className = 'muted';
-    note.textContent = 'Kept reads your bookmarks to find and rank them. Nothing leaves your device.';
+    note.textContent = 'Kept reads your bookmarks to find and rank them — this also powers the Bookmarks panel, so unticking turns both off. Nothing leaves your device.';
     row.append(cb, text); g.append(row, note); container.appendChild(g);
     chrome.permissions.contains({ permissions: ['bookmarks'] }, (has) => { cb.checked = !chrome.runtime.lastError && !!has; });
     cb.addEventListener('change', () => {
@@ -1068,23 +1071,32 @@
       const W = window.kept.weather;
       // Revoking open-meteo.com in Chrome's settings stops the requests, like every other source.
       if (!(await panelHasAccess(W.forecastUrl(w)))) return '';
-      return broker.load({ cacheKey: 'panel:weather', url: W.forecastUrl(w), ttlMs: 30 * 60 * 1000, parse: (txt) => W.parse(JSON.parse(txt)) })
+      return broker.load({ cacheKey: 'panel:weather', url: W.forecastUrl(w), ttlMs: 30 * 60 * 1000, parse: (txt) => {
+        const v = W.parse(JSON.parse(txt));
+        if (!v) throw new Error('weather: no usable data');   // a failed fetch: keep the last good value, back off
+        return v;
+      } })
         .then((r) => W.line(r && r.value, w.unit)).catch(() => '');
     }).catch(() => '');
   }
   function renderToday() {
     if (!boardToday) return;
     const midnight = (() => { const d = new Date(); d.setHours(24, 0, 0, 0); return d.getTime(); })();
-    Promise.all([
-      weatherNow(),
-      send('snooze-list').then((r) => ((r && r.snoozed) || []).filter((s) => s.returnAt && s.returnAt < midnight).length).catch(() => 0),
-      send('auto-summary').then((r) => (r && r.enabled ? (r.week || 0) : 0)).catch(() => 0),
-    ]).then(([weather, comingBack, letGoThisWeek]) => {
-      const text = window.kept.today.compose({ weather, comingBack, letGoThisWeek });
+    // Each part draws as soon as it's known — a slow weather fetch never holds the rest back.
+    const parts = { weather: '', comingBack: 0 };
+    const draw = () => {
+      const text = window.kept.today.compose(parts);
       boardToday.textContent = text;
       boardToday.hidden = !text;
-    });
+    };
+    send('snooze-list').then((r) => {
+      parts.comingBack = ((r && r.snoozed) || []).filter((s) => s.returnAt && s.returnAt < midnight).length;
+      draw();
+    }).catch(() => {});
+    weatherNow().then((w) => { parts.weather = w; draw(); }).catch(() => {});
   }
+  // Coming back to a tab refreshes the line (past midnight, after a snooze elsewhere).
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) renderToday(); });
 
   // --- ambient one-line (U6) ----------------------------------------------
   // A quiet daily aphorism at the board footer, from the open-source momentmaker/um repo
@@ -1821,13 +1833,21 @@
 
   // --- config + boot -------------------------------------------------------
 
-  const saveConfig = () => send('board-save-config', { config });
+  const saveConfig = () => (configLoaded ? send('board-save-config', { config }) : Promise.resolve(null));
 
   const BOARD_LAST_OPEN_KEY = 'boardLastOpen';
 
   async function loadAndRender() {
-    const loaded = await send('board-get-config');
-    if (loaded && Array.isArray(loaded.panels)) config = loaded;
+    let loaded = await send('board-get-config');
+    if (!loaded || !Array.isArray(loaded.panels)) loaded = await send('board-get-config');   // one retry: a waking worker
+    if (!loaded || !Array.isArray(loaded.panels)) {
+      // Couldn't read the saved board: show the default for this view only — no
+      // migrations, no save (that used to overwrite the real layout with the default).
+      renderBoard();
+      return;
+    }
+    config = loaded;
+    configLoaded = true;
     // One-time migrations, persisted in a single write so a crash between two saves
     // can't strand a half-applied flag (which would re-run the seed every boot).
     let needsSave = false;
@@ -2140,6 +2160,7 @@
     if (!next || !Array.isArray(next.panels) || editing || boardBusy) return;
     if (JSON.stringify(next) === JSON.stringify(config)) return;
     config = { ...next, panels: boardclean.dropUnknownPanels(next.panels, Object.keys(PANEL_TYPES)).panels };
+    configLoaded = true;   // a real saved layout — safe to write back from here on
     if (settingsOpen()) closeSettings();   // don't leave a stale settings overlay over a converged board
     if (cheatsheetOpen()) closeCheatsheet();   // nor a stale cheatsheet
     renderBoard();
@@ -2261,7 +2282,7 @@
 
       function row(it, tags, action) {
         if (it.threadSize) {   // a settled thread (spec §3.4): one row that brings it all back
-          tags = [`${it.threadSize} pages`].concat(tags || []);
+          tags = [`${it.threadSize} page${it.threadSize === 1 ? '' : 's'}`].concat(tags || []);
           action = { action: 'thread', id: it.id };
         }
         if (it.kind === 'bookmark') {   // a bookmark match (spec §2.3): opens via the SW, never by record id
@@ -2909,8 +2930,11 @@
           const r = bmRow(b, meta);
           const go = link('Let go', (e) => { e.preventDefault(); e.stopPropagation(); letGo([b.id]); });
           go.classList.add('bm-letgo');
-          r.appendChild(go);
-          list.appendChild(r);
+          // The button sits beside the link, never inside it (no nested interactive elements).
+          const wrap = document.createElement('div');
+          wrap.className = 'bm-dead-row';
+          wrap.append(r, go);
+          list.appendChild(wrap);
         }
         const actions = document.createElement('div');
         actions.className = 'bm-actions';
@@ -3189,7 +3213,7 @@
         const ul = document.createElement('ul'); ul.className = 'recent';
         for (const it of items) {
           const r = Object.assign({}, it, { faviconUrl: faviconUrl(it.url) });
-          const tags = [`${it.size} pages`, T.timeAgo ? T.timeAgo(it.newest) : ''];
+          const tags = [`${it.size} page${it.size === 1 ? '' : 's'}`, T.timeAgo ? T.timeAgo(it.newest) : ''];
           const handlers = { thread: () => send('restore-thread', { recordId: it.id }) };
           ul.appendChild(SR.toDom(SR.itemRow(r, tags, T, { action: 'thread', id: it.id }), document, handlers));
         }

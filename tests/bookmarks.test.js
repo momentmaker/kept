@@ -54,7 +54,7 @@ test('search needs every token in the title, URL or folder path', () => {
   assert.deepEqual(B.search(list, '   '), []);
 });
 
-test('planLetGo records where each came from; undoOrder restores in reverse (Review Focus 2)', () => {
+test('planLetGo records where each came from; undoOrder restores lowest original index first (Review Focus 2)', () => {
   const list = B.flatten(tree).filter((b) => b.parentId === '10');
   const moves = B.planLetGo(list, 'F');
   assert.deepEqual(moves, [
@@ -89,4 +89,40 @@ test('overview: top skips dead and let-go bookmarks; dead skips anything inside 
   const o = B.overview(list, {}, now);
   assert.deepEqual(o.top.map((b) => b.id), ['fresh']);
   assert.deepEqual(o.dead.map((b) => b.id), ['old']);
+});
+
+// A small model of chrome.bookmarks.move across folders: remove from the source,
+// insert at `index` (or append) in the destination.
+function simulate(folders, moves) {
+  for (const m of moves) {
+    for (const k of Object.keys(folders)) { const i = folders[k].indexOf(m.id); if (i >= 0) folders[k].splice(i, 1); }
+    const dest = m.index == null ? folders[m.parentId].length : m.index;
+    folders[m.parentId].splice(dest, 0, m.id);
+  }
+}
+
+test('let go then undo puts every folder back exactly as it was', () => {
+  const start = { P: ['a', 'b', 'c', 'd', 'e'], Q: ['x', 'y', 'z'], F: [] };
+  const folders = JSON.parse(JSON.stringify(start));
+  const picked = [
+    { id: 'a', parentId: 'P', index: 0 }, { id: 'c', parentId: 'P', index: 2 }, { id: 'd', parentId: 'P', index: 3 },
+    { id: 'z', parentId: 'Q', index: 2 }, { id: 'x', parentId: 'Q', index: 0 },
+  ];
+  const moves = B.planLetGo(picked, 'F');
+  simulate(folders, moves.map((m) => ({ id: m.id, parentId: m.to.parentId })));
+  assert.deepEqual(folders.P, ['b', 'e']);
+  simulate(folders, B.undoOrder(moves).map((m) => ({ id: m.id, parentId: m.from.parentId, index: m.from.index })));
+  assert.deepEqual(folders, start);
+});
+
+test('intersectMoves keeps only moves Kept recorded (same id and origin)', () => {
+  const recorded = [{ id: '1', from: { parentId: 'P', index: 0 }, to: { parentId: 'F' } }];
+  const asked = [recorded[0], { id: '2', from: { parentId: 'P', index: 4 }, to: { parentId: 'F' } }, { id: '1', from: { parentId: 'Q', index: 0 }, to: { parentId: 'F' } }];
+  assert.deepEqual(B.intersectMoves(asked, recorded).map((m) => m.id + m.from.parentId), ['1P']);
+  assert.deepEqual(B.intersectMoves(asked, null), []);
+});
+
+test('dedupeByUrl keeps the first of each address', () => {
+  const list = [{ id: '1', url: 'https://a.example/' }, { id: '2', url: 'https://a.example/' }, { id: '3', url: 'https://b.example/' }];
+  assert.deepEqual(B.dedupeByUrl(list).map((b) => b.id), ['1', '3']);
 });

@@ -80,6 +80,18 @@
     return { top, dead: dead.reverse() };
   }
 
+  // Undo only what Kept recorded: same bookmark AND same origin (folder + position).
+  function intersectMoves(requested, recorded) {
+    const key = (m) => m && m.from ? `${m.id}|${m.from.parentId}|${m.from.index}` : '';
+    const ok = new Set((recorded || []).map(key));
+    return (requested || []).filter((m) => ok.has(key(m)));
+  }
+
+  function dedupeByUrl(list) {
+    const seen = new Set();
+    return (list || []).filter((b) => (seen.has(b.url) ? false : (seen.add(b.url), true)));
+  }
+
   function findOtherFolder(tree) {
     const top = (tree && tree[0] && tree[0].children) || [];
     const typed = top.find((n) => n.folderType === 'other');
@@ -87,7 +99,7 @@
     return top[1] ? top[1].id : null;
   }
 
-  const api = { flatten, lastUsed, rank, isDead, search, planLetGo, undoOrder, findOtherFolder, inLetGo, overview, YEAR_MS, LET_GO_FOLDER };
+  const api = { flatten, lastUsed, rank, isDead, search, planLetGo, undoOrder, findOtherFolder, inLetGo, overview, intersectMoves, dedupeByUrl, YEAR_MS, LET_GO_FOLDER };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.kept = Object.assign(root.kept || {}, { bookmarks: api });
 })(typeof self !== 'undefined' ? self : globalThis);
