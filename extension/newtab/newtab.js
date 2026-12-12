@@ -909,10 +909,27 @@
     g.appendChild(list); container.appendChild(g);
   }
 
+  // Bookmarks in recall (spec §2.1): the optional permission IS the switch.
+  function buildBookmarksGroup(container) {
+    const g = settingsGroup('Bookmarks');
+    const row = document.createElement('label'); row.className = 'settings-toggle';
+    const cb = document.createElement('input'); cb.type = 'checkbox';
+    const text = document.createElement('span'); text.textContent = 'Include bookmarks in recall';
+    const note = document.createElement('p'); note.className = 'muted';
+    note.textContent = 'Kept reads your bookmarks to find and rank them. Nothing leaves your device.';
+    row.append(cb, text); g.append(row, note); container.appendChild(g);
+    chrome.permissions.contains({ permissions: ['bookmarks'] }, (has) => { cb.checked = !chrome.runtime.lastError && !!has; });
+    cb.addEventListener('change', () => {
+      if (cb.checked) grantPermissionThenAdd('bookmarks', (ok) => { cb.checked = ok; });
+      else chrome.permissions.remove({ permissions: ['bookmarks'] }, () => void chrome.runtime.lastError);
+    });
+  }
+
   function buildSettingsGroups(container) {
     buildThemeControl(container);
     buildAutoGroup(container);
     buildSemanticGroup(container);
+    buildBookmarksGroup(container);
     buildNeverTouchGroup(container);
     buildBoardGroup(container);
     buildLegendGroup(container);
@@ -1373,7 +1390,7 @@
 
   function openAddPicker() {
     closeAddPicker();
-    const addable = Object.entries(PANEL_TYPES).filter(([, d]) => d.addable);
+    const addable = Object.entries(PANEL_TYPES).filter(([t, d]) => d.addable && !(d.single && config.panels.some((p) => p.type === t)));
     const picker = document.createElement('div');
     picker.className = 'add-picker';
     picker.appendChild(pickerHead('Add a panel'));
@@ -1466,6 +1483,7 @@
         // Fire the grant prompt in-gesture; the panel checks access live at mount,
         // so whether granted now or revoked later, it shows the right state.
         if (def.network) grantThenAdd(def.originOf(cfg), () => addPanel(type, cfg));
+        else if (def.permission) grantPermissionThenAdd(def.permission, () => addPanel(type, cfg));
         else addPanel(type, cfg);
       },
     });
@@ -1511,6 +1529,14 @@
         done(!chrome.runtime.lastError && !!granted);
       });
     } catch (e) { done(false); } // an invalid pattern / lost gesture is a denial, never a thrown click
+  }
+
+  // An API permission (not an origin), requested as the next synchronous statement so
+  // the user gesture survives. The panel re-checks access at mount either way.
+  function grantPermissionThenAdd(perm, done) {
+    try {
+      chrome.permissions.request({ permissions: [perm] }, (granted) => done(!chrome.runtime.lastError && !!granted));
+    } catch (e) { done(false); }
   }
 
   async function addPanel(type, instanceConfig) {
@@ -2056,6 +2082,7 @@
       const cssEsc = (s) => ((window.CSS && CSS.escape) ? CSS.escape(String(s)) : String(s));
       const handlers = {
         thread: (id) => send('restore-thread', { recordId: id }),
+        bookmark: (url) => send('open-bookmark', { url }),
         open: (id) => {
           send('recall-open', { recordId: id });
           // Opening a page dismisses its row from the shelf — it's a live tab now,
@@ -2151,6 +2178,10 @@
         if (it.threadSize) {   // a settled thread (spec §3.4): one row that brings it all back
           tags = [`${it.threadSize} pages`].concat(tags || []);
           action = { action: 'thread', id: it.id };
+        }
+        if (it.kind === 'bookmark') {   // a bookmark match (spec §2.3): opens via the SW, never by record id
+          tags = ['bookmark'].concat(it.folderPath ? [it.folderPath] : []);
+          action = { action: 'bookmark', id: it.url };
         }
         // Resolve the favicon (local _favicon, no network) without mutating the SW response object.
         const r = (it.faviconUrl || !it.url) ? it : Object.assign({}, it, { faviconUrl: faviconUrl(it.url) });
@@ -2698,6 +2729,118 @@
         }
       });
       return () => { alive = false; };
+    },
+  });
+
+  // --- Bookmarks panel (spec §2.4) ------------------------------------------
+  // The 8 bookmarks you actually use (measured, never declared), plus a quiet way to
+  // let go of the ones untouched for a year — moved to a folder, never deleted.
+  registerPanelType('bookmarks', {
+    label: 'Bookmarks',
+    hint: 'the ones you use',
+    addable: true,
+    single: true,
+    network: false,
+    permission: 'bookmarks',
+    buildForm(form) {
+      const note = document.createElement('p');
+      note.className = 'muted add-hint';
+      note.textContent = 'Your most-used bookmarks, ranked by what you actually open. Kept asks for bookmark access; nothing leaves your device.';
+      form.appendChild(note);
+      return () => ({});
+    },
+    mount(ctx) {
+      const body = ctx.body;
+      let alive = true;
+      let undoTimer = null;
+      const link = (text, onClick) => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'link'; b.textContent = text;
+        b.addEventListener('click', onClick); return b;
+      };
+      const ago = (ms) => {
+        const T = (window.kept && window.kept.titles) || {};
+        return T.timeAgo ? T.timeAgo(ms) : '';
+      };
+      const bmRow = (b, extra) => {
+        const a = document.createElement('a');
+        a.className = 'topsite bm-row';
+        a.href = b.url;
+        a.addEventListener('click', (e) => { e.preventDefault(); send('open-bookmark', { url: b.url }); });
+        const ico = document.createElement('img');
+        ico.className = 'topsite-ico'; ico.alt = ''; ico.src = faviconUrl(b.url);
+        ico.addEventListener('error', () => ico.remove());
+        const name = document.createElement('span');
+        name.className = 'topsite-name';
+        name.textContent = b.title;
+        a.append(ico, name);
+        if (extra) a.appendChild(extra);
+        return a;
+      };
+      const showUndo = (moves) => {
+        const line = document.createElement('p');
+        line.className = 'muted bm-undo';
+        line.textContent = `Let go of ${moves.length} · `;
+        line.appendChild(link('Undo', () => {
+          clearTimeout(undoTimer);
+          send('bookmarks-undo', { moves }).then(() => { if (alive) render(); }).catch(() => {});
+        }));
+        body.prepend(line);
+        undoTimer = setTimeout(() => line.remove(), 10000);
+      };
+      const letGo = (ids) => send('bookmarks-let-go', { ids }).then((r) => {
+        if (!alive) return;
+        renderTop().then(() => { if (r && r.moves && r.moves.length) showUndo(r.moves); });
+      }).catch(() => {});
+
+      function renderDead(dead) {
+        body.textContent = '';
+        const list = document.createElement('div');
+        list.className = 'topsites-list bm-dead';
+        for (const b of dead) {
+          const meta = document.createElement('span');
+          meta.className = 'muted bm-meta';
+          meta.textContent = `${b.folderPath ? b.folderPath + ' · ' : ''}last opened ${ago(b.lastUsed)}`;
+          const r = bmRow(b, meta);
+          const go = link('Let go', (e) => { e.preventDefault(); e.stopPropagation(); letGo([b.id]); });
+          go.classList.add('bm-letgo');
+          r.appendChild(go);
+          list.appendChild(r);
+        }
+        const actions = document.createElement('div');
+        actions.className = 'bm-actions';
+        actions.append(link(`Let go of all ${dead.length}`, () => letGo(dead.map((b) => b.id))), link('Back', () => renderTop()));
+        body.append(list, actions);
+      }
+
+      function renderTop() {
+        return send('bookmarks-overview').then((o) => {
+          if (!alive) return;
+          body.textContent = '';
+          if (!o || !o.granted) {
+            const p = document.createElement('p'); p.className = 'muted';
+            p.textContent = 'Kept needs access to show bookmarks.';
+            body.append(p, link('Grant access', () => grantPermissionThenAdd('bookmarks', (ok) => { if (ok && alive) renderTop(); })));
+            return;
+          }
+          if (!o.top.length) {
+            const p = document.createElement('p'); p.className = 'muted'; p.textContent = 'No bookmarks yet.';
+            body.appendChild(p);
+            return;
+          }
+          const list = document.createElement('div');
+          list.className = 'topsites-list';
+          for (const b of o.top) list.appendChild(bmRow(b));
+          body.appendChild(list);
+          if (o.dead.length) {
+            const foot = link(`${o.dead.length} haven't been opened in a year`, () => renderDead(o.dead));
+            foot.classList.add('bm-foot');
+            body.appendChild(foot);
+          }
+        }).catch(() => { if (alive) body.textContent = 'Bookmarks couldn’t load.'; });
+      }
+      const render = renderTop;
+      render();
+      return () => { alive = false; clearTimeout(undoTimer); };
     },
   });
 

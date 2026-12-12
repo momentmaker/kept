@@ -653,3 +653,12 @@ body[data-mood="night"] .panel-empty { --empty-glow: rgba(150, 135, 190, 0.20); 
   opacity: 0.78;
 }
 .oneline-src { font-size: 10px; color: var(--muted); letter-spacing: 0.04em; }
+
+/* Bookmarks panel (spec §2.4) — reuses .topsite rows; quiet meta, foot and undo. */
+.panel[data-type="bookmarks"] .panel-title::before { background: var(--accent-amber); }
+.bm-row { display: flex; align-items: center; gap: 8px; }
+.bm-meta { font-size: 11px; margin-left: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bm-letgo { font-size: 11px; margin-left: 8px; }
+.bm-foot { margin-top: 8px; font-size: 12px; }
+.bm-actions { display: flex; gap: 14px; margin-top: 10px; font-size: 12px; }
+.bm-undo { font-size: 12px; margin: 0 0 8px; }

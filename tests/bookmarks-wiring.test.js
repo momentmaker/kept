@@ -40,3 +40,25 @@ test('one-box recall appends bookmark rows; let go and undo are routed', () => {
   assert.match(fnBody(bg, 'letGoBookmarks'), /letGoFolderId\(\)/);
   assert.match(fnBody(bg, 'letGoFolderId'), /bookmarks\.LET_GO_FOLDER/);
 });
+
+const nt = read('extension/newtab/newtab.js');
+
+test('the board renders bookmark rows and opens them through the SW', () => {
+  assert.match(nt, /it\.kind === 'bookmark'/);
+  assert.match(nt, /bookmark: \(url\) => send\('open-bookmark', \{ url \}\)/);
+});
+
+test('the Bookmarks panel asks for the optional permission in-gesture and shows a grant affordance without it (Review Focus 3)', () => {
+  assert.match(nt, /registerPanelType\('bookmarks', \{/);
+  assert.match(nt, /permission: 'bookmarks'/);
+  assert.match(nt, /function grantPermissionThenAdd\(/);
+  assert.match(nt, /chrome\.permissions\.request\(\{ permissions: \[perm\] \}/);
+  assert.match(nt, /Kept needs access to show bookmarks/);
+});
+
+test('letting go offers an inline undo; Settings toggles recall access', () => {
+  assert.match(nt, /send\('bookmarks-let-go'/);
+  assert.match(nt, /send\('bookmarks-undo'/);
+  assert.match(nt, /function buildBookmarksGroup\(/);
+  assert.match(nt, /chrome\.permissions\.remove\(\{ permissions: \['bookmarks'\] \}/);
+});
