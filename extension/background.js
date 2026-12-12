@@ -793,8 +793,8 @@ async function applyBlur() {
 
 // --- per-tab state (U1) --------------------------------------------------
 // Open-tab timing/engagement, in chrome.storage.session: it survives SW
-// termination but clears on browser restart — so restored tabs start with NO
-// record and fail safe (never eligible until actually observed).
+// termination but clears on browser restart — restored tabs get their age back
+// from tabFirstSeen (local) and their last view from the durable signal (§2.2).
 
 const TABSTATE_KEY = 'tabstate';
 const STARTUP_KEY = 'startupAt';
@@ -804,6 +804,21 @@ const BURST_MIN_CLUSTER = 5;
 
 const loadTabstate = async () => (await session.get(TABSTATE_KEY)) || tabstate.emptyState();
 const saveTabstate = (s) => session.set(TABSTATE_KEY, s);
+
+// Clocks survive restarts (spec §2.2): address → first time it was seen OPEN. Local
+// (survives restart), pruned every sweep to the addresses still open — never grows.
+const FIRST_SEEN_KEY = 'tabFirstSeen';
+const loadFirstSeen = async () => (await local.get(FIRST_SEEN_KEY)) || {};
+const saveFirstSeen = (fs) => local.set(FIRST_SEEN_KEY, fs);
+let _firstSeenChain = Promise.resolve();
+function mutateFirstSeen(mutator) {
+  _firstSeenChain = _firstSeenChain.then(async () => {
+    const fs = await loadFirstSeen();
+    if (await mutator(fs)) await saveFirstSeen(fs);
+  }).catch(logErr);
+  return _firstSeenChain;
+}
+const noteSeen = (url) => mutateFirstSeen((fs) => tabstate.noteFirstSeen(fs, url, Date.now(), cluster.originPathKey));
 
 // Serialize per-tab store mutations. Many listeners (onCreated/onActivated/
 // onUpdated/onRemoved + dirty reports) read-modify-write one shared session
@@ -822,19 +837,29 @@ function mutateTabstate(mutator) {
 async function stampCreated(tab) {
   if (!tab || tab.id == null) return;
   const startupAt = await session.get(STARTUP_KEY);
-  return mutateTabstate((s) => {
+  // The restore context is only needed while a session restore is happening — don't
+  // scan the durable signal on every ordinary new tab.
+  const restoring = startupAt != null && (Date.now() - startupAt) <= STARTUP_GRACE_MS;
+  const restoreCtx = restoring
+    ? { firstSeen: await loadFirstSeen(), lastActiveAt: (await loadDurable()).lastActiveAt || {}, keyOf: cluster.originPathKey }
+    : null;
+  await mutateTabstate((s) => {
     tabstate.recordCreated(s, tab.id, Date.now(), {
       openerTabId: tab.openerTabId, host: tab.url, startupAt,
       startupGraceMs: STARTUP_GRACE_MS, burstWindowMs: BURST_WINDOW_MS, burstMinCluster: BURST_MIN_CLUSTER,
     });
+    // Only a restored tab inherits its pre-restart clock — a brand-new tab never does,
+    // even if an older tab with the same address is open (Review Focus 3).
+    if (restoreCtx && s[tab.id].burst === 'restore' && tab.url) tabstate.restoreFrom(s[tab.id], tab.url, restoreCtx);
   });
+  if (tab.url) await noteSeen(tab.url);
 }
 
 const stampActivated = (tab) => (!tab || tab.id == null)
   ? Promise.resolve()
   : mutateTabstate((s) => tabstate.recordActivated(s, tab.id, Date.now(), tab.url));
 
-const stampHost = (tabId, url) => mutateTabstate((s) => tabstate.setHost(s, tabId, url));
+const stampHost = (tabId, url) => mutateTabstate((s) => tabstate.setHost(s, tabId, url)).then(() => noteSeen(url));
 
 const writeDirty = (tabId, dirty) => mutateTabstate((s) => tabstate.setDirty(s, tabId, dirty));
 
@@ -1031,6 +1056,20 @@ async function autoCloseOne(id, deps, siblings, staleWindowMs) {
   }
 }
 
+// Before judging: give any open tab the worker never saw created a record (restored
+// from firstSeen when it can be), note every open address, and prune firstSeen to them.
+async function reconcileClocks(tabs) {
+  const durable = await loadDurable();
+  const ctx = { firstSeen: await loadFirstSeen(), lastActiveAt: durable.lastActiveAt || {}, keyOf: cluster.originPathKey };
+  const now = Date.now();
+  await mutateTabstate((s) => { tabstate.adopt(s, tabs, now, ctx); });
+  await mutateFirstSeen((fs) => {
+    let changed = tabstate.pruneFirstSeen(fs, tabs.map((t) => t.url), cluster.originPathKey);
+    for (const t of tabs) changed = tabstate.noteFirstSeen(fs, t.url, now, cluster.originPathKey) || changed;
+    return changed;
+  });
+}
+
 async function runAutoSweep() {
   if (!(await isAutoEnabled())) return;
   if (!(await hasHostAccess())) { await autoDisable(); return; } // grant revoked
@@ -1038,6 +1077,7 @@ async function runAutoSweep() {
   await initIndex();
 
   const tabs = await chrome.tabs.query({});
+  await reconcileClocks(tabs);
   const tstate = await loadTabstate();
   const signalMap = await loadDurable();
   const blocklist = await getUserBlocklist();
