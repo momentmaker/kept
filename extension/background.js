@@ -1020,7 +1020,10 @@ function clearBadge() {
 // Re-check ONE candidate against LIVE state (R6) and, if still a zombie,
 // capture-then-close via the reused letGo. R10: only count it closed if a
 // record actually persisted.
-async function autoCloseOne(id, deps, siblings, staleWindowMs) {
+// `opts.verdict(projected, deps)` re-checks closeability immediately before the close
+// (R6). Singles pass the full classify; thread members pass only the never-touch gate.
+async function autoCloseOne(id, deps, opts) {
+  const { siblings, staleWindowMs, verdict, extra, onRecord } = opts;
   if (autoInFlight.has(id)) return false;
   let live;
   try { live = await chrome.tabs.get(id); } catch { return false; } // tab already gone
@@ -1034,13 +1037,14 @@ async function autoCloseOne(id, deps, siblings, staleWindowMs) {
   const signalMap = await loadDurable();
   const blocklist = await getUserBlocklist();
   const protState = await loadProtection();
-  const verdict = eligibility.classify(projectTab(live), { rec, ...eligDeps(signalMap, blocklist, protState, staleWindowMs) });
-  if (verdict !== 'zombie') return false;
+  const d = { rec, ...eligDeps(signalMap, blocklist, protState, staleWindowMs) };
+  const ok = verdict ? verdict(projectTab(live), d) : eligibility.classify(projectTab(live), d) === 'zombie';
+  if (!ok) return false;
   if (!(await claimClose(id, live.url))) return false;
   autoInFlight.add(id);
   try {
-    const extra = (siblings && siblings.length) ? { autoClosed: true, siblings } : { autoClosed: true };
-    const res = await capture.letGo(projectTab(live), deps, extra);
+    const base = (siblings && siblings.length) ? { autoClosed: true, siblings } : { autoClosed: true };
+    const res = await capture.letGo(projectTab(live), deps, Object.assign(base, extra || {}));
     if (!res || !res.record) { await releaseClose(id); return false; } // nothing persisted → retry later
     await embedOnCapture(res.record); // semantic: auto-closed pages embed too (no-op when off)
     // letGo's closeTab swallows errors (so a capture stays reversible even if the
@@ -1048,7 +1052,7 @@ async function autoCloseOne(id, deps, siblings, staleWindowMs) {
     // real chrome.tabs.remove failure the page is captured but still open, so we
     // keep the claim (no re-capture churn), skip the badge/puff, and leave it open.
     const gone = await chrome.tabs.get(id).then(() => false).catch(() => true);
-    if (gone) { await releaseClose(id); return true; }
+    if (gone) { await releaseClose(id); if (onRecord) onRecord(res.record); return true; }
     return false;
   } catch (e) {
     await releaseClose(id);
@@ -1056,6 +1060,58 @@ async function autoCloseOne(id, deps, siblings, staleWindowMs) {
   } finally {
     autoInFlight.delete(id);
   }
+}
+
+const THREAD_UNDO_KEY = 'threadUndo';
+
+// Settle one cold thread (spec §3.3): every member that passes the never-touch gate
+// is captured and closed; each record lists the others as its set and shares the id.
+async function settleThread(thread, ctx) {
+  const { tabs, deps, staleWindowMs } = ctx;
+  const members = thread.memberIds.map((id) => tabs.find((t) => t.id === id)).filter(Boolean);
+  const sib = (t) => ({ url: cluster.originPathKey(t.url), title: t.title || '', host: tabstate.hostOf(t.url) });
+  const recordIds = [];
+  let leadTitle = '';
+  for (const m of members) {
+    const siblings = members.filter((o) => o.id !== m.id && o.url && exclusion.isWebUrl(o.url)).map(sib);
+    const extra = { threadId: thread.id, threadLead: m.id === thread.leadId };
+    await autoCloseOne(m.id, deps, {
+      siblings, staleWindowMs, extra,
+      verdict: (tab, d) => !!d.rec && eligibility.neverTouch(tab, d) === null,
+      onRecord: (r) => { recordIds.push(r.id); if (m.id === thread.leadId) leadTitle = r.title || ''; },
+    }).catch((e) => { logErr(e); return false; });
+  }
+  if (recordIds.length) {
+    const all = (await session.get(THREAD_UNDO_KEY)) || {};
+    all[thread.id] = { recordIds, expiry: Date.now() + capture.UNDO_MS };
+    await session.set(THREAD_UNDO_KEY, all);
+    showThreadUndoNotification(thread.id, recordIds.length, leadTitle);
+  }
+  return recordIds.length;
+}
+
+function showThreadUndoNotification(threadId, n, leadTitle) {
+  chrome.notifications.create('kept-undo-thread:' + threadId, {
+    type: 'basic',
+    iconUrl: 'icons/icon48.png',
+    title: `Let go of a thread · ${n} tabs`,
+    message: leadTitle || 'A research thread settled',
+    buttons: [{ title: 'Undo' }],
+    requireInteraction: false,
+    silent: true,
+  }, () => void chrome.runtime.lastError);
+}
+
+async function handleThreadUndo(threadId) {
+  await initIndex();
+  const all = (await session.get(THREAD_UNDO_KEY)) || {};
+  const entry = all[threadId];
+  if (!entry || entry.expiry <= Date.now()) return; // grace window elapsed -> archive is final
+  const deps = await buildDeps();
+  for (const id of entry.recordIds) { try { await capture.undo(id, deps); } catch (e) { logErr(e); } }
+  delete all[threadId];
+  await session.set(THREAD_UNDO_KEY, all);
+  await persistSnapshot();
 }
 
 // Before judging: give any open tab the worker never saw created a record (restored
@@ -1086,10 +1142,21 @@ async function runAutoSweep() {
   const protState = await loadProtection();
   const staleWindowMs = eagerness.toWindowMs(await getEagerness());   // U3: the user's eagerness window
   const base = eligDeps(signalMap, blocklist, protState, staleWindowMs);
+  const deps = await buildDeps();
+  let closed = 0;
 
-  const candidates = tabstate.stalestFirst(tabs.filter((t) => t.id != null &&
+  // Threads first (spec §3.3): a cold thread settles as one set and counts as one close.
+  const threadWindowMs = eagerness.toThreadWindowMs(await getEagerness());
+  const settledIds = new Set();
+  for (const th of threads.group(tabs, tstate, { burstWindowMs: BURST_WINDOW_MS })) {
+    if (closed >= SWEEP_CLOSE_CAP) break;
+    if (!threads.isCold(th, tstate, Date.now(), threadWindowMs)) continue;
+    th.memberIds.forEach((id) => settledIds.add(id));
+    if (await settleThread(th, { tabs, deps, staleWindowMs })) { closed += 1; puff(); notifyBoard('let-go'); }
+  }
+
+  const candidates = tabstate.stalestFirst(tabs.filter((t) => t.id != null && !settledIds.has(t.id) &&
     eligibility.classify(projectTab(t), { rec: tstate[t.id], ...base }) === 'zombie'), tstate);
-  if (!candidates.length) return;
 
   // Snapshot each candidate's working set from the SAME pre-loop `tabs` snapshot,
   // BEFORE the close loop mutates the tab set — so co-closing siblings still
@@ -1097,12 +1164,10 @@ async function runAutoSweep() {
   const sibsById = new Map();
   for (const t of candidates) sibsById.set(t.id, clusterSet(t, tabs, tstate, blocklist));
 
-  const deps = await buildDeps();
-  let closed = 0;
   for (const t of candidates) {
     if (closed >= SWEEP_CLOSE_CAP) break;
     try {
-      if (await autoCloseOne(t.id, deps, sibsById.get(t.id), staleWindowMs)) { closed += 1; puff(); notifyBoard('let-go'); } // puff + board moment per close (U6)
+      if (await autoCloseOne(t.id, deps, { siblings: sibsById.get(t.id), staleWindowMs })) { closed += 1; puff(); notifyBoard('let-go'); } // puff + board moment per close (U6)
     } catch (e) { logErr(e); }
   }
 
@@ -1654,6 +1719,10 @@ chrome.alarms.onAlarm.addListener((alarm) => {
 });
 
 chrome.notifications.onButtonClicked.addListener((notifId, btnIndex) => {
+  if (notifId.startsWith('kept-undo-thread:') && btnIndex === 0) {
+    handleThreadUndo(notifId.slice('kept-undo-thread:'.length)).catch(logErr);
+    chrome.notifications.clear(notifId);
+  }
   if (notifId.startsWith('kept-undo:') && btnIndex === 0) {
     handleUndo(notifId.slice('kept-undo:'.length)).catch(logErr);
     chrome.notifications.clear(notifId);

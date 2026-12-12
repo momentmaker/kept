@@ -43,3 +43,28 @@ test('the sweep closes stalest first and stops at SWEEP_CLOSE_CAP', () => {
   assert.match(body, /tabstate\.stalestFirst\(/);
   assert.match(body, /closed >= SWEEP_CLOSE_CAP/);
 });
+
+test('the sweep settles cold threads before single tabs; a thread counts as one close', () => {
+  const body = fnBody('runAutoSweep');
+  const t = body.indexOf('threads.group(');
+  const single = body.indexOf('eligibility.classify(');
+  assert.ok(t >= 0 && single > t, 'threads are evaluated first');
+  assert.match(body, /threads\.isCold\(/);
+  assert.match(body, /eagerness\.toThreadWindowMs\(/);
+  assert.match(body, /settleThread\(/);
+});
+
+test('thread members pass only the never-touch gate; members of a settled thread are skipped as singles', () => {
+  const body = fnBody('settleThread');
+  assert.match(body, /eligibility\.neverTouch\(/);
+  assert.match(body, /threadLead:/);
+  assert.match(fnBody('runAutoSweep'), /settledIds/);
+});
+
+test('a settled thread gets one notification whose Undo restores every member that closed (Review Focus 4)', () => {
+  assert.match(bg, /'kept-undo-thread:'/);
+  assert.match(bg, /const THREAD_UNDO_KEY = 'threadUndo';/);
+  const undo = fnBody('handleThreadUndo');
+  assert.match(undo, /capture\.undo\(/);
+  assert.match(undo, /recordIds/);
+});
