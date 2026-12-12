@@ -799,3 +799,14 @@ Reload the extension **over a real v1.3.1 profile** (unpacked: same folder, so s
       video is still its own record, and the row brings back all 4 distinct videos.
 - [ ] Restore a crashed session from Brave's bubble and leave it a day: tabs go one by
       one under the single-tab rules (≤ 5 per sweep), never as one big "thread".
+
+## v2.1.0 — bookmarks + fuller new tab
+
+- [ ] Settings → Bookmarks → "Include bookmarks in recall": Brave asks for bookmark access; recall finds a bookmark by a folder name.
+- [ ] Add the Bookmarks panel: 8 most-used, favicons; open one (jumps to it if already open).
+- [ ] With a year-old bookmark: footer shows the count; Let go moves it into Other bookmarks › "Let go (Kept)"; Undo puts it back in the same spot.
+- [ ] Untick the Settings toggle: recall stops showing bookmarks; the panel shows "Kept needs access…".
+- [ ] Add "Pick up where you left off": a thread settled yesterday shows as one row; clicking it brings the thread back.
+- [ ] Add the Scratchpad: type, close the tab, reopen — the note is there; "saved" flashes.
+- [ ] Settings → Weather: type a city → Brave asks for open-meteo.com access → the today line shows "N° words"; clear the city → weather disappears.
+- [ ] Today line hides entirely when there's nothing to say.

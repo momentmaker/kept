@@ -653,3 +653,23 @@ body[data-mood="night"] .panel-empty { --empty-glow: rgba(150, 135, 190, 0.20); 
   opacity: 0.78;
 }
 .oneline-src { font-size: 10px; color: var(--muted); letter-spacing: 0.04em; }
+
+/* Bookmarks panel (spec §2.4) — reuses .topsite rows; quiet meta, foot and undo. */
+.panel[data-type="bookmarks"] .panel-title::before { background: var(--accent-amber); }
+.bm-row { display: flex; align-items: center; gap: 8px; }
+.bm-meta { font-size: 11px; margin-left: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bm-letgo { font-size: 11px; margin-left: 8px; }
+.bm-foot { margin-top: 8px; font-size: 12px; }
+.bm-actions { display: flex; gap: 14px; margin-top: 10px; font-size: 12px; }
+.bm-undo { font-size: 12px; margin: 0 0 8px; }
+.panel[data-type="resume"] .panel-title::before { background: var(--accent-sage, var(--accent-slate)); }
+
+/* Scratchpad (spec §3.2) — borderless, the board's own type. */
+.panel[data-type="scratchpad"] .panel-title::before { background: var(--muted); }
+.scratchpad { width: 100%; min-height: 140px; resize: vertical; border: none; background: transparent; color: var(--ink); font: inherit; line-height: 1.5; outline: none; }
+.scratch-status { font-size: 11px; display: block; height: 14px; }
+
+/* The "today" line (spec §3.3) — sits under the date, same quiet register. */
+.board-today { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
+.weather-row { display: flex; gap: 10px; align-items: center; }
+.weather-row input { flex: 1; min-width: 0; }

@@ -399,6 +399,7 @@
     });
   }
   const boardSub = document.getElementById('board-sub');
+  const boardToday = document.getElementById('board-today');
   const oneLineEl = document.getElementById('board-oneline');
 
   let config = { panels: [], minimalMode: false };
@@ -909,10 +910,80 @@
     g.appendChild(list); container.appendChild(g);
   }
 
+  // Bookmarks in recall (spec §2.1): the optional permission IS the switch.
+  function buildBookmarksGroup(container) {
+    const g = settingsGroup('Bookmarks');
+    const row = document.createElement('label'); row.className = 'settings-toggle';
+    const cb = document.createElement('input'); cb.type = 'checkbox';
+    const text = document.createElement('span'); text.textContent = 'Include bookmarks in recall';
+    const note = document.createElement('p'); note.className = 'muted';
+    note.textContent = 'Kept reads your bookmarks to find and rank them. Nothing leaves your device.';
+    row.append(cb, text); g.append(row, note); container.appendChild(g);
+    chrome.permissions.contains({ permissions: ['bookmarks'] }, (has) => { cb.checked = !chrome.runtime.lastError && !!has; });
+    cb.addEventListener('change', () => {
+      if (cb.checked) grantPermissionThenAdd('bookmarks', (ok) => { cb.checked = ok; });
+      else chrome.permissions.remove({ permissions: ['bookmarks'] }, () => void chrome.runtime.lastError);
+    });
+  }
+
+  // Weather (spec §3.3): a city you type, looked up once; the two Open-Meteo hosts are
+  // requested in-gesture on save. Clearing the field removes the setting.
+  function buildWeatherGroup(container) {
+    const W = window.kept.weather;
+    const g = settingsGroup('Weather');
+    const row = document.createElement('div'); row.className = 'weather-row';
+    const input = document.createElement('input'); input.type = 'text'; input.placeholder = 'Your city'; input.setAttribute('aria-label', 'City for weather');
+    const save = document.createElement('button'); save.type = 'button'; save.className = 'link'; save.textContent = 'Save';
+    const unitBtn = document.createElement('button'); unitBtn.type = 'button'; unitBtn.className = 'link';
+    const msg = document.createElement('p'); msg.className = 'muted';
+    const note = document.createElement('p'); note.className = 'muted';
+    note.textContent = 'fetches open-meteo.com · sees your IP + the city’s rough location';
+    row.append(input, save, unitBtn); g.append(row, msg, note); container.appendChild(g);
+
+    let current = null;
+    const drawUnit = () => { unitBtn.textContent = (current && current.unit === 'fahrenheit') ? '°F' : '°C'; unitBtn.hidden = !current; };
+    chrome.storage.local.get(WEATHER_KEY).then((o) => { current = o[WEATHER_KEY] || null; input.value = current ? current.city : ''; drawUnit(); }).catch(() => {});
+
+    unitBtn.addEventListener('click', () => {
+      if (!current) return;
+      current = Object.assign({}, current, { unit: current.unit === 'fahrenheit' ? 'celsius' : 'fahrenheit' });
+      chrome.storage.local.set({ [WEATHER_KEY]: current }).then(() => { chrome.storage.local.remove('panel:weather'); drawUnit(); renderToday(); });
+    });
+
+    save.addEventListener('click', () => {
+      const city = input.value.trim();
+      if (!city) {
+        current = null;
+        chrome.storage.local.remove([WEATHER_KEY, 'panel:weather']).then(() => { drawUnit(); msg.textContent = 'Weather off.'; renderToday(); });
+        chrome.permissions.remove({ origins: WEATHER_ORIGINS }, () => void chrome.runtime.lastError);   // give the access back
+        return;
+      }
+      // Request first, synchronously in the click (gesture), then look the city up.
+      chrome.permissions.request({ origins: WEATHER_ORIGINS }, (granted) => {
+        if (chrome.runtime.lastError || !granted) { msg.textContent = 'Kept needs access to open-meteo.com to show weather.'; return; }
+        msg.textContent = 'Looking up…';
+        fetch(W.geocodeUrl(city), { credentials: 'omit', referrerPolicy: 'no-referrer' })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((json) => {
+            const hit = W.parseGeocode(json);
+            if (!hit) { msg.textContent = `Couldn’t find “${city}”.`; return; }
+            current = { city: hit.city || city, lat: hit.lat, lon: hit.lon, unit: (current && current.unit) || W.defaultUnit(navigator.language) };
+            return chrome.storage.local.set({ [WEATHER_KEY]: current }).then(() => {
+              chrome.storage.local.remove('panel:weather');
+              input.value = current.city; msg.textContent = `Weather for ${current.city}.`; drawUnit(); renderToday();
+            });
+          })
+          .catch(() => { msg.textContent = 'Couldn’t reach open-meteo.com.'; });
+      });
+    });
+  }
+
   function buildSettingsGroups(container) {
     buildThemeControl(container);
     buildAutoGroup(container);
     buildSemanticGroup(container);
+    buildBookmarksGroup(container);
+    buildWeatherGroup(container);
     buildNeverTouchGroup(container);
     buildBoardGroup(container);
     buildLegendGroup(container);
@@ -983,6 +1054,36 @@
     let date = '';
     try { date = new Date().toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' }); } catch (e) { /* locale */ }
     boardSub.textContent = date ? `${date} · ${m.line}` : m.line;
+  }
+
+  // The "today" line (spec §3.3): weather (only once a city is saved), what's coming
+  // back today, what auto-let-go cleared this week — each part only when it has
+  // something to say. Nothing to say → the line hides.
+  const WEATHER_KEY = 'weather';
+  const WEATHER_ORIGINS = ['https://geocoding-api.open-meteo.com/*', 'https://api.open-meteo.com/*'];
+  function weatherNow() {
+    return chrome.storage.local.get(WEATHER_KEY).then(async (o) => {
+      const w = o[WEATHER_KEY];
+      if (!w || !Number.isFinite(w.lat)) return '';
+      const W = window.kept.weather;
+      // Revoking open-meteo.com in Chrome's settings stops the requests, like every other source.
+      if (!(await panelHasAccess(W.forecastUrl(w)))) return '';
+      return broker.load({ cacheKey: 'panel:weather', url: W.forecastUrl(w), ttlMs: 30 * 60 * 1000, parse: (txt) => W.parse(JSON.parse(txt)) })
+        .then((r) => W.line(r && r.value, w.unit)).catch(() => '');
+    }).catch(() => '');
+  }
+  function renderToday() {
+    if (!boardToday) return;
+    const midnight = (() => { const d = new Date(); d.setHours(24, 0, 0, 0); return d.getTime(); })();
+    Promise.all([
+      weatherNow(),
+      send('snooze-list').then((r) => ((r && r.snoozed) || []).filter((s) => s.returnAt && s.returnAt < midnight).length).catch(() => 0),
+      send('auto-summary').then((r) => (r && r.enabled ? (r.week || 0) : 0)).catch(() => 0),
+    ]).then(([weather, comingBack, letGoThisWeek]) => {
+      const text = window.kept.today.compose({ weather, comingBack, letGoThisWeek });
+      boardToday.textContent = text;
+      boardToday.hidden = !text;
+    });
   }
 
   // --- ambient one-line (U6) ----------------------------------------------
@@ -1373,7 +1474,7 @@
 
   function openAddPicker() {
     closeAddPicker();
-    const addable = Object.entries(PANEL_TYPES).filter(([, d]) => d.addable);
+    const addable = Object.entries(PANEL_TYPES).filter(([t, d]) => d.addable && !(d.single && config.panels.some((p) => p.type === t)));
     const picker = document.createElement('div');
     picker.className = 'add-picker';
     picker.appendChild(pickerHead('Add a panel'));
@@ -1466,6 +1567,7 @@
         // Fire the grant prompt in-gesture; the panel checks access live at mount,
         // so whether granted now or revoked later, it shows the right state.
         if (def.network) grantThenAdd(def.originOf(cfg), () => addPanel(type, cfg));
+        else if (def.permission) grantPermissionThenAdd(def.permission, () => addPanel(type, cfg));
         else addPanel(type, cfg);
       },
     });
@@ -1511,6 +1613,14 @@
         done(!chrome.runtime.lastError && !!granted);
       });
     } catch (e) { done(false); } // an invalid pattern / lost gesture is a denial, never a thrown click
+  }
+
+  // An API permission (not an origin), requested as the next synchronous statement so
+  // the user gesture survives. The panel re-checks access at mount either way.
+  function grantPermissionThenAdd(perm, done) {
+    try {
+      chrome.permissions.request({ permissions: [perm] }, (granted) => done(!chrome.runtime.lastError && !!granted));
+    } catch (e) { done(false); }
   }
 
   async function addPanel(type, instanceConfig) {
@@ -1748,6 +1858,7 @@
   }
 
   renderMasthead();   // greet the hour (U4)
+  renderToday();      // the quiet "today" line under the date (spec §3.3)
   editBtn.textContent = ''; editBtn.append(icon('pencil'));   // U1: iconify the edit affordance
   editBtn.setAttribute('aria-label', 'Edit board'); editBtn.title = 'Edit board';
   editBtn.addEventListener('click', () => { editing = !editing; renderBoard(); });
@@ -2056,6 +2167,7 @@
       const cssEsc = (s) => ((window.CSS && CSS.escape) ? CSS.escape(String(s)) : String(s));
       const handlers = {
         thread: (id) => send('restore-thread', { recordId: id }),
+        bookmark: (url) => send('open-bookmark', { url }),
         open: (id) => {
           send('recall-open', { recordId: id });
           // Opening a page dismisses its row from the shelf — it's a live tab now,
@@ -2151,6 +2263,10 @@
         if (it.threadSize) {   // a settled thread (spec §3.4): one row that brings it all back
           tags = [`${it.threadSize} pages`].concat(tags || []);
           action = { action: 'thread', id: it.id };
+        }
+        if (it.kind === 'bookmark') {   // a bookmark match (spec §2.3): opens via the SW, never by record id
+          tags = ['bookmark'].concat(it.folderPath ? [it.folderPath] : []);
+          action = { action: 'bookmark', id: it.url };
         }
         // Resolve the favicon (local _favicon, no network) without mutating the SW response object.
         const r = (it.faviconUrl || !it.url) ? it : Object.assign({}, it, { faviconUrl: faviconUrl(it.url) });
@@ -2701,6 +2817,153 @@
     },
   });
 
+  // --- Bookmarks panel (spec §2.4) ------------------------------------------
+  // The 8 bookmarks you actually use (measured, never declared), plus a quiet way to
+  // let go of the ones untouched for a year — moved to a folder, never deleted.
+  registerPanelType('bookmarks', {
+    label: 'Bookmarks',
+    hint: 'the ones you use',
+    addable: true,
+    single: true,
+    network: false,
+    permission: 'bookmarks',
+    buildForm(form) {
+      const note = document.createElement('p');
+      note.className = 'muted add-hint';
+      note.textContent = 'Your most-used bookmarks, ranked by what you actually open. Kept asks for bookmark access; nothing leaves your device.';
+      form.appendChild(note);
+      return () => ({});
+    },
+    mount(ctx) {
+      const body = ctx.body;
+      let alive = true;
+      let undoTimer = null;
+      const link = (text, onClick) => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'link'; b.textContent = text;
+        b.addEventListener('click', onClick); return b;
+      };
+      const ago = (ms) => {
+        const T = (window.kept && window.kept.titles) || {};
+        return T.timeAgo ? T.timeAgo(ms) : '';
+      };
+      const bmRow = (b, extra) => {
+        const a = document.createElement('a');
+        a.className = 'topsite bm-row';
+        a.href = b.url;
+        a.addEventListener('click', (e) => { e.preventDefault(); send('open-bookmark', { url: b.url }); });
+        const ico = document.createElement('img');
+        ico.className = 'topsite-ico'; ico.alt = ''; ico.src = faviconUrl(b.url);
+        ico.addEventListener('error', () => ico.remove());
+        const name = document.createElement('span');
+        name.className = 'topsite-name';
+        name.textContent = b.title;
+        a.append(ico, name);
+        if (extra) a.appendChild(extra);
+        return a;
+      };
+      // One pending Undo covers every let-go in this session of the dead list; each new
+      // let-go restarts its 10 s window. The line is redrawn after every render.
+      let pendingMoves = [];
+      let letGoInflight = false;
+      const drawUndo = () => {
+        const old = body.querySelector('.bm-undo');
+        if (old) old.remove();
+        if (!pendingMoves.length) return;
+        const line = document.createElement('p');
+        line.className = 'muted bm-undo';
+        line.textContent = `Let go of ${pendingMoves.length} · `;
+        line.appendChild(link('Undo', () => {
+          const moves = pendingMoves;
+          pendingMoves = [];
+          clearTimeout(undoTimer);
+          send('bookmarks-undo', { moves }).then(() => { if (alive) renderTop(); }).catch(() => {});
+        }));
+        body.prepend(line);
+      };
+      const armUndo = () => {
+        clearTimeout(undoTimer);
+        undoTimer = setTimeout(() => { pendingMoves = []; drawUndo(); }, 10000);
+      };
+      // Stay in the dead list while dead bookmarks remain; ignore a second click mid-flight.
+      const letGo = (ids) => {
+        if (letGoInflight) return;
+        letGoInflight = true;
+        send('bookmarks-let-go', { ids }).then((r) => {
+          if (r && r.moves && r.moves.length) { pendingMoves = pendingMoves.concat(r.moves); armUndo(); }
+          return send('bookmarks-overview');
+        }).then((o) => {
+          if (!alive) return null;
+          if (o && o.granted && o.dead.length) { renderDead(o.dead); return null; }
+          return renderTop();
+        }).catch(() => {}).then(() => { letGoInflight = false; });
+      };
+
+      function renderDead(dead) {
+        body.textContent = '';
+        const list = document.createElement('div');
+        list.className = 'topsites-list bm-dead';
+        for (const b of dead) {
+          const meta = document.createElement('span');
+          meta.className = 'muted bm-meta';
+          meta.textContent = `${b.folderPath ? b.folderPath + ' · ' : ''}last used ${ago(b.lastUsed)}`;
+          const r = bmRow(b, meta);
+          const go = link('Let go', (e) => { e.preventDefault(); e.stopPropagation(); letGo([b.id]); });
+          go.classList.add('bm-letgo');
+          r.appendChild(go);
+          list.appendChild(r);
+        }
+        const actions = document.createElement('div');
+        actions.className = 'bm-actions';
+        actions.append(link(`Let go of all ${dead.length}`, () => letGo(dead.map((b) => b.id))), link('Back', () => renderTop()));
+        body.append(list, actions);
+        drawUndo();
+      }
+
+      function renderTop() {
+        return send('bookmarks-overview').then((o) => {
+          if (!alive) return;
+          body.textContent = '';
+          if (!o || !o.granted) {
+            const p = document.createElement('p'); p.className = 'muted';
+            p.textContent = 'Kept needs access to show bookmarks.';
+            body.append(p, link('Grant access', () => grantPermissionThenAdd('bookmarks', (ok) => { if (ok && alive) renderTop(); })));
+            return;
+          }
+          if (!o.top.length && !o.dead.length) {
+            const p = document.createElement('p'); p.className = 'muted'; p.textContent = 'No bookmarks yet.';
+            body.appendChild(p);
+            drawUndo();
+            return;
+          }
+          const list = document.createElement('div');
+          list.className = 'topsites-list';
+          for (const b of o.top) list.appendChild(bmRow(b));
+          body.appendChild(list);
+          if (o.dead.length) {
+            // Kept can only vouch for what it saw (its signal keeps 180 days) plus Chrome's own
+            // bookmark-click record — so the copy claims "no sign of use", not "never opened".
+            const foot = link(`${o.dead.length} with no sign of use in a year`, () => renderDead(o.dead));
+            foot.classList.add('bm-foot');
+            body.appendChild(foot);
+          }
+          drawUndo();
+        }).catch(() => { if (alive) body.textContent = 'Bookmarks couldn’t load.'; });
+      }
+      // The permission can change while the panel is open (Settings toggle, Chrome's
+      // extension page): follow it live, so a revoked panel never shows dead rows.
+      const onPerm = (p) => { if (alive && p && (p.permissions || []).includes('bookmarks')) renderTop(); };
+      chrome.permissions.onAdded.addListener(onPerm);
+      chrome.permissions.onRemoved.addListener(onPerm);
+      renderTop();
+      return () => {
+        alive = false;
+        clearTimeout(undoTimer);
+        chrome.permissions.onAdded.removeListener(onPerm);
+        chrome.permissions.onRemoved.removeListener(onPerm);
+      };
+    },
+  });
+
   // --- Snooze panel — a forward "coming back" timeline -----------------------
   // The mirror of recall: what's away + when it returns. Host-rendered text-only
   // (shelf-render), reusing the SW snooze messages + the recall row/group CSS.
@@ -2829,6 +3092,109 @@
         }
       }).catch(() => { if (alive) { body.textContent = ''; renderEmpty(); } });   // fail-open to the empty state
 
+      return () => { alive = false; };
+    },
+  });
+
+  // --- Scratchpad (spec §3.2) -------------------------------------------------
+  // One plain-text note, saved locally as you type. Never synced, sent, or searched.
+  const SCRATCH_KEY = 'scratchpad';
+  registerPanelType('scratchpad', {
+    label: 'Scratchpad',
+    hint: 'a quick note',
+    addable: true,
+    single: true,
+    network: false,
+    buildForm(form) {
+      const note = document.createElement('p');
+      note.className = 'muted add-hint';
+      note.textContent = 'One plain note, saved on this device as you type. Never sent anywhere.';
+      form.appendChild(note);
+      return () => ({});
+    },
+    mount(ctx) {
+      const body = ctx.body;
+      const ta = document.createElement('textarea');
+      ta.className = 'scratchpad';
+      ta.maxLength = 10000;
+      ta.placeholder = 'A phone number, a half-thought…';
+      ta.setAttribute('aria-label', 'Scratchpad');
+      const status = document.createElement('span');
+      status.className = 'muted scratch-status';
+      body.append(ta, status);
+      let timer = null, fade = null, alive = true;
+      chrome.storage.local.get(SCRATCH_KEY).then((o) => {
+        if (alive && !timer && o[SCRATCH_KEY] && typeof o[SCRATCH_KEY].text === 'string') ta.value = o[SCRATCH_KEY].text;
+      }).catch(() => {});
+      const save = () => {
+        timer = null;
+        chrome.storage.local.set({ [SCRATCH_KEY]: { text: ta.value, savedAt: Date.now() } }).then(() => {
+          if (!alive) return;
+          status.textContent = 'saved';
+          clearTimeout(fade); fade = setTimeout(() => { status.textContent = ''; }, 1500);
+        }).catch(() => {});
+      };
+      ta.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(save, 600); });
+      // Never drop a note: a pending save runs at once when the tab hides or closes, or the
+      // panel is torn down. Another board tab's newer note is followed while this one idles.
+      const flush = () => { if (timer) { clearTimeout(timer); save(); } };
+      const onHide = () => { if (document.hidden) flush(); };
+      const onStore = (changes, area) => {
+        if (area !== 'local' || !changes[SCRATCH_KEY] || timer || document.activeElement === ta) return;
+        const next = changes[SCRATCH_KEY].newValue;
+        if (next && typeof next.text === 'string' && next.text !== ta.value) ta.value = next.text;
+      };
+      window.addEventListener('pagehide', flush);
+      document.addEventListener('visibilitychange', onHide);
+      chrome.storage.onChanged.addListener(onStore);
+      return () => { flush(); alive = false; clearTimeout(fade);
+        window.removeEventListener('pagehide', flush);
+        document.removeEventListener('visibilitychange', onHide);
+        chrome.storage.onChanged.removeListener(onStore);
+      };
+    },
+  });
+
+  // --- Pick up where you left off (spec §3.1) --------------------------------
+  // Research threads that settled in the last 3 days, one row each; a row brings the
+  // whole thread back.
+  registerPanelType('resume', {
+    label: 'Pick up where you left off',
+    hint: 'threads you left',
+    addable: true,
+    single: true,
+    network: false,
+    buildForm(form) {
+      const note = document.createElement('p');
+      note.className = 'muted add-hint';
+      note.textContent = 'Research threads Kept let go of together in the last 3 days. Local-only.';
+      form.appendChild(note);
+      return () => ({});
+    },
+    mount(ctx) {
+      const SR = window.kept.shelfRender;
+      const T = (window.kept && window.kept.titles) || {};
+      const body = ctx.body;
+      let alive = true;
+      send('resume-list').then((resp) => {
+        if (!alive) return;
+        body.textContent = '';
+        const items = (resp && resp.items) || [];
+        if (!items.length) {
+          const p = document.createElement('p'); p.className = 'muted';
+          p.textContent = 'Research threads you leave settle here.';
+          body.appendChild(p);
+          return;
+        }
+        const ul = document.createElement('ul'); ul.className = 'recent';
+        for (const it of items) {
+          const r = Object.assign({}, it, { faviconUrl: faviconUrl(it.url) });
+          const tags = [`${it.size} pages`, T.timeAgo ? T.timeAgo(it.newest) : ''];
+          const handlers = { thread: () => send('restore-thread', { recordId: it.id }) };
+          ul.appendChild(SR.toDom(SR.itemRow(r, tags, T, { action: 'thread', id: it.id }), document, handlers));
+        }
+        body.appendChild(ul);
+      }).catch(() => { if (alive) body.textContent = 'Couldn’t load threads.'; });
       return () => { alive = false; };
     },
   });

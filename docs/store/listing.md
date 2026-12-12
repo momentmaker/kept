@@ -61,8 +61,13 @@ Alternatives:
 > was open with — resume your whole research session in one click.
 >
 > **A calm new tab.** A quiet, glanceable board: your recall shelf plus optional
-> panels (RSS, top sites). A full keyboard layer for power users.
+> panels (pick up where you left off, a scratchpad, RSS, top sites), and a quiet
+> "today" line. A full keyboard layer for power users.
 > Light, dark, and a starlit night mode.
+>
+> **Bookmarks you can actually find.** Search your bookmarks alongside everything
+> else, see the ones you really use on the board, and quietly let go of the ones
+> untouched for a year — moved to a folder, never deleted.
 >
 > **Privacy is the whole point.** Nothing Kept records ever leaves your device —
 > no servers, no accounts, no analytics, nothing sold or shared. Page text is

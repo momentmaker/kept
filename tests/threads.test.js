@@ -120,3 +120,18 @@ test('I5: restoreUrls gives full member addresses, lead first, skipping ones alr
   assert.deepEqual(threads.restoreUrls(recs, ['https://video.example/watch?v=b']),
     ['https://video.example/watch?v=a', 'https://video.example/watch?v=c']);
 });
+
+test('recent: threads from the last window, newest first, capped, lead else newest (Review Focus 5)', () => {
+  const H = 3600000, now = 100 * H;
+  const metas = [
+    { id: 'a1', threadId: 'A', threadLead: true, timestamp: 99 * H },
+    { id: 'a2', threadId: 'A', timestamp: 98 * H },
+    { id: 'b2', threadId: 'B', timestamp: 90 * H },            // lead forgotten
+    { id: 'b3', threadId: 'B', timestamp: 91 * H },
+    { id: 'old', threadId: 'C', threadLead: true, timestamp: 10 * H },
+    { id: 's', timestamp: 99 * H },                            // single, not a thread
+  ];
+  const out = threads.recent(metas, now, { maxAgeMs: 72 * H, cap: 5 });
+  assert.deepEqual(out.map((t) => [t.id, t.threadId, t.size]), [['a1', 'A', 2], ['b3', 'B', 2]]);
+  assert.equal(threads.recent(metas, now, { maxAgeMs: 72 * H, cap: 1 }).length, 1);
+});
