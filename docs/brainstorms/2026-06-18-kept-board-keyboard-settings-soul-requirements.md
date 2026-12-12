@@ -1,12 +1,12 @@
 ---
-title: "ypuf board — keyboard layer, calm settings, and soul"
+title: "Kept board — keyboard layer, calm settings, and soul"
 type: requirements
 status: ready-for-plan
 date: 2026-06-18
 actors: [A1]
 ---
 
-# ypuf board — keyboard layer, calm settings, and soul
+# Kept board — keyboard layer, calm settings, and soul
 
 ## North star
 
@@ -152,7 +152,7 @@ is **invisible until used**.
   current 3-day default so existing behavior is unchanged for users who don't touch it.
 - **Settings overlay form:** reuse the crafted add-picker card styling, or a dedicated
   slide-over panel? (design-time)
-- **Digest cadence & home:** daily line vs weekly summary vs both; rendered in the ypuf
+- **Digest cadence & home:** daily line vs weekly summary vs both; rendered in the Kept
   panel header vs a quiet board line. Needs the SW to expose weekly counts (extends the
   existing `relief-claim`).
 - **`f`-hints into iframes:** RSS/crypto headlines live in null-origin sandboxed iframes

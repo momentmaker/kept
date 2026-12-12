@@ -1,6 +1,6 @@
-# ypuf — Chrome Web Store submission checklist
+# Kept — Chrome Web Store submission checklist
 
-Everything needed to publish ypuf, step by step. Specs verified against the
+Everything needed to publish Kept, step by step. Specs verified against the
 Chrome Web Store developer docs (2026). Companion files: `listing.md` (copy),
 `permissions-and-data.md` (dashboard answers), `../../PRIVACY.md` (policy).
 
@@ -19,25 +19,23 @@ Chrome Web Store developer docs (2026). Companion files: `listing.md` (copy),
 - [x] **Version** — `manifest.json` bumped to **`1.0.0`** for the public launch
       (increment on every resubmission). Dashboard **release notes** come from the
       `[1.0.0]` section of `../../CHANGELOG.md`.
-- [ ] **Name** — manifest `name` is `ypuf` (limit is 75 chars). The store
-      listing *title* can be the longer `ypuf — close tabs, find them by content`
-      without touching the manifest. Decide if you want the long form in the
-      toolbar too (then expand the manifest `name`).
+- [ ] **Name** — manifest `name` is `Kept — a calm new tab that tidies itself`
+      (limit 75 chars; the Web Store uses it as the listing title) and `short_name` is `Kept`.
 - [x] **Store icon** — `icons/icon128.png` regenerated with the puff mark
       centered in a **96×96** area on a 128px transparent canvas (**16px pad**),
       so it no longer hugs the corner. ✓
-- [ ] **No remote code** — confirmed: ypuf is 100% vanilla JS bundled in the
+- [ ] **No remote code** — confirmed: Kept is 100% vanilla JS bundled in the
       package, executes no external scripts (MV3 requirement). ✓
 - [ ] **MV3** — confirmed `manifest_version: 3`. ✓
 
 ## 2. Build the package
 
 ```sh
-./scripts/pack.sh        # → dist/ypuf-<version>.zip (manifest.json at the root)
+./scripts/pack.sh        # → dist/kept-<version>.zip (manifest.json at the root)
 ```
 
 - [ ] Zip is the **contents** of `extension/` with `manifest.json` at the root
-      (the script does this; verify with `unzip -l`). Max upload 2 GB — ypuf is
+      (the script does this; verify with `unzip -l`). Max upload 2 GB — Kept is
       ~0.6 MB. ✓
 
 ## 3. Assets to produce (exact specs)
@@ -70,7 +68,7 @@ Chrome Web Store developer docs (2026). Companion files: `listing.md` (copy),
 3. **Privacy practices** — single-purpose statement; **a justification per
    permission**; data disclosures + the three certifications. All answers in
    `permissions-and-data.md`. Set **Privacy policy URL** (host `PRIVACY.md` at
-   `https://ypuf.com/privacy` or a GitHub Pages URL — must not 404 and must
+   `https://kept.orchurate.com/privacy` or a GitHub Pages URL — must not 404 and must
    match the declared practices).
    - Data types to check: **Web history**, **User activity**, **Website
      content**. Leave PII / health / financial / auth / comms / location
@@ -84,7 +82,7 @@ Chrome Web Store developer docs (2026). Companion files: `listing.md` (copy),
 
 ## 5. Test instructions for reviewers (paste verbatim)
 
-> ypuf works with **no host permissions by default**. To exercise full-content
+> Kept works with **no host permissions by default**. To exercise full-content
 > recall:
 > 1. Open the popup (toolbar icon or Ctrl/Cmd+Shift+Y) and click **"turn on"** —
 >    Chrome's host-access prompt appears (this is the optional `<all_urls>`
@@ -92,12 +90,12 @@ Chrome Web Store developer docs (2026). Companion files: `listing.md` (copy),
 > 2. On any normal article, press **Ctrl/Cmd+Shift+L** to let the tab go.
 > 3. Press **Ctrl/Cmd+Shift+K** and type a phrase from that page's body text —
 >    it appears and reopens. All indexing is on-device; nothing is transmitted.
-> Snooze: **Ctrl/Cmd+Shift+S**. The new-tab page is ypuf's board.
+> Snooze: **Ctrl/Cmd+Shift+S**. The new-tab page is Kept's board.
 
 ## 6. Review expectations & gotchas
 
 - **Timing:** clean narrow-permission extensions can auto-approve in hours;
-  ypuf's broad permissions (`tabs`, `scripting`, optional `<all_urls>`) will
+  Kept's broad permissions (`tabs`, `scripting`, optional `<all_urls>`) will
   likely get **manual review, ~2–5 business days**. Submit Tue–Thu (not Friday).
 - **Avoid these rejection triggers** (violation code in parens):
   - Excessive/unjustified permission (**Purple Potassium**) → every permission
@@ -110,12 +108,12 @@ Chrome Web Store developer docs (2026). Companion files: `listing.md` (copy),
     function **"tab management / the new tab"**; the board is part of that
     surface, stated explicitly in the single-purpose field.
   - Deceptive listing → description matches actual behavior.
-  - Obfuscated code → ypuf isn't minified/obfuscated. ✓
+  - Obfuscated code → Kept isn't minified/obfuscated. ✓
 
 ## 7. After publishing
 
 - [x] **Live** on the Chrome Web Store:
-      <https://chromewebstore.google.com/detail/ypuf/fpapcjbmlhcclofloedaklhkeneiajid>
+      <https://chromewebstore.google.com/detail/fpapcjbmlhcclofloedaklhkeneiajid>
 - [x] README + landing page updated with the live store link.
 - [ ] **No `v1.0.0` git tag** — 1.0.0 shipped via the dashboard; pushing a `v1.0.0`
       tag would make `release.yml` try to re-publish a version the store already has

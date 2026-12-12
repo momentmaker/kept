@@ -1,19 +1,19 @@
 ---
 date: 2026-06-14
-topic: ypuf-v1-sequence-and-slice1
+topic: kept-v1-sequence-and-slice1
 ---
 
-# ypuf v1 Build Sequence & Slice 1 (Recall + Archive Shelf)
+# Kept v1 Build Sequence & Slice 1 (Recall + Archive Shelf)
 
 ## Summary
 
-A dependency-aware build sequence for ypuf v1, and a full requirements spec for **slice 1**: a recall-first foundation on the tab-out MV3 scaffold. The user lets a tab go by hand; ypuf extracts its readable content, indexes it locally, and closes the tab. A hotkey command bar searches everything that's been let go and restores in under a second; a light toolbar popup shows the recent let-go list and hosts archiving + privacy controls. Dwell/revisit tracking runs silently in the background — banking data for the auto-let-go engine in slice 2, consumed by nothing yet.
+A dependency-aware build sequence for Kept v1, and a full requirements spec for **slice 1**: a recall-first foundation on the tab-out MV3 scaffold. The user lets a tab go by hand; Kept extracts its readable content, indexes it locally, and closes the tab. A hotkey command bar searches everything that's been let go and restores in under a second; a light toolbar popup shows the recent let-go list and hosts archiving + privacy controls. Dwell/revisit tracking runs silently in the background — banking data for the auto-let-go engine in slice 2, consumed by nothing yet.
 
 ---
 
 ## Problem Frame
 
-Tab managers are a graveyard because they become junk drawers you save into and never revisit, and because they make you do organizing work (see CONTEXT §3). ypuf's bet is the opposite emotional core — *permission to let go: close everything, trust that nothing important is lost.* The defensible part isn't the tab management (Chrome keeps absorbing that); it's **cross-source, full-content recall** — the part browsers won't build.
+Tab managers are a graveyard because they become junk drawers you save into and never revisit, and because they make you do organizing work (see CONTEXT §3). Kept's bet is the opposite emotional core — *permission to let go: close everything, trust that nothing important is lost.* The defensible part isn't the tab management (Chrome keeps absorbing that); it's **cross-source, full-content recall** — the part browsers won't build.
 
 v1 as scoped in CONTEXT §12 is ~8 features deep, with real dependencies between them: auto-let-go is unsafe until recall exists to catch what it releases, and both sit on a dwell/revisit signal layer that has to be collecting data before it can be trusted. Building the hero (auto-let-go) first inverts that dependency chain and front-loads the product's single largest risk — *one wrong auto-close loses the user permanently* (CONTEXT §14) — onto unproven infrastructure. The work this doc scopes is the inverse: build the safety net and the moat first, start the signal meter running, and earn the right to automate later.
 
@@ -96,7 +96,7 @@ graph LR
 - R14. **Incognito windows are never indexed** — no capture at all, not even title/URL.
 - R15. Ship a **blocklist of sensitive domains** (banking, health, government, password managers), **user-extensible**. When a blocklisted page is let go, store **title + URL only — never page content**, with **query strings stripped** from the stored URL by default (paths may still carry IDs — see Outstanding Questions). Exclusion checks (incognito R14 and the blocklist) are evaluated against the tab's URL **before any content is extracted** — gate-then-extract, never extract-then-gate. Adding a domain to the blocklist **retroactively purges** content already indexed from it, downgrading existing entries to title + URL only.
 - R16. **Never capture input/field values** under any circumstance.
-- R17. A **"what's indexed" view** lets the user see what ypuf has stored.
+- R17. A **"what's indexed" view** lets the user see what Kept has stored.
 - R18. **One-click forget** removes a single page or an entire domain from the index. Single-page forget is one click with a brief undo; **domain-level forget requires a confirmation** (it is bulk and irreversible), consistent with the "nothing is ever lost" promise.
 
 **Passive signal collection (no surface)**
@@ -110,7 +110,7 @@ graph LR
 
 ## Acceptance Examples
 
-- AE1. **Covers R5, R6.** Given a normal article tab the user is reading, when they let it go, then ypuf extracts the article body (not the nav or comment form), stores it, and closes the tab — and a different tab that was merely open the whole time is never indexed.
+- AE1. **Covers R5, R6.** Given a normal article tab the user is reading, when they let it go, then Kept extracts the article body (not the nav or comment form), stores it, and closes the tab — and a different tab that was merely open the whole time is never indexed.
 - AE2. **Covers R14.** Given a page open in an incognito window, when the user lets it go, then nothing is written to the index — no content, no title, no URL.
 - AE3. **Covers R15.** Given a banking page on the sensitive-domain blocklist, when the user lets it go, then only its title and URL are stored and its page content is not — and the entry is still findable in recall.
 - AE4. **Covers R10.** Given a page let go yesterday, when the user opens the command bar and types a phrase from its body text, then a matching result appears and reopens the page in under a second.

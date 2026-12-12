@@ -3,7 +3,7 @@ title: "feat: living-puff tab strip — slice 2 (the delight moments)"
 type: feat
 status: completed
 date: 2026-06-19
-origin: docs/brainstorms/2026-06-19-ypuf-living-puff-tab-strip-requirements.md
+origin: docs/brainstorms/2026-06-19-kept-living-puff-tab-strip-requirements.md
 ---
 
 # feat: living-puff tab strip — slice 2 (the delight moments)
@@ -123,7 +123,7 @@ framing. This slice supplies that signal and the one-shot reactions.
   that draws the normal resting favicon frame plus the transient particle (positioned by the pure path lib),
   then resumes the breath loop. The exact `favDraw` overlay-param shape is implementation detail (U3).
 - **The title whisper restores via the single mood source:** the arrival sets `document.title` to
-  `ypuf · welcome back` for the one-shot window, then restores by calling `renderMasthead()` (the slice-1/4
+  `Kept · welcome back` for the one-shot window, then restores by calling `renderMasthead()` (the slice-1/4
   mood-line source) — so an early restore from a concurrent refresh is harmless, never a stuck caption.
 
 ---
@@ -162,7 +162,7 @@ SERVICE WORKER (background.js)
                                    ▼
 BOARD (newtab.js)  chrome.runtime.onMessage  (msg.target === 'board')
    arrival → refreshFavState()                              ── always (queue changed)
-           → if motion && visible: playMoment('arrival') + title whisper "ypuf · welcome back"
+           → if motion && visible: playMoment('arrival') + title whisper "Kept · welcome back"
    let-go  → if motion && visible: playMoment('let-go')     ── animate only (no state change)
 
    playMoment(kind): a short rAF over D ms — each frame draws the resting favicon
@@ -200,7 +200,7 @@ for both the arrival and let-go moments.
   Expose `BOX` (or reuse puffscene's) so the host scales consistently.
 
 **Patterns to follow:**
-- `extension/lib/puffscene.js` and `extension/lib/returnwindow.js` (pure, injected inputs, clamp, UMD/`self.ypuf` wrapper).
+- `extension/lib/puffscene.js` and `extension/lib/returnwindow.js` (pure, injected inputs, clamp, UMD/`self.kept` wrapper).
 
 **Test scenarios:**
 - Happy path: `arrival(0)` is above the cluster (small `y`) at low opacity; `arrival(1)` is at the cluster base
@@ -273,7 +273,7 @@ and whisper the welcome-back title on arrival — building on the slice-1 contro
   then on completion resumes the breath loop. Track the one-shot rAF handle; a new one-shot cancels the prior;
   cancel it on `visibilitychange → hidden` and never let it outlive a board re-render (pattern 17, mirroring the
   breath loop's start/stop).
-- Title whisper (arrival only): set `document.title = 'ypuf · welcome back'` for the one-shot window, then restore
+- Title whisper (arrival only): set `document.title = 'Kept · welcome back'` for the one-shot window, then restore
   by calling `renderMasthead()` (the single mood-line source). An early restore from a concurrent refresh is harmless.
 
 **Execution note:** Host glue (canvas/DOM/`chrome.*`) — no unit tests; correctness is proven by U4's harness render
@@ -357,7 +357,7 @@ plus the pure `puffmoment` paths underneath.
 
 ## Sources & References
 
-- **Origin document:** docs/brainstorms/2026-06-19-ypuf-living-puff-tab-strip-requirements.md (R13, R14, F3, AE8)
+- **Origin document:** docs/brainstorms/2026-06-19-kept-living-puff-tab-strip-requirements.md (R13, R14, F3, AE8)
 - **Slice 1 plan:** docs/plans/2026-06-19-002-feat-living-puff-tab-strip-plan.md (the resting favicon controller this builds on)
 - Related code: `extension/background.js` (`autoReopenDue`, `runAutoSweep`, `puff()`/`ensureOffscreen`),
   `extension/newtab/newtab.js` (the favicon controller, `renderMasthead`, `send()`), `extension/lib/puffscene.js`

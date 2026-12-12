@@ -1,12 +1,12 @@
 ---
-title: "feat: ypuf slice 4 — session clustering + context restore"
+title: "feat: Kept slice 4 — session clustering + context restore"
 type: feat
 status: completed
 date: 2026-06-16
-origin: docs/brainstorms/2026-06-15-ypuf-slice4-session-clustering-requirements.md
+origin: docs/brainstorms/2026-06-15-kept-slice4-session-clustering-requirements.md
 ---
 
-# feat: ypuf slice 4 — session clustering + context restore
+# feat: Kept slice 4 — session clustering + context restore
 
 ## Summary
 
@@ -321,7 +321,7 @@ a live open-tabs array, with no `chrome.*` access.
   tier, then `tabstate[id].lastActivatedAt` desc, then tab id) before the cap so the
   same window yields the same set across runs; cap to `maxSize` (drop lowest-signal
   first: same-window-only before spawn-tree); return `[]` when no confident sibling.
-- Follow the UMD-ish interop wrapper; export `{ computeSet }` on `self.ypuf.cluster`.
+- Follow the UMD-ish interop wrapper; export `{ computeSet }` on `self.kept.cluster`.
 
 **Execution note:** Implement test-first — this is the pure core and the privacy
 gate's first line.
@@ -701,7 +701,7 @@ single-page recall is unaffected; disclosure copy is present.
 
 ## Sources & References
 
-- **Origin document:** [docs/brainstorms/2026-06-15-ypuf-slice4-session-clustering-requirements.md](docs/brainstorms/2026-06-15-ypuf-slice4-session-clustering-requirements.md)
+- **Origin document:** [docs/brainstorms/2026-06-15-kept-slice4-session-clustering-requirements.md](docs/brainstorms/2026-06-15-kept-slice4-session-clustering-requirements.md)
 - Related code: `extension/background.js` (`handleLetGo`, `runAutoSweep`,
   `reopenRecord`, `forgetPage`, `projectTab`), `extension/lib/capture.js`,
   `extension/lib/exclusion.js`, `extension/lib/tabstate.js`, `extension/lib/store.js`,
@@ -709,5 +709,5 @@ single-page recall is unaffected; disclosure copy is present.
 - Institutional learnings:
   `docs/solutions/architecture-patterns/mv3-local-content-indexing-extension-2026-06-14.md`
   (patterns 1, 4, 6, 7, 9, 10)
-- Prior slices: `docs/plans/2026-06-15-002-feat-ypuf-slice3-snooze-plan.md`,
-  `docs/plans/2026-06-15-001-feat-ypuf-slice2-auto-let-go-plan.md`
+- Prior slices: `docs/plans/2026-06-15-002-feat-kept-slice3-snooze-plan.md`,
+  `docs/plans/2026-06-15-001-feat-kept-slice2-auto-let-go-plan.md`

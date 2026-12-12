@@ -1,16 +1,16 @@
 ---
 date: 2026-06-15
-topic: ypuf-slice4-session-clustering
+topic: kept-slice4-session-clustering
 status: requirements
 actors: [A1]
 flows: [F1, F2]
 ---
 
-# ypuf Slice 4 — Session clustering + context restore
+# Kept Slice 4 — Session clustering + context restore
 
 ## Summary
 
-When you let a tab go (manual or auto), ypuf snapshots the **working set** it was
+When you let a tab go (manual or auto), Kept snapshots the **working set** it was
 open with — the spawn-tree siblings, same-window neighbours, and tabs you were
 ping-ponging between. Later, recalling a set-member offers *"this was open with N
 others — bring back the set?"*: a partial, editable, **opt-in** restore that
@@ -45,7 +45,7 @@ after recall + auto-let-go because it reuses their capture and reopen paths.
 
 - **F1. Let a tab go → snapshot its working set**
   - **Trigger:** A1 lets go of a tab (manual or auto-let-go).
-  - **Steps:** ypuf computes the tab's working set from the **live** open tabs at
+  - **Steps:** Kept computes the tab's working set from the **live** open tabs at
     that moment — spawn-tree (`openerTabId`), same-window, recent co-activation —
     applies the privacy gate, and records the set (sibling page identities) on the
     let-go record.
@@ -55,7 +55,7 @@ after recall + auto-let-go because it reuses their capture and reopen paths.
 
 - **F2. Recall a set-member → bring back the set**
   - **Trigger:** A1 recalls/reopens a let-go page that has a set (≥2 members).
-  - **Steps:** ypuf offers *"this was open with N others — bring back the set?"* →
+  - **Steps:** Kept offers *"this was open with N others — bring back the set?"* →
     A1 sees the members, unchecks the odd one out → restore reopens the checked
     members, deduped against tabs already open.
   - **Outcome:** the working context is back together, edited to what A1 actually
@@ -106,7 +106,7 @@ clustering via `openerTabId` + temporal burst + co-activation).
 
 **Restore the set (F2)**
 - R6. When A1 recalls/reopens a page that **is a member of a set** (≥2 live
-  members), ypuf offers **"this was open with N others — bring back the set?"** —
+  members), Kept offers **"this was open with N others — bring back the set?"** —
   where **N is the live surviving count** (members since forgotten are not
   counted, so the number never overstates what can be restored). The set is
   queryable from **any** member, not only the page that was the snapshot anchor,
@@ -131,7 +131,7 @@ clustering via `openerTabId` + temporal burst + co-activation).
   a restore completes**.
 
 **Calm / safety / storage**
-- R10. ypuf **never auto-restores** a set — restore is always a user action.
+- R10. Kept **never auto-restores** a set — restore is always a user action.
   Clustering errors are recoverable (uncheck) and never destructive.
 - R11. A set-member that was separately let-go restores by its recall entry; a
   member known only by URL (e.g. a blocklisted snapshot, or a sibling that was

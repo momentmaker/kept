@@ -2,26 +2,33 @@
 
 Ready-to-paste store listing text. Character limits are verified in
 `SUBMISSION.md`; the copy below is written to fit the usual limits (name ≤ ~45,
-summary ≤ 132). This copy is also the source for the ypuf.com landing page.
+summary ≤ 132). This copy is also the source for the kept.orchurate.com landing page.
 
 ---
 
 ## Name
 
-**Primary (recommended):** `ypuf — close tabs, find them by content`
+**Primary (in use since v2.0.0):** `Kept — a calm new tab that tidies itself`
 
 Alternatives:
-- `ypuf — Your Pages, Unburdened & Findable`
-- `ypuf` (bare — relies on the summary for discovery)
+- `Kept — close tabs, find them by content`
+- `Kept` (bare — relies on the summary for discovery)
 
-> The manifest `name` is currently `ypuf`. The store listing title can be the
-> longer form above without changing the manifest. (If you'd rather the longer
-> name show in the toolbar/extension list too, expand the manifest `name`.)
+> The Web Store takes the listing title from the manifest `name`, which is
+> `Kept — a calm new tab that tidies itself` since v2.0.0 (`short_name` is `Kept`).
 
 ## Summary (short description, one line)
 
-> Close the tabs you've stopped using — and find any page again by what it said.
-> 100% on your device.
+> Tabs you stop using tidy themselves away. Find any page again by what was on it.
+> Snooze and feeds, calm and 100% local.
+
+(Comes from `extension/manifest.json` `description` — keep the two identical.)
+
+## Links (dashboard, v2.0.0)
+
+- **Homepage:** `https://kept.orchurate.com`
+- **Support:** `kept@orchurate.com`
+- **Privacy policy:** `https://kept.orchurate.com/privacy`
 
 ## Category
 
@@ -31,13 +38,13 @@ Alternatives:
 
 > **Stop managing tabs. Close everything; lose nothing.**
 >
-> ypuf quietly clears the tabs you've stopped caring about and gives you instant,
+> Kept quietly clears the tabs you've stopped caring about and gives you instant,
 > full-text recall of everything you've ever had open. Tabs are open loops — let
 > go of what's dead, recall what matters the moment you need it. Everything stays
 > on your device.
 >
-> **Auto-let-go.** ypuf conservatively archives tabs you've left open for days
-> and stopped using. They fade with a soft *puff*; the bar gets lighter. There's
+> **Auto-let-go.** Kept conservatively archives tabs you've left open for days
+> and stopped using. They slip quietly into your archive; the bar gets lighter. There's
 > always an instant undo, it learns from what you reopen, and it never touches
 > pinned tabs, audio, logins, forms, or sites you protect.
 >
@@ -57,7 +64,7 @@ Alternatives:
 > panels (RSS, top sites). A full keyboard layer for power users.
 > Light, dark, and a starlit night mode.
 >
-> **Privacy is the whole point.** Nothing ypuf records ever leaves your device —
+> **Privacy is the whole point.** Nothing Kept records ever leaves your device —
 > no servers, no accounts, no analytics, nothing sold or shared. Page text is
 > extracted locally and never transmitted. Incognito is never indexed; banking,
 > health, and password-manager sites are excluded by default; form inputs are
@@ -82,16 +89,16 @@ photographs best per shot. Suggested 5:
 
 1. **The recall command bar** (Ctrl/Cmd+Shift+K) mid-search, showing a content
    snippet + highlighted match — *the moat.* (Dark or star looks striking.)
-2. **The new-tab board** — the ypuf recall shelf + a panel or two, calm and
+2. **The new-tab board** — the Kept recall shelf + a panel or two, calm and
    designed. (Light, to show the parchment palette.)
-3. **Auto-let-go / the puff** — the popup shelf of recently let-go tabs with the
-   "let go for you" markers, or a board mid-puff.
+3. **Auto-let-go** — the popup shelf of recently let-go tabs with the
+   "let go for you" markers, or a board mid-let-go.
 4. **Snooze** — the snooze overlay (themed) with the presets.
 5. **Privacy** — the "What's indexed" view + forget, captioned "everything stays
    on your device."
 
-**Small promo tile (REQUIRED, 440×280):** the puff mark on a parchment field
+**Small promo tile (REQUIRED, 440×280):** the Kept mark (stacked tabs) on a parchment field
 with the tagline "close everything; lose nothing." Reuse the `extension/icons/`
 mark. **Marquee (optional, 1400×560)** only if you want homepage-feature
 eligibility. Generate both from the design system (parchment / Cormorant / the
-puff mark) — they can share the landing page's hero art.
+Kept mark) — they can share the landing page's hero art.

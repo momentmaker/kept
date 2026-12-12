@@ -1,20 +1,20 @@
 ---
-title: "ypuf — light/dark/star theming, a visual upgrade, and a puff logo"
+title: "Kept — light/dark/star theming, a visual upgrade, and a puff logo"
 type: requirements
 status: ready-for-plan
 date: 2026-06-18
 actors: [A1]
 ---
 
-# ypuf — light/dark/star theming, a visual upgrade, and a puff logo
+# Kept — light/dark/star theming, a visual upgrade, and a puff logo
 
 ## North star
 
-Make ypuf as **calm and beautiful at night as it is by day**, and as polished as the
+Make Kept as **calm and beautiful at night as it is by day**, and as polished as the
 sibling pilgrim pages — a tri-mode (**light / dark / star**) theme plus a restrained
 visual upgrade across *both* the new-tab board and the popup, anchored by a real **puff
 logo**. Borrow pilgrim's design language (parchment palette, Cormorant Garamond + Lato,
-the constellation night mode), but keep ypuf's soul: the amber *puff* accent and the
+the constellation night mode), but keep Kept's soul: the amber *puff* accent and the
 time-of-day mood. Nothing here adds a knob the product is meant to cure — a theme toggle
 and a nicer surface deepen *calm*, they don't clutter it (§9: "calm comes from panel
 **design**, not minimalism").
@@ -23,27 +23,27 @@ and a nicer surface deepen *calm*, they don't clutter it (§9: "calm comes from 
 
 Dogfooding the shipped board surfaced three things at once:
 
-1. **No dark mode.** ypuf is a constant-companion surface (every new tab, the popup), yet
+1. **No dark mode.** Kept is a constant-companion surface (every new tab, the popup), yet
    it's bright-paper only — harsh at night, and out of step with the user's other
    surfaces, which already have a calm light/dark/star system (pilgrim).
 2. **It could look nicer.** The board is calm but not yet *premium*; small friction is
    visible (faint popup hint numbers, title text colliding with hover icons).
-3. **No identity mark.** There's no ypuf logo — the toolbar/extension icon and the
+3. **No identity mark.** There's no Kept logo — the toolbar/extension icon and the
    new-tab favicon have no considered mark; the masthead's amber dot is a de-facto
    stand-in.
 
-A1 (the ypuf user / owner) wants the whole thing to feel like one designed product, themed
-to the time of day and their preference, without losing the warmth that makes it ypuf.
+A1 (the Kept user / owner) wants the whole thing to feel like one designed product, themed
+to the time of day and their preference, without losing the warmth that makes it Kept.
 
-**Actors:** A1 — the ypuf user (single-user, on-device; also the dogfooding owner).
+**Actors:** A1 — the Kept user (single-user, on-device; also the dogfooding owner).
 
 ## Requirements
 
 ### Theme system (tri-mode)
 
 - **R1 — Three modes, hybrid base.** Light, dark, and star, built on a pilgrim-derived
-  token system (parchment/ink/stone/moss/rust/dawn/fog mapped to ypuf's needs), with
-  ypuf's **amber accent preserved** as the signature and the existing **`data-mood`
+  token system (parchment/ink/stone/moss/rust/dawn/fog mapped to Kept's needs), with
+  Kept's **amber accent preserved** as the signature and the existing **`data-mood`
   time-of-day system reconciled** into each theme as a *tint within* the mode, not a
   competing palette.
 - **R2 — One toggle, cycles + persists.** A single control cycles **light → dark → star
@@ -127,7 +127,7 @@ to the time of day and their preference, without losing the warmth that makes it
 - **AE5 (R6, R7).** The board + popup read in Cormorant Garamond / Lato with pilgrim-grade
   spacing and card finish; the masthead no longer uses Fraunces; nothing requests a font
   from the network (verifiable: offline, fonts still render).
-- **AE6 (R10, R11).** The browser toolbar shows the ypuf puff mark; a pinned new-tab shows
+- **AE6 (R10, R11).** The browser toolbar shows the Kept puff mark; a pinned new-tab shows
   the puff favicon; the masthead shows the same mark — all recognizably one logo, crisp at
   the toolbar's tiny size.
 - **AE7 (R12, R13).** In the popup, the quick-open keys are easy to read in light, dark,
@@ -146,7 +146,7 @@ the toggle in masthead + popup + settings.
 
 **Deferred for later (not v1):**
 - A starfield *inside the popup* (color-only star is fine for the 340px popup in v1).
-- pilgrim-podcast's `data-time` / `data-season` palette **shifts** beyond ypuf's existing
+- pilgrim-podcast's `data-time` / `data-season` palette **shifts** beyond Kept's existing
   mood (the mood stays as-is, reconciled into the theme, not expanded into seasonal
   repainting).
 - Per-panel theme accents (e.g., the pilgrim "whisper" category colors).
@@ -167,7 +167,7 @@ the toggle in masthead + popup + settings.
 ## Suggested sequencing (each slice ships standalone)
 
 1. **Token system + light/dark** — define the pilgrim-derived CSS-variable system, map
-   ypuf's amber + mood into it, self-host Cormorant/Lato, add the toggle (masthead + popup
+   Kept's amber + mood into it, self-host Cormorant/Lato, add the toggle (masthead + popup
    + settings) with `chrome.storage` persistence + `prefers-color-scheme` default. Ships a
    working light/dark across all *host-rendered* surfaces. Fold in R12/R13 here (they're
    token-touch fixes).
@@ -183,7 +183,7 @@ the toggle in masthead + popup + settings.
   dark/star (a smaller hue nudge in dark? suppressed in star?) — a design-tuning detail
   for the plan.
 - **Token mapping vs verbatim:** whether to use pilgrim's hex values verbatim or retune a
-  few for ypuf's amber signature and contrast (esp. R12 legibility) — plan/design call.
+  few for Kept's amber signature and contrast (esp. R12 legibility) — plan/design call.
 - **Starfield source:** port/adapt pilgrim's `Universe.js` vs. a smaller bespoke canvas —
   a plan-time implementation choice, bounded by "slow, perf-cheap, reduced-motion-gated."
 - **Icon export pipeline:** how the single SVG becomes the per-size PNG toolbar icons with

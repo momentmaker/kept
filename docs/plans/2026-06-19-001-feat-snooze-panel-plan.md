@@ -3,15 +3,15 @@ title: "feat: Snooze panel — a dedicated coming-back surface"
 type: feat
 status: active
 created: 2026-06-19
-origin: docs/brainstorms/2026-06-19-ypuf-snooze-panel-requirements.md
+origin: docs/brainstorms/2026-06-19-kept-snooze-panel-requirements.md
 ---
 
 # feat: Snooze panel — a dedicated "coming back" surface
 
-Split snooze out of the recall ("ypuf") panel into its own board panel: a forward
+Split snooze out of the recall ("Kept") panel into its own board panel: a forward
 **timeline of what's coming back, and when**. Recall becomes pure search + let-go archive.
 
-Origin requirements: `docs/brainstorms/2026-06-19-ypuf-snooze-panel-requirements.md`
+Origin requirements: `docs/brainstorms/2026-06-19-kept-snooze-panel-requirements.md`
 (A1 actor; flows F1–F4; acceptance examples AE1–AE5).
 
 ---
@@ -98,7 +98,7 @@ Cross-cutting decisions the units inherit, resolved so the implementer doesn't r
 ## System-wide impact
 
 - `extension/newtab/newtab.js` — the board host: a new `registerPanelType('snooze', …)`;
-  the existing `ypuf` panel mount loses its snooze rendering (`backNowWrap`, the
+  the existing `Kept` panel mount loses its snooze rendering (`backNowWrap`, the
   `snooze-list` handler, `snoozedRow`).
 - `extension/background.js` — `DEFAULT_BOARD` gains the snooze panel; the board-config
   load path seeds it once for existing boards.
@@ -123,7 +123,7 @@ back" windows, soonest first.
 **Requirements:** F1 (glance at what's coming back), AE1, AE4.
 **Dependencies:** none.
 **Files:** create `extension/lib/returnwindow.js`; create `tests/returnwindow.test.js`.
-**Approach:** Mirror `lib/timegroup.js` shape (UMD/DI wrapper exporting `self.ypuf` +
+**Approach:** Mirror `lib/timegroup.js` shape (UMD/DI wrapper exporting `self.kept` +
 `module.exports`; injected `now`; empty groups dropped). Export
 `windows(records, now) -> [{ key, label, items }]`, ordered soonest-first, with
 `untilStartup` records last. Buckets computed from each record's `returnAt`
@@ -176,7 +176,7 @@ the animation is added in U6).
 **Files:** modify `extension/newtab/newtab.js` (new `registerPanelType('snooze', …)` before
 `loadAndRender()`); modify `extension/newtab/newtab.html` (script tag for
 `lib/returnwindow.js`); modify `extension/newtab/newtab.css` (snooze styles).
-**Approach:** A host-rendered panel mirroring the `topsites`/`ypuf` panel shape
+**Approach:** A host-rendered panel mirroring the `topsites`/`Kept` panel shape
 (`label: 'Snooze'`, `hint: 'tabs coming back'`, `addable: true`, `network: false`,
 `buildForm` with a one-line local-only note, `mount(ctx)` returning a teardown). On mount,
 `send('snooze-list')` → render:
@@ -214,14 +214,14 @@ motion unaffected (U2 adds no motion).
 
 ---
 
-### U3. Remove snooze from the recall (ypuf) panel
+### U3. Remove snooze from the recall (Kept) panel
 
 **Goal:** The recall panel becomes pure search + let-go archive — no snooze rendering.
 **Requirements:** Success criterion "recall panel no longer shows snooze."
 **Dependencies:** U2, U4 (so snooze has a home before it leaves recall — land U3 after the
 panel exists and is seeded).
-**Files:** modify `extension/newtab/newtab.js` (the `ypuf` panel mount).
-**Approach:** Delete the snooze pieces from the `ypuf` mount: `backNowWrap` and `snoozeWrap`
+**Files:** modify `extension/newtab/newtab.js` (the `Kept` panel mount).
+**Approach:** Delete the snooze pieces from the `Kept` mount: `backNowWrap` and `snoozeWrap`
 (creation + `body.append`), the `send('snooze-list')` handler, and `snoozedRow`. **Critical:
 also update `searchMode` to drop both refs** — it currently iterates
 `[reliefWrap, digestWrap, backNowWrap, recentWrap, snoozeWrap]`; leaving the deleted names
@@ -262,7 +262,7 @@ picker entry + remove control.
 sibling scrub's one-time-migration shape (a guard flag, idempotent); `extension/lib/lanes.js`
 `colOf` (the `col` field contract).
 **Test scenarios:** Manual (chrome/storage). Verify: fresh install shows both panels; an
-existing single-ypuf board gains the Snooze panel once on next open; removing it and
+existing single-Kept board gains the Snooze panel once on next open; removing it and
 reopening does **not** re-add it (flag persisted); the panel sits in column 1.
 `Test expectation: none at the unit level — config migration is chrome-dependent; manual
 in tests/MANUAL-DOGFOOD.md.`

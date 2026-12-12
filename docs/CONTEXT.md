@@ -1,15 +1,15 @@
-# ypuf — Project Context
+# Kept — Project Context
 
 > Captured from the ideation session on 2026-06-14. This is the single source of
-> truth for what ypuf is, what we decided, what we deliberately rejected, and how
+> truth for what Kept is, what we decided, what we deliberately rejected, and how
 > it should be built. A fresh session should be able to read this in ~5 minutes
 > and start speccing or brainstorming without re-deriving anything.
 
 ---
 
-## 1. What ypuf is (one paragraph)
+## 1. What Kept is (one paragraph)
 
-ypuf is a Chrome (Manifest V3) extension that **ends manual tab management**. Its
+Kept is a Chrome (Manifest V3) extension that **ends manual tab management**. Its
 hero behavior is *auto-let-go*: it quietly archives the tabs you've stopped
 caring about, while guaranteeing that **nothing is ever lost** through instant,
 full-text recall of everything you've ever had open. The emotional job is *calm
@@ -19,22 +19,23 @@ doubles as a marketing funnel for the sibling Japanese-learning app, **jivx**.
 
 The unifying primitive across both halves: **an open loop.** A tab you left
 open, a page you meant to read, a flashcard you wrote — all decay unless
-resurfaced at the right time. ypuf is one scheduler for those loops.
+resurfaced at the right time. Kept is one scheduler for those loops.
 
 ---
 
 ## 2. Name & brand
 
-- **ypuf** — backronym **"Your Pages, Unburdened & Findable."** That sentence is
-  almost the whole product: *your pages* (tabs), *unburdened* (auto-let-go),
-  *findable* (full-content recall).
-- **Domain:** ypuf.com (already owned). Pronounced "yoo-puff."
-- **The "puff"** = the soft sound/animation of a tab being let go. This is the
-  product's signature delight moment (see §5).
-- **"Ebb"** is kept as the in-app verb / vibe ("your tabs ebb away"). The brand
-  is ypuf; Ebb is how we *talk about* the behavior. "Ebb and flow" maps cleanly:
-  **Ebb** = letting go (archive, snooze, clear); **Flow** = the return (recall,
-  resurface, restore).
+- **Kept** — a plain word that carries the promise: close tabs freely, they are
+  kept. Store title: "Kept — a calm new tab that tidies itself".
+- **Site:** `kept.orchurate.com` (orchurate.com hosts each of the owner's
+  open-source projects as a subdomain). Contact `kept@orchurate.com`.
+- **The mark:** two stacked tabs, the amber dot held in the front one. The
+  signature motion is the dot *landing*: a snoozed tab's return drops into the
+  front tab; a let-go settles into the back tab. Things land, they don't disappear.
+- **Vocabulary:** plain verbs — a tab is *let go*, *kept*, *put away*, *found
+  again*. (The old "Ebb / Flow" vocabulary is retired.)
+- **History:** renamed from ypuf on 2026-12-11; saved storage names are
+  unchanged on purpose (`extension/lib/legacynames.js`).
 
 ---
 
@@ -46,7 +47,7 @@ they make you **do organizing work**. Chrome also keeps absorbing their features
 (tab groups, memory saver, reading list, vertical tabs).
 
 The rare tab tools people *love* did the opposite — Arc's auto-archive removed
-the burden instead of adding tools for it. ypuf's bet is the same emotional core:
+the burden instead of adding tools for it. Kept's bet is the same emotional core:
 
 > **Permission to let go — close everything, trust that nothing important is lost.**
 
@@ -72,7 +73,7 @@ loop vs. forgotten zombie.** Weight frequency heavily, duration lightly. This
 signal feeds every decision below (what to auto-archive, what to protect, what
 to resurface).
 
-There must be a **feedback loop**: if the user re-opens something ypuf archived,
+There must be a **feedback loop**: if the user re-opens something Kept archived,
 that's the strongest signal there is — that class never gets auto-archived
 again. The system visibly gets smarter ("I'll keep GitHub PRs open for you").
 
@@ -129,7 +130,7 @@ again. The system visibly gets smarter ("I'll keep GitHub PRs open for you").
 ### f. New-tab widget board (panels) — *revised 2026-06-15*
 - The new-tab page is a **panel-based widget board** (replaces the earlier
   flashcard/SRS widget — see §8 and the §9 revision). Each widget is a
-  substantial **panel**; ypuf's own **recall + recently-let-go shelf + "back
+  substantial **panel**; Kept's own **recall + recently-let-go shelf + "back
   now" snoozed items** is one of the panels, so the let-go net finally has a
   home. Calm ambient panels (weather, calendar, a notepad…) sit alongside it.
 - **Calm comes from panel *design*, not minimalism** — the load-bearing rule now
@@ -139,7 +140,7 @@ again. The system visibly gets smarter ("I'll keep GitHub PRs open for you").
 - **Per-source plugin model** — printing-press
   (`github.com/mvanhorn/cli-printing-press`) as the *design* inspiration (one
   tidy plugin per source), **not** its Go/MCP/agent runtime (which doesn't fit a
-  browser extension; its artifacts target AI agents, not ypuf's users). v1 ships
+  browser extension; its artifacts target AI agents, not Kept's users). v1 ships
   a **curated** panel set the user toggles and arranges, on an internal interface
   *designed* to open to user-added sources later but closed in v1.
 - **Privacy stays intact only because panels never see browsing data:** the
@@ -161,7 +162,7 @@ ways to ship AI, and all are wrong for v1:
    for a tab-bloat tool), and the small models that fit aren't good enough to
    make clean cards. A 2027 bet, not 2026.
 
-**Resolution:** ypuf needs no runtime AI. The Japanese decks are **pre-baked by
+**Resolution:** Kept needs no runtime AI. The Japanese decks are **pre-baked by
 jivx's existing content pipeline** (it already has `generate_daily_n4.py`,
 sentence + audio generators) and shipped as static decks — the user never
 touches a model, key, or download. The only place runtime AI is ever
@@ -180,7 +181,7 @@ user reads) to a promise that's true and defensible:
 > **Local-only · content-layer · exclusion-by-default · user-purgeable.**
 
 - **Local-only, always.** Everything lives on-device (`chrome.storage.local` /
-  IndexedDB). Page content is **never transmitted**. This makes ypuf a *local
+  IndexedDB). Page content is **never transmitted**. This makes Kept a *local
   index* (like the browser's own history), not a data processor. "Nothing ever
   leaves your machine" is a real differentiator in this category.
 - **Content layer only** via Readability (skips forms/nav, less incidental PII).
@@ -203,10 +204,10 @@ Japanese-learning cross-promo grafted onto a calm tab manager, converting only
 the narrow language-learner slice while shaping the product's whole new-tab
 surface.
 
-- **What this costs:** ypuf is no longer a deliberate jivx funnel. The free
+- **What this costs:** Kept is no longer a deliberate jivx funnel. The free
   extension stands on its own (tab management + recall), not as marketing for
   jivx. That removes the stated monetization engine — accept it as a product
-  decision, or revisit how ypuf sustains itself separately.
+  decision, or revisit how Kept sustains itself separately.
 - **Where jivx could return:** as *one optional panel* in the widget board (a
   vocab/SRS panel a learner opts into), never as the new-tab experience itself.
   Decide if/when slice 5 is built; not a v1 pillar.
@@ -218,6 +219,9 @@ surface.
 
 ## 9. Rejected / parked (and WHY) — do not re-litigate without new info
 
+- **Crypto price panel** — shipped in v1.x, removed in v2.0.0 (2026-12-11) with the
+  rename to Kept: off-brand for a calm new tab. Retired panels drop off saved boards
+  (`extension/lib/boardclean.js`).
 - **Tags / folders / any manual organization system** — that's Toby; it's the
   junk drawer we're explicitly killing. *Measured* importance replaces *declared*
   organization. Hold this line. *Re-examined 2026-06-22* (external suggestion:
@@ -247,7 +251,7 @@ surface.
 - **A tab-out-style "scan everything and manually prune" dashboard** as the
   product — that's the *opposite* philosophy (manual visibility). Auto-let-go
   makes it largely unnecessary. **Still rejected.** *Note (revised 2026-06-15):*
-  this rejection is about a *manual scan-and-prune* surface. ypuf now **does**
+  this rejection is about a *manual scan-and-prune* surface. Kept now **does**
   adopt a calm, glanceable **panel widget board** on the new tab (§5f) — distinct
   because its panels are quiet/ambient and earn a glance, not a prune-the-tabs
   control panel. The "new info" justifying the revisit is the printing-press
@@ -285,7 +289,7 @@ command bar), snooze, session clustering, the new-tab panel widget board.
   index (storage.local quota is too small for page text).
 - Content capture needs a **content script or `chrome.scripting` +
   `host_permissions`** (heavier, privacy-sensitive — gate it behind the §7
-  exclusion list). tab-out only needs `tabs`/`activeTab`/`storage`; ypuf will
+  exclusion list). tab-out only needs `tabs`/`activeTab`/`storage`; Kept will
   need more.
 - **Readability** (Mozilla) for content-layer extraction.
 - `chrome_url_overrides.newtab` for the panel widget board (§5f); panels that
@@ -306,7 +310,7 @@ command bar), snooze, session clustering, the new-tab panel widget board.
    policy so the content index doesn't grow unbounded.
 5. **Dashboard coexistence:** resolved — no manual scan-and-prune dashboard
    (auto-let-go replaces it); the new tab is the calm panel board (§5f, §9), and
-   ypuf's recall/shelf lives there as a panel.
+   Kept's recall/shelf lives there as a panel.
 
 ---
 
@@ -316,7 +320,7 @@ command bar), snooze, session clustering, the new-tab panel widget board.
 engine (conservative, undo, learns, never-touch list) · archive shelf +
 full-content recall command bar (Readability, local, IndexedDB) · snooze ·
 session clustering + context restore · **new-tab panel widget board** (curated
-panels incl. ypuf recall/shelf/back-now; calm by design; internal per-source
+panels incl. Kept recall/shelf/back-now; calm by design; internal per-source
 plugin interface) · privacy (local-only, exclusion list, "what's indexed" view,
 forget) · the "puff" delight · MIT, open-source.
 
@@ -340,7 +344,7 @@ already captures, calmly*:
   `extension/lib/search.js`, `extension/lib/cluster.js`, the IndexedDB index.
 - **Relief & trust layer.** A pull-only weekly *ebb report* (Zeigarnik relief —
   "240 let go, 12 recalled, 0 lost"; never a notification — §9 holds) + *"what
-  ypuf has learned about you"* (the inferred protected classes + tuned rhythm
+  Kept has learned about you"* (the inferred protected classes + tuned rhythm
   made glanceable — §4's "visibly gets smarter," directly serving the #1 trust
   risk §14). Reuse `extension/lib/digest.js` + the let-go/recall history.
 

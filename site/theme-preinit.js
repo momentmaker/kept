@@ -1,7 +1,7 @@
 /* No-FOUC: set the theme before first paint from the saved choice, else the OS preference. */
 (function () {
   try {
-    var t = localStorage.getItem('ypuf-theme');
+    var t = localStorage.getItem('kept-theme');
     if (t !== 'light' && t !== 'dark' && t !== 'star') {
       t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     }

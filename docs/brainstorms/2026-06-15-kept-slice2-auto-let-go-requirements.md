@@ -1,19 +1,19 @@
 ---
 date: 2026-06-15
-topic: ypuf-slice2-auto-let-go
+topic: kept-slice2-auto-let-go
 ---
 
-# ypuf Slice 2 — Auto-let-go (the hero)
+# Kept Slice 2 — Auto-let-go (the hero)
 
 ## Summary
 
-Auto-let-go is the hero: ypuf silently clears tabs that have gone stale, with the "puff", catching everything in slice 1's recall net so nothing is lost. **v1 ships a conservative core** — it auto-closes only unmistakable zombies and learns one signal: when you reopen something it closed, it stops auto-closing that domain. The gray-zone shadow/promotion learning system is **deferred** until dogfooding proves the core is safe and the calibration data is real. Reversal is calm and passive (the popup's recently-let-go list), with an ambient "it's on and working" surface so the feature is never invisible, and an end-of-session relief moment. This is slice 2 of the v1 sequence; it builds on slice 1's capture pipeline, recall command bar, popup shelf, and dwell/revisit signal collector.
+Auto-let-go is the hero: Kept silently clears tabs that have gone stale, with the "puff", catching everything in slice 1's recall net so nothing is lost. **v1 ships a conservative core** — it auto-closes only unmistakable zombies and learns one signal: when you reopen something it closed, it stops auto-closing that domain. The gray-zone shadow/promotion learning system is **deferred** until dogfooding proves the core is safe and the calibration data is real. Reversal is calm and passive (the popup's recently-let-go list), with an ambient "it's on and working" surface so the feature is never invisible, and an end-of-session relief moment. This is slice 2 of the v1 sequence; it builds on slice 1's capture pipeline, recall command bar, popup shelf, and dwell/revisit signal collector.
 
 ---
 
 ## Problem Frame
 
-The product's whole promise is *permission to let go — close everything, trust nothing important is lost* (CONTEXT §3). The felt magic — a desk that clears itself — only arrives when ypuf lets tabs go *for* you. That is also the product's single largest risk: **one wrong auto-close of something precious loses the user forever** (CONTEXT §14). Slice 1 was built so this slice could ship safely: the recall net exists and the dwell/revisit signal has been banking. The work here is to turn that into automatic, calm clearing — conservative enough to never burn a user, magical enough to feel like a clear desk. The review of the first draft of this doc made one thing sharp: the safety case has to be *real*, not assumed. Several requirements below exist specifically to close holes that draft left open (capture-failure silent loss, restored-session mass-close, an unfalsifiable "0 lost").
+The product's whole promise is *permission to let go — close everything, trust nothing important is lost* (CONTEXT §3). The felt magic — a desk that clears itself — only arrives when Kept lets tabs go *for* you. That is also the product's single largest risk: **one wrong auto-close of something precious loses the user forever** (CONTEXT §14). Slice 1 was built so this slice could ship safely: the recall net exists and the dwell/revisit signal has been banking. The work here is to turn that into automatic, calm clearing — conservative enough to never burn a user, magical enough to feel like a clear desk. The review of the first draft of this doc made one thing sharp: the safety case has to be *real*, not assumed. Several requirements below exist specifically to close holes that draft left open (capture-failure silent loss, restored-session mass-close, an unfalsifiable "0 lost").
 
 ---
 
@@ -33,10 +33,10 @@ The product's whole promise is *permission to let go — close everything, trust
   - **Covered by:** R1, R2, R3, R5, R6, R7, R8, R9, R10, R12, R17
 
 - F2. **Learn from a reopen**
-  - **Trigger:** The user reopens (via recall or the popup) a tab ypuf auto-let-go.
+  - **Trigger:** The user reopens (via recall or the popup) a tab Kept auto-let-go.
   - **Actors:** A1
   - **Steps:** Record the strongest "I wanted that" signal → protect that **domain** from future auto-close → surface it in the (legible, correctable) protected-domains view.
-  - **Outcome:** ypuf visibly gets smarter ("keeping: github.com"); that domain stops being auto-closed; the user can un-protect it later.
+  - **Outcome:** Kept visibly gets smarter ("keeping: github.com"); that domain stops being auto-closed; the user can un-protect it later.
   - **Covered by:** R13, R14
 
 ---
@@ -52,14 +52,14 @@ The product's whole promise is *permission to let go — close everything, trust
 **Never-touch list (load-bearing safety)**
 - R5. Never auto-close a tab that: is **playing audio** (`tab.audible`), has **unsaved form input** (live-DOM check), is **pinned**, was **recently active or frequently revisited**, or is on a **learned-protected domain** (R13) or the privacy blocklist. (Mid-flow login/checkout detection is deferred to v2 — see Scope Boundaries; the fail-safe R7 covers the gap meanwhile.)
 - R6. The never-touch list and privacy gate are evaluated **immediately before** each auto-close, not just at candidacy time.
-- R7. **Fail safe.** When any safety check is uncertain or cannot run (e.g., a discarded tab whose live DOM can't be inspected, ambiguous heuristics), ypuf **does not close and does not capture** — uncertainty always resolves to leaving the tab open.
+- R7. **Fail safe.** When any safety check is uncertain or cannot run (e.g., a discarded tab whose live DOM can't be inspected, ambiguous heuristics), Kept **does not close and does not capture** — uncertainty always resolves to leaving the tab open.
 
 **Auto-close behavior + safety invariants**
 - R8. Auto-close is **silent and calm** — no modal, no confirmation, no per-close interrupt (a confirm rebuilds manual closing — CONTEXT §9).
 - R9. Closing reuses slice 1's **capture-then-close** path: capture content first so the tab is recallable; a discarded/restricted tab falls to the title+URL floor. **Auto-closed zombies (usually discarded) recall by title+URL only** — the "nothing lost" promise for auto-closed tabs is *navigability* (get back to it), not full-content recall. Accepted: by R2 these are the low-engagement tabs by definition, and pre-capture would re-open the continuous-capture surface slice 1 rejected.
 - R10. **Never close a tab whose capture did not persist.** If capture fails or is gated off (blocklist/incognito/scheme), the tab is **excluded from auto-close** (left open) — never closed-without-a-recall-entry. A blocklisted tab is *never-auto-closed*, not *capture-skipped-then-closed*.
 - R11. The **privacy gate** (incognito, blocklist, http(s)-only) is evaluated **before any content-script injection** for auto-capture, not only before close. Capture stays local-only.
-- R12. **The "puff"** — re-seated for the background case: the audio cue is produced via an offscreen document (a service worker has no Web Audio), and the visual "puff" lives on a ypuf surface the user is actually viewing (the popup / relief moment), since a tab the user isn't looking at has no surface to fade. tab-out's `playCloseSound`/`shootConfetti` are the material, not a drop-in.
+- R12. **The "puff"** — re-seated for the background case: the audio cue is produced via an offscreen document (a service worker has no Web Audio), and the visual "puff" lives on a Kept surface the user is actually viewing (the popup / relief moment), since a tab the user isn't looking at has no surface to fade. tab-out's `playCloseSound`/`shootConfetti` are the material, not a drop-in.
 
 **Reversal, relief, discoverability**
 - R13. Auto-closed tabs feed slice 1's **popup "recently let go" list** — the always-available passive undo surface (one-tap restore). There is **no per-close transient toast** (the silent-close decision); the popup is the undo surface. Recall is the deep net underneath.
@@ -74,12 +74,12 @@ The product's whole promise is *permission to let go — close everything, trust
 
 ## Acceptance Examples
 
-- AE1. **Covers R2, R5, R6, R7, R8, R9, R10, R12.** Given a tab open 5+ days, grace-floor-passed, never meaningfully activated, not playing audio / pinned / with unsaved input, when evaluation runs, then ypuf captures it, and **only because capture persisted** closes it with the puff, fires no notification, and it appears in the recently-let-go list.
-- AE2. **Covers R5, R7.** Given a stale tab that is playing audio (or has unsaved form input, or is pinned), when evaluation runs, then ypuf never auto-closes it.
-- AE3. **Covers R3.** Given the browser restores 25 tabs on startup and the user clicks into 2, when the staleness window elapses, then ypuf auto-closes **none** of the other 23 (restored-session exclusion).
-- AE4. **Covers R10, R11.** Given a stale tab on the privacy blocklist (or where capture is gated), when evaluation runs, then ypuf **leaves it open** — it is never closed without a persisted recall entry.
-- AE5. **Covers R14, R13.** Given ypuf auto-let-go a `news.com` tab, when the user reopens it, then `news.com` is protected, no further `news.com` tab is auto-closed, and `news.com` appears in the protected-domains view where the user can un-protect it.
-- AE6. **Covers R1.** Given a tab open 6 days but repeatedly revisited, when evaluation runs, then ypuf treats it as load-bearing (not stale) and does not auto-close it.
+- AE1. **Covers R2, R5, R6, R7, R8, R9, R10, R12.** Given a tab open 5+ days, grace-floor-passed, never meaningfully activated, not playing audio / pinned / with unsaved input, when evaluation runs, then Kept captures it, and **only because capture persisted** closes it with the puff, fires no notification, and it appears in the recently-let-go list.
+- AE2. **Covers R5, R7.** Given a stale tab that is playing audio (or has unsaved form input, or is pinned), when evaluation runs, then Kept never auto-closes it.
+- AE3. **Covers R3.** Given the browser restores 25 tabs on startup and the user clicks into 2, when the staleness window elapses, then Kept auto-closes **none** of the other 23 (restored-session exclusion).
+- AE4. **Covers R10, R11.** Given a stale tab on the privacy blocklist (or where capture is gated), when evaluation runs, then Kept **leaves it open** — it is never closed without a persisted recall entry.
+- AE5. **Covers R14, R13.** Given Kept auto-let-go a `news.com` tab, when the user reopens it, then `news.com` is protected, no further `news.com` tab is auto-closed, and `news.com` appears in the protected-domains view where the user can un-protect it.
+- AE6. **Covers R1.** Given a tab open 6 days but repeatedly revisited, when evaluation runs, then Kept treats it as load-bearing (not stale) and does not auto-close it.
 - AE7. **Covers R8, R13, R15.** Given several tabs are auto-closed at once, when they close, then no per-close notification fires; they all appear in the recently-let-go list, and the relief moment shows the total with "all recoverable".
 - AE8. **Covers R9.** Given an auto-closed tab that Chrome had discarded (no live DOM), when it is captured, then its recall entry is title+URL only (navigability, not full-content recall — the accepted v1 fidelity for auto-closed zombies).
 
@@ -88,8 +88,8 @@ The product's whole promise is *permission to let go — close everything, trust
 ## Success Criteria
 
 - A dogfooding user's dead tabs quietly disappear, the strip gets lighter, and they **trust it**: zero never-touch violations, and zero auto-closes the dogfooder judges "precious" on an after-the-fact audit of the **closed set** (not just the reopened set — that is how a silent wrong-close is actually measured).
-- The first auto-closes are felt, not alarming: no interrupts, the ambient indicator + relief moment make clear ypuf is working, and the recently-let-go list proves every close is recoverable.
-- ypuf demonstrably learns: at least one reopen protects a domain, visibly, and the protected-domain view is legible and correctable.
+- The first auto-closes are felt, not alarming: no interrupts, the ambient indicator + relief moment make clear Kept is working, and the recently-let-go list proves every close is recoverable.
+- Kept demonstrably learns: at least one reopen protects a domain, visibly, and the protected-domain view is legible and correctable.
 - Every auto-close is recoverable from recall or the recently-let-go list — the system never asserts a "0 lost" claim it cannot verify; it asserts "all recoverable", which it can.
 - `ce-plan` can decompose this without inventing the trust model, the safety invariants, or the reversal/discoverability surfaces.
 

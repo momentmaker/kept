@@ -16,7 +16,7 @@ build/
 .env
 .env.*
 
-# Local reference clones — NOT part of ypuf.
+# Local reference clones — NOT part of Kept.
 # tab-out lives here so we can lift files from it deliberately (with attribution
 # preserved per NOTICE.md). We do not commit it wholesale.
 reference/

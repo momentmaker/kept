@@ -15,7 +15,7 @@ math) is covered by `node --test`. The behavior below depends on real
 - [ ] Loads with **no service-worker console errors** (click "service worker"
       under the extension to open its console).
 - [ ] The toolbar icon opens the popup.
-- [ ] Opening a new tab shows the **ypuf panel board** (slice 5) — the ypuf recall
+- [ ] Opening a new tab shows the **Kept panel board** (slice 5) — the Kept recall
       panel is present by default. (See the Slice 5 section for the full board.)
 
 ## Let-go capture (U5 / F1)
@@ -34,7 +34,7 @@ math) is covered by `node --test`. The behavior below depends on real
 - [ ] Let go of a **`chrome://`** page or the Web Store → closes, stored
       title+URL only (no injection error in the console).
 - [ ] Let go of a tab in an **Incognito** window is impossible (the extension
-      is `incognito: "not_allowed"`) — confirm ypuf is absent there.
+      is `incognito: "not_allowed"`) — confirm Kept is absent there.
 - [ ] Let go of a tab Chrome has **discarded** (Memory Saver) → closes,
       title+URL only, no error.
 - [ ] Press let-go **twice quickly** on the same tab → exactly one entry, one
@@ -74,7 +74,7 @@ math) is covered by `node --test`. The behavior below depends on real
       inert text — no script runs (textContent rendering).
 - [ ] **Theme:** the command bar follows the chosen theme — set **dark** (or **star**)
       and trigger recall on a normal page → the bar is the dark/navy palette (not a bright
-      white box), with the branded **puff-mark · ypuf · recall** header, an accent active-row
+      white box), with the branded **Kept mark · Kept · recall** header, an accent active-row
       bar, and the **↑↓ / ↵ / esc** hint footer. A dark-OS user sees no white flash first.
 - [ ] **Instant recent:** opening the bar (no query) shows your **latest let-go pages**,
       grouped **Today / Yesterday / This week**, top row pre-selected — bare **↵** recalls the
@@ -172,7 +172,7 @@ permissions, offscreen audio, content-script injection) and is verified by hand.
 
 ## Reopen-protection (U7 / F2 / AE5)
 
-- [ ] After ypuf auto-closes a `news.com` tab, **reopen it from the shelf** →
+- [ ] After Kept auto-closes a `news.com` tab, **reopen it from the shelf** →
       open the popup's **Protected sites** → `news.com` is listed.
 - [ ] A subsequent stale `news.com` tab is **not** auto-closed.
 - [ ] **Un-protect** `news.com` → it becomes eligible again.
@@ -352,7 +352,7 @@ boundary, and the host-permission grants — is verified by hand.
 
 ## Board shell + isolation proof (U1 / R9 / AE1, AE4)
 
-- [ ] A new tab renders the calm board with **no console errors**; the ypuf recall
+- [ ] A new tab renders the calm board with **no console errors**; the Kept recall
       panel is present by default.
 - [ ] Open `chrome-extension://<id>/newtab/newtab.html#selftest`. In the sandbox
       panel, the line **renders as text** — the `<img onerror=…>` does **not** fire.
@@ -362,7 +362,7 @@ boundary, and the host-permission grants — is verified by hand.
       `new Image().src='https://example.com/x.png'` are **blocked by CSP** (no
       network request leaves — check the Network tab). This is the egress wall.
 - [ ] **Forged-intent drop:** from the page console, post a message as if from a
-      stray frame — `window.postMessage({ypuf:'panel',v:1,kind:'intent',intent:'open',index:0},'*')`
+      stray frame — `window.postMessage({kept:'panel',v:1,kind:'intent',intent:'open',index:0},'*')`
       — and confirm the host does **not** act on it (the live `event.source` check
       rejects any source that is not the panel's own `contentWindow`).
 
@@ -382,7 +382,7 @@ boundary, and the host-permission grants — is verified by hand.
 - [ ] Open **two** new-tab pages, reorder in one, reload the other → no lost-write
       (the SW is the single writer).
 
-## ypuf recall panel (U3 / R4 / AE1)
+## Kept recall panel (U3 / R4 / AE1)
 
 - [ ] **Bounded peek (redesign):** the recall list is **grouped by time** (Today /
       Yesterday / Earlier this week / Earlier) with quiet headers; each group shows a few
@@ -395,7 +395,7 @@ boundary, and the host-permission grants — is verified by hand.
 - [ ] **Accessibility:** group headers are `<h3>` with a screen-reader count; the j/k
       cursor sets `aria-current`; the set chip + actions have descriptive labels; meta text
       meets contrast in light / dark / star.
-- [ ] The ypuf panel shows recent let-go items + the back-now/snoozed groups;
+- [ ] The Kept panel shows recent let-go items + the back-now/snoozed groups;
       clicking a row **opens** it (regression: the row click must reopen the page —
       `itemRow` now defaults the click id to the row's own id, covered by
       `tests/shelf-render.test.js`); recall search returns + opens a result.
@@ -511,7 +511,7 @@ boundary, and the host-permission grants — is verified by hand.
 ## The puff on open (U6 / R7)
 
 - [ ] Let a page auto-let-go (or use a Bold window so it happens fast), then open a
-      **fresh** new-tab. In the ypuf recall panel, the newly-let-go row(s) **settle in
+      **fresh** new-tab. In the Kept recall panel, the newly-let-go row(s) **settle in
       from a soft haze** once — a calm exhale, not a flashy bounce.
 - [ ] Toggling edit / re-rendering the board does **not** re-trigger the puff (one-shot
       per open). Re-opening a new tab puffs only rows let go *since the last open*.
@@ -522,7 +522,7 @@ boundary, and the host-permission grants — is verified by hand.
 
 ## "Your week, unburdened" digest (U7 / R8)
 
-- [ ] After some auto-let-go activity, the ypuf panel shows a quiet line below the relief
+- [ ] After some auto-let-go activity, the Kept panel shows a quiet line below the relief
       moment: **"N let go this week · 0 lost · M recalled"** — muted, no box, no badge.
 - [ ] On a **fresh profile** with no auto-let-go yet, the line is **absent entirely**
       (no cold "0 let go this week"). It reappears once there's something to count.
@@ -640,12 +640,15 @@ boundary, and the host-permission grants — is verified by hand.
 
 # Puff logo, polish & quick-open unify — slice 3 (U9 / U10 / U11)
 
+> **Superseded in v2.0.0:** the puff mark checks below describe the retired logo — walk the
+> "v2.0.0 — Kept rename" section for the current mark. Keep the non-mark checks.
+
 ## The puff mark (U9)
 
 - [ ] The **toolbar icon** is the amber puff (a dot scattering up-and-right), not the old
       placeholder; it reads cleanly at toolbar size.
 - [ ] The **new-tab favicon** (browser tab strip) shows the same puff mark.
-- [ ] The puff sits beside the **ypuf** wordmark in the board masthead **and** the popup
+- [ ] The puff sits beside the **Kept** wordmark in the board masthead **and** the popup
       shelf-head; it **themes live** — amber in light/dark, lavender in star — and recolors
       the instant you cycle the toggle (no reload).
 
@@ -658,7 +661,7 @@ boundary, and the host-permission grants — is verified by hand.
       dot stays solid); leaving star stops it.
 - [ ] Clicking the moon toggle makes it **rotate-and-settle** as it cycles to the next mode
       (lunar turn, not a snap); rapid clicks each re-trigger it.
-- [ ] The **ypuf wordmark** is the Cormorant serif in both the board masthead and the popup
+- [ ] The **Kept wordmark** is the Cormorant serif in both the board masthead and the popup
       shelf-head (crafted, not the old sans).
 - [ ] With macOS **Reduce motion** on, none of the above animate — the mark is simply present,
       the toggle simply changes.
@@ -702,7 +705,7 @@ Storage, and the settings DOM, so it is verified by hand.
 - [ ] **Off by default:** a fresh profile's settings overlay shows a **Recall by
       meaning** group with the toggle **off**; recall works (keyword) with it off.
 - [ ] **Disclosure:** flipping the toggle on shows the card with the committed copy
-      ("Recall by meaning downloads a ~30MB model once from ypuf's GitHub — nothing
+      ("Recall by meaning downloads a ~30MB model once from Kept's GitHub — nothing
       from your pages or searches ever leaves your device. Keyword recall keeps
       working while it loads.") with **Enable** / **Not now**. **Not now** leaves it off.
 - [ ] **Permission flow:** clicking **Enable** fires Chrome's host-access prompt for the
@@ -757,3 +760,25 @@ Prep: let go of >14 pages (⌘⇧L) so the archive spans several pages.
 - [ ] In the search box, `]` and `[` type literally (do not page).
 - [ ] ⌘⇧K overlay blank peek is unchanged (still ~6 rows, no pager).
 - [ ] Reduced-motion OS setting: paging has no jarring motion.
+
+## v2.0.0 — Kept rename
+
+Reload the extension **over a real v1.3.1 profile** (unpacked: same folder, so same ID).
+
+- [ ] **Archive intact:** recall finds pages let go before the update; the popup's
+      "What's indexed" count matches what it showed before.
+- [ ] **Theme intact, no flash:** a dark/star theme chosen in v1 is still active on the
+      first paint of a new tab and the popup.
+- [ ] **Board intact:** Recall (amber accent), Snooze, RSS and top-sites panels are where
+      they were; snoozed tabs still come back on time; RSS shows its cached items.
+- [ ] **Crypto gone cleanly:** a board that had a crypto panel shows no placeholder, and
+      in DevTools `chrome.storage.local.getKeys().then(k => k.filter(x => x.startsWith('panel:crypto:')))`
+      returns `[]`.
+- [ ] **Recall by meaning intact** (if it was on): the settings toggle shows "ready"
+      after the model loads from cache — no "Re-download?" prompt, no network fetch.
+- [ ] **Icons:** the stacked-tab mark at 16px (toolbar), 48px and 128px
+      (`brave://extensions`) in light and dark browser themes; the card title reads
+      "Kept — a calm new tab that tidies itself".
+- [ ] **Living favicon:** stacked tabs + dot breathing; a let-go settles a particle into
+      the back tab; a snoozed tab's return drops one into the front tab; star mode tints it.
+- [ ] **Branding:** popup, board masthead, ⌘⇧K overlay and snooze picker all say Kept.

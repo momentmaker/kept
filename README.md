@@ -1,15 +1,15 @@
 <div align="center">
 
-<img src="docs/store/assets/promo-marquee-1400x560.png" alt="ypuf — close everything, lose nothing" width="840" />
+<img src="docs/store/assets/promo-marquee-1400x560.png" alt="Kept — close everything, lose nothing" width="840" />
 
-# ypuf
+# Kept
 
-**Your Pages, Unburdened & Findable.**
+**A calm new tab that tidies itself.**
 
 *Close the tabs you've stopped using — and find any page again by what it said.*
 
-[![Chrome Web Store](https://img.shields.io/chrome-web-store/v/fpapcjbmlhcclofloedaklhkeneiajid?label=Chrome%20Web%20Store&color=c8713a&logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/ypuf/fpapcjbmlhcclofloedaklhkeneiajid)
-[![CI](https://github.com/momentmaker/ypuf/actions/workflows/ci.yml/badge.svg)](https://github.com/momentmaker/ypuf/actions/workflows/ci.yml)
+[![Chrome Web Store](https://img.shields.io/chrome-web-store/v/fpapcjbmlhcclofloedaklhkeneiajid?label=Chrome%20Web%20Store&color=c8713a&logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/fpapcjbmlhcclofloedaklhkeneiajid)
+[![CI](https://github.com/momentmaker/kept/actions/workflows/ci.yml/badge.svg)](https://github.com/momentmaker/kept/actions/workflows/ci.yml)
 ![Manifest V3](https://img.shields.io/badge/Manifest-V3-5a6b7a)
 ![Data: 100% on your device](https://img.shields.io/badge/data-100%25_on_your_device-5a7a62)
 ![No build step](https://img.shields.io/badge/no_build-vanilla_JS-9a918a)
@@ -19,14 +19,12 @@
 
 ---
 
-Tabs are open loops. ypuf treats them like one — let go of what's dead (the *ebb*),
-recall what matters the moment you need it (the *flow*). It quietly clears the tabs
+Tabs are open loops. Kept treats them like one — let go of what's dead,
+recall what matters the moment you need it. It quietly clears the tabs
 you've stopped caring about and gives you instant, full-text recall of everything
 you've ever had open, so you can **close everything and lose nothing.**
 
 Everything stays on your device. No servers, no accounts, no analytics — ever.
-
-> The name is the sound: **puff**, a tab let go. *Ebb* is the in-app verb for it.
 
 ## See it
 
@@ -36,15 +34,15 @@ Everything stays on your device. No servers, no accounts, no analytics — ever.
     <td width="50%"><img src="docs/store/assets/screenshot-2-board.png" alt="A calm new tab" /></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/store/assets/screenshot-6-livingpuff.png" alt="The living-puff favicon — your tabs, breathing" /></td>
+    <td width="50%"><img src="docs/store/assets/screenshot-6-livingmark.png" alt="The living favicon — your tabs, breathing" /></td>
     <td width="50%"><img src="docs/store/assets/screenshot-5-privacy.png" alt="Everything stays on your device" /></td>
   </tr>
 </table>
 
 ## What it does
 
-- **Auto-let-go** — ypuf conservatively archives the tabs you've stopped using
-  (open for days, never revisited, nothing unsaved). Tabs fade with a soft *puff*;
+- **Auto-let-go** — Kept conservatively archives the tabs you've stopped using
+  (open for days, never revisited, nothing unsaved). Tabs slip quietly into your archive;
   the bar gets lighter. There's always an instant undo, it learns from what you
   reopen, and it never touches pinned tabs, audio, logins, forms, or sites you've
   protected.
@@ -57,33 +55,33 @@ Everything stays on your device. No servers, no accounts, no analytics — ever.
   *this weekend*, *next week*, or *when you're back* — with a guaranteed return.
 - **Bring back the set** — restore a page together with the working set of tabs it
   was open with ("resume my Tuesday tax research").
-- **A calm new-tab board** — a quiet, glanceable panel board: ypuf's own recall
+- **A calm new-tab board** — a quiet, glanceable panel board: Kept's own recall
   shelf, plus optional panels (RSS, top sites). A full vim-style
   keyboard layer (`j`/`k`, `f`-hints, `/` search, `?` help).
-- **The living-puff favicon** — the tab's own favicon and title become an ambient
+- **The living favicon** — the tab's own favicon and title become an ambient
   barometer of your snooze queue: a barely-there breath, a time-of-day tint, a soft
   amber dot when pages are ready to return. A sky, never a siren.
 - **Light · dark · star** theming, with a live moon-phase toggle computed on-device.
 
 ## Privacy — load-bearing, not a footnote
 
-Everything ypuf records lives on your machine. **Nothing leaves your device** — no
+Everything Kept records lives on your machine. **Nothing leaves your device** — no
 servers, no accounts, no analytics, nothing sold or shared. Page content is extracted
 locally with Mozilla Readability and never transmitted. Incognito is never indexed;
 banking / health / government / password-manager sites are excluded by default (and
 the list is yours to extend); form inputs are never captured. You get a visible
 **"what's indexed"** view and one-click **forget** for any page or domain.
 
-The only network requests ypuf can make come from **optional panels you add yourself**
+The only network requests Kept can make come from **optional panels you add yourself**
 (an RSS feed) — each disclosed in its footer, each an ordinary fetch to
-the source you picked. Add none and ypuf never touches the network. Full policy:
+the source you picked. Add none and Kept never touches the network. Full policy:
 [`PRIVACY.md`](PRIVACY.md).
 
 ## Keyboard shortcuts
 
 | Shortcut | Action |
 |---|---|
-| `Ctrl/Cmd+Shift+Y` | Open the ypuf shelf (popup) |
+| `Ctrl/Cmd+Shift+Y` | Open the Kept shelf (popup) |
 | `Ctrl/Cmd+Shift+K` | Recall command bar |
 | `Ctrl/Cmd+Shift+L` | Let go of the current tab |
 | `Ctrl/Cmd+Shift+S` | Snooze the current tab |
@@ -93,7 +91,7 @@ vim-style layer — press `?` there for the cheatsheet.
 
 ## Install
 
-**[➜ Install from the Chrome Web Store](https://chromewebstore.google.com/detail/ypuf/fpapcjbmlhcclofloedaklhkeneiajid)** — free, one click.
+**[➜ Install from the Chrome Web Store](https://chromewebstore.google.com/detail/fpapcjbmlhcclofloedaklhkeneiajid)** — free, one click.
 
 **From source (developer mode):**
 
@@ -101,13 +99,13 @@ vim-style layer — press `?` there for the cheatsheet.
 2. Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked**.
 3. Select the [`extension/`](extension/) folder.
 
-ypuf works with **no host permissions by default**. To turn on full-content recall,
+Kept works with **no host permissions by default**. To turn on full-content recall,
 open the popup and click **"turn on"** — Chrome asks for page access only in that
 gesture (the optional `<all_urls>` grant).
 
 ## How it works
 
-ypuf is **vanilla JavaScript with no build step** — what's in [`extension/`](extension/)
+Kept is **vanilla JavaScript with no build step** — what's in [`extension/`](extension/)
 is exactly what ships. The architecture keeps a hard line between *decidable logic* and
 *browser surfaces*:
 
@@ -171,7 +169,7 @@ docs/
 
 ## Philosophy
 
-ypuf's promise is **calm**. It's pull-only — no notifications, no badges, no numerals
+Kept's promise is **calm**. It's pull-only — no notifications, no badges, no numerals
 shouting for attention. It does one thing (manage and recall your tabs) and refuses to
 accrete into the cluttered thing it's meant to cure. Closing a tab should feel like
 exhaling, not like losing something — so recall is *guaranteed*, and that guarantee is

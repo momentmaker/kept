@@ -1,13 +1,13 @@
 ---
-title: "feat: ypuf slice 2 — auto-let-go (the hero)"
+title: "feat: Kept slice 2 — auto-let-go (the hero)"
 type: feat
 status: completed
 date: 2026-06-15
 deepened: 2026-06-15
-origin: docs/brainstorms/2026-06-15-ypuf-slice2-auto-let-go-requirements.md
+origin: docs/brainstorms/2026-06-15-kept-slice2-auto-let-go-requirements.md
 ---
 
-# feat: ypuf slice 2 — auto-let-go (the hero)
+# feat: Kept slice 2 — auto-let-go (the hero)
 
 ## Summary
 
@@ -17,13 +17,13 @@ Build auto-let-go by adding a thin **eligibility + sweep** layer on top of slice
 
 ## Problem Frame
 
-Slice 1 built the safety net (recall) and banked the signal (dwell/revisit per URL). The felt magic only arrives when ypuf lets tabs go *for* you — which is also the product's #1 risk: one wrong auto-close loses the user forever (origin Problem Frame; CONTEXT §14). The brainstorm review hardened this slice into a conservative core with hard safety invariants; this plan turns those into buildable units, leaning on slice 1's pipeline and the MV3 patterns already captured in `docs/solutions/architecture-patterns/mv3-local-content-indexing-extension-2026-06-14.md`.
+Slice 1 built the safety net (recall) and banked the signal (dwell/revisit per URL). The felt magic only arrives when Kept lets tabs go *for* you — which is also the product's #1 risk: one wrong auto-close loses the user forever (origin Problem Frame; CONTEXT §14). The brainstorm review hardened this slice into a conservative core with hard safety invariants; this plan turns those into buildable units, leaning on slice 1's pipeline and the MV3 patterns already captured in `docs/solutions/architecture-patterns/mv3-local-content-indexing-extension-2026-06-14.md`.
 
 ---
 
 ## Requirements
 
-Traces to origin `docs/brainstorms/2026-06-15-ypuf-slice2-auto-let-go-requirements.md`.
+Traces to origin `docs/brainstorms/2026-06-15-kept-slice2-auto-let-go-requirements.md`.
 
 **Eligibility** — R1 (per-tab staleness + grace floor), R2 (signal-gated ultra-safe tier), R3 (restored-session/bulk-open exclusion), R4 (importance weighting from slice-1 signal).
 **Never-touch** — R5 (audio/unsaved-input/pinned/recently-active/protected-domain/blocklist), R6 (re-evaluate before close), R7 (fail safe on uncertainty).
@@ -58,7 +58,7 @@ Traces to origin `docs/brainstorms/2026-06-15-ypuf-slice2-auto-let-go-requiremen
 - `extension/lib/capture.js` — `letGo(tab, deps)` is **gesture-agnostic** but has two facts the plan must respect: (a) it builds the record via `buildRecord`/`buildFloorRecord` with **no caller hook** to set extra fields, and (b) its `never-index` branch closes the tab *without* `store.put`. So auto-let-go threads an optional `recordExtra` param (to stamp `autoClosed:true` inside the one pre-close `store.put`) and excludes `never-index`/`metadata-only` from the auto path. **R10 lives in the caller** + the assert-record check (see Key Decisions); the manual floor-then-close contract is unchanged.
 - `extension/lib/signal.js` — per-URL `{dwell, revisits}` in `chrome.storage.local` `signal`, keyed on the exact `tab.url` href and written **only for `extractable` URLs** (blocklisted/incognito pages get no key). Two consequences: a tab whose engagement was recorded under a *previous* URL reads as zero-signal (→ the URL-drift hole; engagement axis must be the per-tab `activations` count, see Key Decisions), and a metadata-only page has zero signal by construction (handled by excluding non-capturable tabs). Used only as a *corroborating* signal for R2/R4.
 - `extension/lib/exclusion.js` — `classify`/`isInjectable`/`isWebUrl`. **`isInjectable` gates only on scheme, not the blocklist** — so the dirty-tracker/auto-capture injection path must call `classify` (not just `isInjectable`) and skip `never-index`/`metadata-only` (R11). Reused verbatim otherwise.
-- `extension/lib/blocklist.js` — exports `ypuf.privacy`; owns the cross-store forget/purge inventory (`forgetDomain`, `forgetPage`, `retroactivePurge`). Slice 2 adds the protection, per-tab, and dirty stores to this inventory.
+- `extension/lib/blocklist.js` — exports `Kept.privacy`; owns the cross-store forget/purge inventory (`forgetDomain`, `forgetPage`, `retroactivePurge`). Slice 2 adds the protection, per-tab, and dirty stores to this inventory.
 - `extension/background.js` — `buildDeps()`, `getActiveTab()`, the message router (verifies `sender.id === chrome.runtime.id`), `applyForeground`/`applyBlur` (signal listeners on `tabs.onActivated`/`onUpdated`/`windows.onFocusChanged`), `reopenRecord` (recall-open, the protection hook point), `maybePrune`, the in-memory `inFlight` Set, top-level synchronous listener registration. Hook points: an `alarms` sweep, extended tab listeners for last-activated/open-time/activations, the offscreen trigger, the reopen-protection hook, the badge.
 - `extension/lib/store.js` / `search.js` — the recall net; auto-closed records flow through `letGo`→`store.put`→`search.addRecord`. `search.reconcile` is **bidirectional** but runs **only inside `initIndex` (cold start)** — it does not heal ghosts created mid-session, and auto-close churns far more remove/undo sequences than slice 1, so the plan adds an opportunistic reconcile (see U5). A record field like `autoClosed:true` is additive (no migration).
 - `extension/popup/` — reuse the shelf as the undo surface; build new surfaces copying the "what's-indexed/forget" pattern.
@@ -86,7 +86,7 @@ Traces to origin `docs/brainstorms/2026-06-15-ypuf-slice2-auto-let-go-requiremen
 - **Per-tab state is one timestamp-persisted store** (`chrome.storage`), separate from the per-URL signal: `{ tabId → { createdAt, lastActivatedAt, activations, burst, dirty } }`. Timestamp-derived, never an in-memory counter (SW dies at ~30s idle). The eval **alarm is re-created on `onStartup`/`onInstalled`** (`persistAcrossSessions` unreliable). This store consolidates staleness, the per-tab activation count, and dirty-state (folds the formerly-separate `dirty.js`).
 - **Engagement signal must survive URL drift (the sharpest safety hole).** The per-URL signal keys dwell/revisits on the exact href; a heavily-used tab that navigated (SPA route, hash, redirect, login rewrite) shows **zero** signal under its *current* URL and would look like a zombie. So the zombie predicate's engagement axis is the **per-tab `activations` count** (URL-stable, from the per-tab store) — a tab activated more than a floor count is never a zombie regardless of its current URL — with per-URL `revisits===0 + dwell<floor` only as a corroborating signal, never the sole gate. Fail-safe: URL drift must never *manufacture* a zombie.
 - **Eligibility = a pure DI classifier.** Zombie = stale + grace-floor-passed + not a restored/bulk-open burst + sub-floor per-tab activations + (corroborating) zero revisits / sub-floor dwell + never-touch-clear + capturable. Never-touch reads SW-side tab signals (`audible`/`pinned`/`discarded`/`frozen`), the persisted dirty-state, the protected-domain list (U7, injected via deps — defaults to "none" so U4 is buildable before U7), and `exclusion` (blocklist/scheme). **`frozen` is treated like `discarded` for dirty confidence** (a frozen tab's throttled script may not have reported new input) → its dirty-state resolves to `unknown` → fail-safe keep.
-- **`optional_host_permissions` + in-context grant.** Non-gesture auto-capture needs host access; broad `<all_urls>` at install is off-brand and review-heavy. ypuf requests broad access once via a "turn on auto-let-go" gesture; the blocklist gates injection in code, independent of the grant. **Auto-let-go is off until granted; manual let-go keeps working.** The grant is the product's activation moment — see the onboarding note in U2/U8.
+- **`optional_host_permissions` + in-context grant.** Non-gesture auto-capture needs host access; broad `<all_urls>` at install is off-brand and review-heavy. Kept requests broad access once via a "turn on auto-let-go" gesture; the blocklist gates injection in code, independent of the grant. **Auto-let-go is off until granted; manual let-go keeps working.** The grant is the product's activation moment — see the onboarding note in U2/U8.
 - **Gate-before-injection covers the new content script too.** The SW runs `exclusion.classify` before injecting the dirty-tracker (and before any auto-capture), skipping `never-index`/`metadata-only` — so a blocklisted-but-granted host never receives a content script (R11). The dirty-tracker is **programmatically injected** (so the gate has a decision point) and reports **only a boolean**, never page content.
 - **Unsaved-input via last-known-while-alive.** The dirty-tracker tracks dirty state on live pages and persists the last-known value into the per-tab store; at close, `unknown` or `dirty` → fail safe (never close). A `frozen`/`discarded` tab uses its last-known value, and `frozen` degrades to `unknown` per above.
 - **The puff re-seated, decoupled from the close.** A single offscreen document plays the close-sound; the SW serializes creation behind one `_offscreenReady` promise (`getContexts` detect-before-create, `AUDIO_PLAYBACK` auto-reap), and fires the puff as a **catch-wrapped side effect** so an offscreen create-race throw can never abort the sweep or block a close. `offscreen.js` verifies `sender.id === chrome.runtime.id`. The visual puff lives on the popup/relief surface — no on-tab fade.
@@ -241,7 +241,7 @@ graph LR
 **Approach:**
 - Declare broad host access under `optional_host_permissions` (not `host_permissions`). The U8 enable control calls `chrome.permissions.request` from its click handler (the required user gesture — must be bound directly to the gesture, not behind an `await`, or Chrome rejects it); once granted, the SW can inject without further gestures.
 - Auto-let-go is **disabled until granted** — the sweep no-ops, manual let-go (activeTab) is unaffected. Persist the enabled state. On `permissions.onRemoved`, **clear the persisted enabled state** (so the ambient surface never shows "on" while the sweep is actually off) and reflect it to the popup.
-- **Activation is the product's first moment:** the grant is asked *after* the user has felt manual let-go/recall work, framed as "let ypuf do this for you," not at install. The deny and revoke UX (toggle reverts to off + inline explanation) is specified in U8.
+- **Activation is the product's first moment:** the grant is asked *after* the user has felt manual let-go/recall work, framed as "let Kept do this for you," not at install. The deny and revoke UX (toggle reverts to off + inline explanation) is specified in U8.
 - The blocklist/incognito/scheme gate (`exclusion.classify`) runs in code before every injection regardless of the grant (R11) — independent of host access.
 
 **Test scenarios:**
@@ -371,7 +371,7 @@ graph LR
 
 ### U7. Reopen-protection (the v1 learning)
 
-**Goal:** When the user reopens a tab ypuf auto-let-go, protect that domain from future auto-close — visibly and reversibly.
+**Goal:** When the user reopens a tab Kept auto-let-go, protect that domain from future auto-close — visibly and reversibly.
 
 **Requirements:** R14
 
@@ -416,7 +416,7 @@ graph LR
 - **Ambient (R16):** header "auto-let-go: on · N let go this week" + the action badge. **"This week" = a rolling 7-day sum derived from `autoClosed` record timestamps** (no separate counter, always correct after forget/purge). **Empty/pre-first-close state:** when on but N=0, show "auto-let-go: on · watching for quiet tabs" rather than "0 this week" (a bare 0 reads as broken).
 - **Badge:** shows the session auto-close count; **clears to empty (not "0") when the popup is opened** — the badge is the between-opens signal, the popup is the deliberate reading surface.
 - **Relief (R15):** a once-per-day-on-popup-open panel. **"Once per day" = calendar date (local), persisted as a date string in `chrome.storage` alongside the count** (survives browser restart). **Zero-count: skip the panel entirely** and rely on the ambient header. Copy is pinned to the navigability floor — **"N let go — all in your recall list"** (findable), not "all recoverable" (which can be false the first time a let-go page no longer loads) and never "0 lost". The visual puff here must stay calm (no generic confetti — AI-slop risk).
-- **Protected domains (R14):** a list with an "un-protect" action, copying the what's-indexed/forget render+confirm pattern. **Empty state:** "When ypuf auto-closes a tab and you reopen it, that domain is kept safe here." (mirrors the slice-1 empty-shelf pattern) — makes the learning model discoverable before it has fired.
+- **Protected domains (R14):** a list with an "un-protect" action, copying the what's-indexed/forget render+confirm pattern. **Empty state:** "When Kept auto-closes a tab and you reopen it, that domain is kept safe here." (mirrors the slice-1 empty-shelf pattern) — makes the learning model discoverable before it has fired.
 - **Auto-close discoverability (R13):** the recently-let-go shelf is the undo surface (no new list), but auto-closed items carry a secondary **"auto-let-go" label** (via `textContent`) so the shelf doubles as a discovery surface when the ambient indicator was missed — and so a user understands the close happened (the premise of reopen-protection). All page-derived strings via `textContent`.
 
 **Test scenarios:**
@@ -426,7 +426,7 @@ graph LR
 - Edge (dogfood): deny / revoke returns the enable control to off with the inline explanation.
 - Integration (dogfood): the protected-domains view shows its empty state, then lists protected hosts; un-protect works.
 
-**Verification:** A user can turn on auto-let-go, see it's on (even before the first close), gets the daily relief moment only when there's something to relieve, can tell which shelf items were auto-closed, and can see/correct what ypuf has learned to keep.
+**Verification:** A user can turn on auto-let-go, see it's on (even before the first close), gets the daily relief moment only when there's something to relieve, can tell which shelf items were auto-closed, and can see/correct what Kept has learned to keep.
 
 ---
 
@@ -475,7 +475,7 @@ graph LR
 
 ## Sources & References
 
-- **Origin:** [docs/brainstorms/2026-06-15-ypuf-slice2-auto-let-go-requirements.md](docs/brainstorms/2026-06-15-ypuf-slice2-auto-let-go-requirements.md)
+- **Origin:** [docs/brainstorms/2026-06-15-kept-slice2-auto-let-go-requirements.md](docs/brainstorms/2026-06-15-kept-slice2-auto-let-go-requirements.md)
 - Learnings: `docs/solutions/architecture-patterns/mv3-local-content-indexing-extension-2026-06-14.md`
-- Slice-1 plan: `docs/plans/2026-06-14-001-feat-ypuf-slice1-recall-shelf-plan.md`
+- Slice-1 plan: `docs/plans/2026-06-14-001-feat-kept-slice1-recall-shelf-plan.md`
 - Chrome: [offscreen](https://developer.chrome.com/docs/extensions/reference/api/offscreen), [alarms](https://developer.chrome.com/docs/extensions/reference/api/alarms), [tabs](https://developer.chrome.com/docs/extensions/reference/api/tabs), [declare-permissions](https://developer.chrome.com/docs/extensions/develop/concepts/declare-permissions), [Web Store review](https://developer.chrome.com/docs/webstore/review-process)

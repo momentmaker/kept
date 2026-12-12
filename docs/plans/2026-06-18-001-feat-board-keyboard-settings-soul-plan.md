@@ -1,12 +1,12 @@
 ---
-title: "feat: ypuf board — calm settings, soul, and a vim keyboard layer"
+title: "feat: Kept board — calm settings, soul, and a vim keyboard layer"
 type: feat
 status: completed
 date: 2026-06-18
-origin: docs/brainstorms/2026-06-18-ypuf-board-keyboard-settings-soul-requirements.md
+origin: docs/brainstorms/2026-06-18-kept-board-keyboard-settings-soul-requirements.md
 ---
 
-# feat: ypuf board — calm settings, soul, and a vim keyboard layer
+# feat: Kept board — calm settings, soul, and a vim keyboard layer
 
 ## Summary
 
@@ -85,7 +85,7 @@ Hold the §5f / §9 line:
   all exist (`deleteByDomain` is the forget/purge path, not the never-touch remove); the
   never-touch state. **No lib change needed** — only the `protect-add` SW message is new.
 - **`extension/newtab/newtab.{js,html,css}`** — the board host: masthead (`board-edit`,
-  `oneline-toggle`), the ypuf recall panel (`addForget`, `row`, recall search), the
+  `oneline-toggle`), the Kept recall panel (`addForget`, `row`, recall search), the
   add-picker card styling to mirror for the settings overlay, the `storage.onChanged`
   listener, `renderBoard`/teardown.
 - **`extension/popup/popup.js`** — the vim quick-open (PR #10): `HINT_KEYS`, the
@@ -137,7 +137,7 @@ Hold the §5f / §9 line:
   snooze-wakes and manual let-gos don't inflate it — `reopenRecord` is also called by
   `snoozeWake`): *let go* = records with `timestamp` in the last 7d, *recalled* = those with
   `lastAccessed` in the last 7d, *lost* = 0 (the recall index is the guarantee). The counting
-  is a pure tested function; the board renders a calm line in the ypuf panel — **hidden
+  is a pure tested function; the board renders a calm line in the Kept panel — **hidden
   entirely when all three are 0** (no cold all-zeros line on first use). Local-only, no
   badge. (Extends the existing `autoSummary()` 7-day count.)
 - **Visual puff leads with the reliable case (R7).** The board reads a `boardLastOpen`
@@ -350,17 +350,17 @@ on-open case)*
 **Files:** Create `extension/lib/digest.js` (pure: autoClosed records + now → {letGo, recalled, lost})
 + `tests/digest.test.js`; Modify `extension/background.js` (a `week-digest` message →
 aggregate the **auto-closed** records), `extension/newtab/newtab.js` (render a quiet line in
-the ypuf panel, hidden when all-zero); Test `tests/MANUAL-DOGFOOD.md`.
+the Kept panel, hidden when all-zero); Test `tests/MANUAL-DOGFOOD.md`.
 **Approach:** `digest.js`: given the **auto-closed** records + now, count `letGo` = records
 with `timestamp` within 7d, `recalled` = those with `lastAccessed` within 7d, `lost` = 0 (the
 recall index is the guarantee). The SW `week-digest` loads the store, filters to auto-closed
 (mirroring `autoClosedRecords()`, so snooze-wakes — which also call `reopenRecord` — and manual
-let-gos don't inflate it), and calls `digest.compute`; the ypuf panel renders "N let go this
+let-gos don't inflate it), and calls `digest.compute`; the Kept panel renders "N let go this
 week · 0 lost · M recalled" — quiet, never a badge/nag, and **hidden entirely when all three
 are 0** (no cold all-zeros line on first use).
 **Execution note:** Build `digest.js` test-first.
 **Patterns to follow:** `reliefClaim` / `autoSummary` (existing 7-day auto-closed counts) as the
-precedent; pattern 5 lib; the relief line render in the ypuf panel.
+precedent; pattern 5 lib; the relief line render in the Kept panel.
 **Test scenarios:**
 - `digest.compute(records, now)` counts only auto-closed records within the 7d window for
   `letGo`; `recalled` counts only those with a `lastAccessed` in-window; `lost` is always 0;
@@ -515,10 +515,10 @@ A → B → C, but B can ship before A if desired.
 
 ## Sources & References
 
-- **Origin:** [docs/brainstorms/2026-06-18-ypuf-board-keyboard-settings-soul-requirements.md](docs/brainstorms/2026-06-18-ypuf-board-keyboard-settings-soul-requirements.md)
+- **Origin:** [docs/brainstorms/2026-06-18-kept-board-keyboard-settings-soul-requirements.md](docs/brainstorms/2026-06-18-kept-board-keyboard-settings-soul-requirements.md)
 - Related code: `extension/newtab/newtab.{html,js,css}`, `extension/background.js`,
   `extension/lib/{eligibility,protection,shelf-render}.js`, `extension/popup/popup.js`
-- Prior PRs: momentmaker/ypuf#9 (board redesign), momentmaker/ypuf#10 (dogfood pass —
+- Prior PRs: momentmaker/kept#9 (board redesign), momentmaker/kept#10 (dogfood pass —
   snooze overlay, board forget, popup vim quick-open)
 - Learnings: `docs/solutions/architecture-patterns/mv3-local-content-indexing-extension-2026-06-14.md`
   (patterns 5, 7, 16, 18)

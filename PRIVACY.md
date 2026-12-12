@@ -1,21 +1,21 @@
-# ypuf — Privacy Policy
+# Kept — Privacy Policy
 
-**Effective date:** 2026-06-18
-**Applies to:** the ypuf Chrome extension ("ypuf", "the extension").
+**Effective date:** 2026-12-11
+**Applies to:** the Kept Chrome extension ("Kept", "the extension").
 
 ## The one-sentence version
 
-**ypuf is 100% local. Nothing ypuf records about your tabs or pages ever leaves
-your device — there are no ypuf servers, no accounts, no analytics, and nothing
+**Kept is 100% local. Nothing Kept records about your tabs or pages ever leaves
+your device — there are no Kept servers, no accounts, no analytics, and nothing
 is ever sold or shared.**
 
-ypuf is a *local index*, like your browser's own history — not a data processor.
+Kept is a *local index*, like your browser's own history — not a data processor.
 
 ---
 
-## What ypuf stores (all on your device)
+## What Kept stores (all on your device)
 
-To let you close tabs and find them again, ypuf keeps the following in your
+To let you close tabs and find them again, Kept keeps the following in your
 browser's own local storage (`chrome.storage.local` and IndexedDB), on your
 computer only:
 
@@ -24,20 +24,20 @@ computer only:
   on-device with Mozilla's Readability (the same engine as Reader Mode, which
   skips navigation, sidebars, ads, and form fields).
 - **Dwell / revisit signals** — how long and how often you keep a tab open, so
-  ypuf can tell a tab you care about from a forgotten one. Counts and durations,
+  Kept can tell a tab you care about from a forgotten one. Counts and durations,
   keyed by address.
 - **Your settings** — the panels on your new-tab board, your theme, your
   protected sites, snooze schedules, and which feeds/sources you added.
 
-All of this lives on your machine. **Uninstalling ypuf deletes it.**
+All of this lives on your machine. **Uninstalling Kept deletes it.**
 
 ---
 
-## What ypuf never does
+## What Kept never does
 
 - **Never transmits** your browsing history, page content, tab data, or any of
   the above off your device.
-- **No analytics, no telemetry, no tracking.** ypuf has no servers and makes no
+- **No analytics, no telemetry, no tracking.** Kept has no servers and makes no
   "phone home" requests.
 - **No accounts, no sign-in.**
 - **Never sells, rents, or shares** your data with anyone. There is no third
@@ -45,7 +45,7 @@ All of this lives on your machine. **Uninstalling ypuf deletes it.**
 
 ---
 
-## What ypuf deliberately excludes
+## What Kept deliberately excludes
 
 - **Incognito windows are not indexed at all** (the extension is disabled in
   incognito — `incognito: "not_allowed"`).
@@ -53,14 +53,14 @@ All of this lives on your machine. **Uninstalling ypuf deletes it.**
   banking, health, government, and password-manager domains. Pages on those
   sites are closed and recorded as **title + address only** (never their text),
   and you can add your own domains to this list.
-- **Form fields and input values are never captured.** ypuf reads the article
+- **Form fields and input values are never captured.** Kept reads the article
   text of a page, not what you type into it.
 
 ---
 
 ## Network requests
 
-The core of ypuf — letting tabs go and recalling them — makes **zero network
+The core of Kept — letting tabs go and recalling them — makes **zero network
 requests**. Page text is extracted locally; recall search runs locally.
 
 The **only** outbound requests come from **optional panels that you choose to
@@ -69,29 +69,29 @@ add** to your new-tab board:
 - An **RSS panel** fetches the feed URL **you** entered, from the site you chose.
 
 These panels are opt-in, one per source, and each is disclosed in the panel
-footer (e.g. "fetches example.com · sees your IP + timing"). ypuf grants the
+footer (e.g. "fetches example.com · sees your IP + timing"). Kept grants the
 host access for these **in the moment you add the panel**, and adds no tracking
 of its own — the request is an ordinary web fetch to the source you picked, the
-same as if you visited it in a tab. If you add no such panels, ypuf makes no
+same as if you visited it in a tab. If you add no such panels, Kept makes no
 network requests at all.
 
-ypuf also uses Chrome's built-in, on-device APIs for site icons (`_favicon`) and
+Kept also uses Chrome's built-in, on-device APIs for site icons (`_favicon`) and
 your most-visited sites (`topSites`); these do not leave your device.
 
 ---
 
 ## Your controls
 
-- **"What's indexed"** — a view in the popup listing everything ypuf has stored,
+- **"What's indexed"** — a view in the popup listing everything Kept has stored,
   shown as plain text.
 - **Forget** — one click to remove a single page, or every page from a domain,
   from the index (and its dwell/revisit signals with it).
 - **Protected sites** — keep any site from ever being auto-closed.
-- **Uninstall** — removes ypuf and all of its local data.
+- **Uninstall** — removes Kept and all of its local data.
 
 ---
 
-## Why ypuf asks for the permissions it does
+## Why Kept asks for the permissions it does
 
 Each permission serves the single purpose of managing and recalling your tabs,
 entirely on-device:
@@ -111,15 +111,15 @@ entirely on-device:
 
 ## Children
 
-ypuf is a general-purpose productivity tool and is not directed at children.
+Kept is a general-purpose productivity tool and is not directed at children.
 
 ## Changes to this policy
 
 If this policy changes, the updated version will be posted here with a new
-effective date. ypuf's local-only design is core to the product; any change that
+effective date. Kept's local-only design is core to the product; any change that
 affected it would be announced prominently.
 
 ## Contact
 
 Questions about privacy? Open an issue at
-<https://github.com/momentmaker/ypuf> or email **privacy@ypuf.com**.
+<https://github.com/momentmaker/kept> or email **kept@orchurate.com**.

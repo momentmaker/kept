@@ -4,7 +4,7 @@ status: ready-for-planning
 created: 2026-06-19
 type: feature
 actors: [A1 dogfooder/end-user]
-origin: refinement of docs/brainstorms/2026-06-15-ypuf-slice3-snooze-requirements.md (post auto-reopen, PR #18)
+origin: refinement of docs/brainstorms/2026-06-15-kept-slice3-snooze-requirements.md (post auto-reopen, PR #18)
 ---
 
 # Snooze panel — a dedicated "coming back" surface
@@ -12,7 +12,7 @@ origin: refinement of docs/brainstorms/2026-06-15-ypuf-slice3-snooze-requirement
 ## Problem frame
 
 Snooze (send a tab away until later, with a guaranteed return) was originally bundled
-into the recall ("ypuf") panel as part of "the let-go net" (`docs/CONTEXT.md` §f). That
+into the recall ("Kept") panel as part of "the let-go net" (`docs/CONTEXT.md` §f). That
 bundling predates **auto-reopen** (PR #18): timed snoozes now reopen their tab in the
 background at the return time, so "Back now" is no longer the main return path — it only
 catches "when I'm back" (untilStartup) returns + edge cases (cap overflow, non-web,
@@ -105,7 +105,7 @@ shown.
 - No notifications / push on return (§9 interrupt rejection holds — pull-only).
 - No cloud/sync of the snooze queue (100% local).
 
-## Constraints (ypuf identity — load-bearing)
+## Constraints (Kept identity — load-bearing)
 
 - **Calm by design (§9):** quiet, glanceable, pull-not-push; never a scan-and-manage
   control panel. Secondary actions hidden at rest.
