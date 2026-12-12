@@ -2976,6 +2976,48 @@
     },
   });
 
+  // --- Scratchpad (spec §3.2) -------------------------------------------------
+  // One plain-text note, saved locally as you type. Never synced, sent, or searched.
+  const SCRATCH_KEY = 'scratchpad';
+  registerPanelType('scratchpad', {
+    label: 'Scratchpad',
+    hint: 'a quick note',
+    addable: true,
+    single: true,
+    network: false,
+    buildForm(form) {
+      const note = document.createElement('p');
+      note.className = 'muted add-hint';
+      note.textContent = 'One plain note, saved on this device as you type. Never sent anywhere.';
+      form.appendChild(note);
+      return () => ({});
+    },
+    mount(ctx) {
+      const body = ctx.body;
+      const ta = document.createElement('textarea');
+      ta.className = 'scratchpad';
+      ta.maxLength = 10000;
+      ta.placeholder = 'A phone number, a half-thought…';
+      ta.setAttribute('aria-label', 'Scratchpad');
+      const status = document.createElement('span');
+      status.className = 'muted scratch-status';
+      body.append(ta, status);
+      let timer = null, fade = null, alive = true;
+      chrome.storage.local.get(SCRATCH_KEY).then((o) => {
+        if (alive && o[SCRATCH_KEY] && typeof o[SCRATCH_KEY].text === 'string') ta.value = o[SCRATCH_KEY].text;
+      }).catch(() => {});
+      const save = () => {
+        chrome.storage.local.set({ [SCRATCH_KEY]: { text: ta.value, savedAt: Date.now() } }).then(() => {
+          if (!alive) return;
+          status.textContent = 'saved';
+          clearTimeout(fade); fade = setTimeout(() => { status.textContent = ''; }, 1500);
+        }).catch(() => {});
+      };
+      ta.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(save, 600); });
+      return () => { alive = false; clearTimeout(timer); clearTimeout(fade); };
+    },
+  });
+
   // --- Pick up where you left off (spec §3.1) --------------------------------
   // Research threads that settled in the last 3 days, one row each; a row brings the
   // whole thread back.
