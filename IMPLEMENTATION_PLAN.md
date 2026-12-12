@@ -36,10 +36,10 @@ Detailed tasks: `docs/superpowers/plans/2026-12-12-tab-sprawl.md` · Spec: `docs
 **Goal**: Engagement doubles the window instead of immunity; restored/never-viewed tabs wait; clocks survive restarts; ≤ 5 closes per sweep.
 **Success Criteria**: Owner's Brave tab bar thins on its own; no mass close after update.
 **Tests**: `tests/tabstate.test.js`, `tests/eligibility.test.js`, `tests/capture.test.js`, `tests/autoletgo-wiring.test.js`, `npm test`.
-**Status**: Not Started
+**Status**: Complete — branch feat/tab-sprawl-threads (one PR, after whole-branch review + fix pass)
 
 ## Stage 6: Threads settle (PR 2, Tasks 5–8)
 **Goal**: Cold research threads settle as one set — one undo, one row, one click back.
 **Success Criteria**: A day-old search burst becomes one "N pages" row that restores everything.
 **Tests**: `tests/threads.test.js`, `tests/eagerness.test.js`, `tests/autoletgo-wiring.test.js`, `npm test`, manual dogfood.
-**Status**: Not Started
+**Status**: Complete — branch feat/tab-sprawl-threads (one PR, after whole-branch review + fix pass)
