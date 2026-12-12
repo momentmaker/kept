@@ -916,17 +916,27 @@
   // Bookmarks in recall (spec §2.1): the optional permission IS the switch.
   function buildBookmarksGroup(container) {
     const g = settingsGroup('Bookmarks');
-    const row = document.createElement('label'); row.className = 'settings-toggle';
-    const cb = document.createElement('input'); cb.type = 'checkbox';
-    const text = document.createElement('span'); text.textContent = 'Include bookmarks in recall';
-    const note = document.createElement('p'); note.className = 'muted';
-    note.textContent = 'Kept reads your bookmarks to find and rank them — this also powers the Bookmarks panel, so unticking turns both off. Nothing leaves your device.';
-    row.append(cb, text); g.append(row, note); container.appendChild(g);
-    chrome.permissions.contains({ permissions: ['bookmarks'] }, (has) => { cb.checked = !chrome.runtime.lastError && !!has; });
-    cb.addEventListener('change', () => {
-      if (cb.checked) grantPermissionThenAdd('bookmarks', (ok) => { cb.checked = ok; });
-      else chrome.permissions.remove({ permissions: ['bookmarks'] }, () => void chrome.runtime.lastError);
-    });
+    const body = document.createElement('div'); body.className = 'auto-body';   // same spacing as the other groups
+    g.appendChild(body); container.appendChild(g);
+    const draw = (on) => {
+      if (!document.body.contains(body)) return;   // overlay closed meanwhile
+      body.textContent = '';
+      const sw = document.createElement('button');
+      sw.type = 'button'; sw.className = 'switch' + (on ? ' on' : '');
+      sw.setAttribute('role', 'switch'); sw.setAttribute('aria-checked', String(on));
+      sw.setAttribute('aria-label', 'Include bookmarks in recall'); sw.title = on ? 'On' : 'Off';
+      sw.addEventListener('click', () => {
+        if (on) { chrome.permissions.remove({ permissions: ['bookmarks'] }, () => { void chrome.runtime.lastError; draw(false); }); return; }
+        grantPermissionThenAdd('bookmarks', (ok) => draw(ok));
+      });
+      const label = document.createElement('span'); label.className = 'toggle-label';
+      label.textContent = on ? 'On — bookmarks show up in recall' : 'Include bookmarks in recall';
+      const row = document.createElement('div'); row.className = 'toggle-row'; row.append(sw, label);
+      const note = document.createElement('p'); note.className = 'auto-sub';
+      note.textContent = 'Kept reads your bookmarks to find and rank them — this also powers the Bookmarks panel, so turning it off turns both off. Nothing leaves your device.';
+      body.append(row, note);
+    };
+    chrome.permissions.contains({ permissions: ['bookmarks'] }, (has) => draw(!chrome.runtime.lastError && !!has));
   }
 
   // Weather (spec §3.3): a city you type, looked up once; the two Open-Meteo hosts are
@@ -939,7 +949,7 @@
     const save = document.createElement('button'); save.type = 'button'; save.className = 'link'; save.textContent = 'Save';
     const unitBtn = document.createElement('button'); unitBtn.type = 'button'; unitBtn.className = 'link';
     const msg = document.createElement('p'); msg.className = 'muted';
-    const note = document.createElement('p'); note.className = 'muted';
+    const note = document.createElement('p'); note.className = 'auto-sub';
     note.textContent = 'fetches open-meteo.com · sees your IP + the city’s rough location';
     row.append(input, save, unitBtn); g.append(row, msg, note); container.appendChild(g);
 
@@ -1091,7 +1101,7 @@
     const save = document.createElement('button'); save.type = 'button'; save.className = 'link'; save.textContent = 'Back up now';
     row.append(pw, pw2, save);
     pw.addEventListener('input', () => { pw2.hidden = !pw.value; if (!pw.value) pw2.value = ''; });
-    const note = document.createElement('p'); note.className = 'muted';
+    const note = document.createElement('p'); note.className = 'auto-sub';
     note.textContent = 'Without a password the file is readable; it holds the text of pages you let go.';
     const restore = document.createElement('button'); restore.type = 'button'; restore.className = 'link'; restore.textContent = 'Restore from a backup…';
     const file = document.createElement('input'); file.type = 'file'; file.accept = '.json,application/json'; file.hidden = true;
@@ -1230,7 +1240,7 @@
     const parts = { weather: '', comingBack: 0 };
     const draw = () => {
       const text = window.kept.today.compose(parts);
-      boardToday.textContent = text;
+      boardToday.textContent = text ? ` · ${text}` : '';   // continues "date · mood" on the same line
       boardToday.hidden = !text;
     };
     send('snooze-list').then((r) => {
