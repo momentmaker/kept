@@ -41,3 +41,9 @@ test('the Recall empty state builds the Kept mark, not the puff', () => {
   assert.ok(js.includes('function recallMarkSvg()') && !js.includes('recallPuffSvg'));
   assert.ok(!/recall-puff|puff-mark/.test(read('extension/newtab/newtab.css') + read('extension/style.css')));
 });
+
+test('the in-page recall overlay shows the Kept mark, not the puff', () => {
+  const js = read('extension/overlay/overlay.js');
+  assert.ok(js.includes('function keptMark()'), 'overlay builds the Kept mark');
+  assert.ok(!/puffMark|5\.3, 10\.7/.test(js), 'no puff mark geometry left');
+});

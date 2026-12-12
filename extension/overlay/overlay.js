@@ -121,7 +121,7 @@
   panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-modal', 'true'); panel.setAttribute('aria-label', 'Kept recall');
 
   const head = document.createElement('div'); head.className = 'head';
-  head.append(puffMark(), (() => {
+  head.append(keptMark(), (() => {
     const brand = document.createElement('span'); brand.className = 'brand';
     const brandName = document.createElement('b'); brandName.textContent = 'Kept';
     brand.append(brandName, document.createTextNode(' · recall'));
@@ -172,20 +172,25 @@
     try { if (prevFocus && prevFocus.focus) prevFocus.focus(); } catch { /* ignore */ }
   }
 
-  function puffMark() {   // the brand mark — amber/lavender dot mid-dissipation (currentColor → --accent)
-    // NS is declared in-function so puffMark stays self-contained: it's called during the
+  function keptMark() {   // the brand mark — stacked tabs, the dot held in front (currentColor → --accent)
+    // NS is declared in-function so keptMark stays self-contained: it's called during the
     // synchronous build (above), before any const declared later in this closure initializes.
+    // The small-size geometry (heavier strokes, larger dot) — this mark renders at 13px.
     const NS = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(NS, 'svg');
     svg.setAttribute('viewBox', '0 0 16 16'); svg.setAttribute('class', 'mark'); svg.setAttribute('aria-hidden', 'true');
-    const g = document.createElementNS(NS, 'g'); g.setAttribute('fill', 'currentColor');
-    for (const [cx, cy, r, o] of [[5.3, 10.7, 3.5, 1], [9.7, 7.3, 1.75, 0.72], [12.3, 4.9, 1.05, 0.5], [14, 3.2, 0.62, 0.32]]) {
-      const c = document.createElementNS(NS, 'circle');
-      c.setAttribute('cx', cx); c.setAttribute('cy', cy); c.setAttribute('r', r);
-      if (o < 1) c.setAttribute('opacity', o);
-      g.appendChild(c);
+    for (const [d, sw, op] of [
+      ['M4.2 3.4 Q4.2 1.4 6.4 1.4 H12.6 Q15 1.4 15 3.8 V11.2', 1.6, 0.30],
+      ['M1 15 V7.4 Q1 5 3.4 5 H10.4 Q12.8 5 12.8 7.4 V15', 2, 0.60],
+    ]) {
+      const p = document.createElementNS(NS, 'path');
+      p.setAttribute('d', d); p.setAttribute('fill', 'none'); p.setAttribute('stroke', 'currentColor');
+      p.setAttribute('stroke-width', sw); p.setAttribute('stroke-linecap', 'round'); p.setAttribute('opacity', op);
+      svg.appendChild(p);
     }
-    svg.appendChild(g);
+    const dot = document.createElementNS(NS, 'circle');
+    dot.setAttribute('cx', 6.9); dot.setAttribute('cy', 10.6); dot.setAttribute('r', 2.8); dot.setAttribute('fill', 'currentColor');
+    svg.appendChild(dot);
     return svg;
   }
 
