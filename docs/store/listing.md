@@ -54,7 +54,7 @@ Alternatives:
 > was open with — resume your whole research session in one click.
 >
 > **A calm new tab.** A quiet, glanceable board: your recall shelf plus optional
-> panels (RSS, prices, top sites). A full keyboard layer for power users.
+> panels (RSS, top sites). A full keyboard layer for power users.
 > Light, dark, and a starlit night mode.
 >
 > **Privacy is the whole point.** Nothing ypuf records ever leaves your device —

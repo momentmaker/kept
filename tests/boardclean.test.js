@@ -84,3 +84,10 @@ test('the board drops unknown panels both when it loads and when another tab syn
   const uses = src.match(/boardclean\.dropUnknownPanels\(/g) || [];
   assert.equal(uses.length, 2, 'loadAndRender + storage.onChanged');
 });
+
+test('no user-facing copy still advertises the removed price panel', () => {
+  for (const f of ['README.md', 'PRIVACY.md', 'site/index.html', 'site/privacy.html', 'docs/store/listing.md']) {
+    const text = read(f).replace(/\s+/g, ' ');
+    assert.doesNotMatch(text, /\bcrypto\b|panels \(RSS, prices/i, `${f} still mentions the price panel`);
+  }
+});
