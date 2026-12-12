@@ -63,3 +63,24 @@ test('staleCacheKeys ignores non-strings and empty input', () => {
   assert.deepEqual(staleCacheKeys([1, null, 'panel:crypto:x']), ['panel:crypto:x']);
   assert.deepEqual(staleCacheKeys(undefined), []);
 });
+
+// --- wiring (static: the SW and the board page aren't loadable in node) ------
+const fs = require('node:fs');
+const path = require('node:path');
+const read = (p) => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
+
+test('the service worker imports boardclean and clears stale caches on install/update and on startup', () => {
+  const src = read('extension/background.js');
+  assert.ok(src.match(/importScripts\(([\s\S]*?)\);/)[1].includes("'lib/boardclean.js'"));
+  const onInstalled = src.match(/chrome\.runtime\.onInstalled\.addListener\(\(\) => \{([^\n]*)\}\);/)[1];
+  assert.ok(onInstalled.includes('clearStaleCaches()'), 'onInstalled runs the cleanup');
+  const onStartup = src.match(/chrome\.runtime\.onStartup\.addListener\(\(\) => \{([\s\S]*?)\n\}\);/)[1];
+  assert.ok(onStartup.includes('clearStaleCaches()'), 'onStartup runs the cleanup');
+});
+
+test('the board drops unknown panels both when it loads and when another tab syncs', () => {
+  const src = read('extension/newtab/newtab.js');
+  assert.ok(read('extension/newtab/newtab.html').includes('../lib/boardclean.js'));
+  const uses = src.match(/boardclean\.dropUnknownPanels\(/g) || [];
+  assert.equal(uses.length, 2, 'loadAndRender + storage.onChanged');
+});

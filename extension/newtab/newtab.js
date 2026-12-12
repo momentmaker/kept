@@ -9,7 +9,7 @@
  * no storage, and no network egress (sandbox CSP). See the plan's KTD.
  *
  * Layers: U1 shell + host↔sandbox channel; U2 boardConfig + edit mode + add flow;
- * the Recall panel (U3), broker (U4), RSS (U5) and crypto (U6) panel TYPES register
+ * the Recall panel (U3), broker (U4), RSS (U5) panel TYPES register
  * into PANEL_TYPES below. The snooze panel — a forward "coming back" timeline —
  * registers there too (the mirror of recall).
  */
@@ -19,6 +19,7 @@
   const { PROTO, VERSION } = window.kept.channel; // single source of the protocol id/version
   const lanes = window.kept.lanes;                // pure lane-placement math (tested in lib/lanes.js)
   const LEGACY = window.kept.legacyNames;          // pre-rename storage names (lib/legacynames.js)
+  const boardclean = window.kept.boardclean;      // pure retired-panel filter (tested in lib/boardclean.js)
   const boardkeys = window.kept.boardkeys;        // pure cursor + key→intent (tested in lib/boardkeys.js)
   const hints = window.kept.hints;                // pure f-hint label assign/match (tested in lib/hints.js)
   const returnwindow = window.kept.returnwindow;  // pure snooze return-window bucketing (tested in lib/returnwindow.js)
@@ -1108,7 +1109,7 @@
 
   const broker = { load: brokerLoad };
 
-  // --- panel type registry (Recall U3, rss U5, crypto U6) -------------------
+  // --- panel type registry (Recall U3, rss U5) ------------------------------
   // A type def: { label, addable, network, buildForm(formEl)->readConfig(),
   //               originOf(cfg)->'https://host', mount(spec, ctx)->{destroy} }
 
@@ -1139,7 +1140,7 @@
     return { cell, head, body };
   }
 
-  // Shared panel helpers (used by the rss/crypto network panels).
+  // Shared panel helpers (used by the network panels, e.g. RSS).
   function hostOfUrl(u) { try { return new URL(u).host; } catch { return u || ''; } }
 
   function isHttpUrl(u) {
@@ -1449,7 +1450,7 @@
     });
   }
 
-  // Edit a placed panel's config in Edit mode (change crypto tickers / RSS feed). Reuses
+  // Edit a placed panel's config in Edit mode (e.g. change an RSS feed). Reuses
   // the add form pre-filled, then swaps the panel's config in place — no remove + re-add.
   function openReconfigureForm(spec, def) {
     closeAddPicker();
@@ -1459,8 +1460,8 @@
       headText: `Configure ${def.label}`, submitText: 'Save changes', current: spec.config || {},
       onSubmit: (cfg) => {
         closeAddPicker();
-        // The feed/origin may have changed (RSS) → re-request in-gesture; crypto's origin
-        // is fixed, so grantThenAdd short-circuits on the cached grant.
+        // The feed/origin may have changed (RSS) → re-request in-gesture; an unchanged origin
+        // short-circuits grantThenAdd on the cached grant.
         if (def.network) grantThenAdd(def.originOf(cfg), () => updatePanelConfig(spec.id, cfg));
         else updatePanelConfig(spec.id, cfg);
       },
@@ -1699,6 +1700,10 @@
     // One-time migrations, persisted in a single write so a crash between two saves
     // can't strand a half-applied flag (which would re-run the seed every boot).
     let needsSave = false;
+    // Retired panel types (the crypto panel in v2.0.0) drop out instead of rendering a
+    // permanent "Loading…" placeholder. Saved with the other one-time fixes below.
+    const cleaned = boardclean.dropUnknownPanels(config.panels, Object.keys(PANEL_TYPES));
+    if (cleaned.changed) { config.panels = cleaned.panels; needsSave = true; }
     // Panels from before lanes existed get spread across the columns (round-robin)
     // so the board looks composed rather than all stacked left.
     if (lanes.migrateCols(config.panels, COLS)) needsSave = true;
@@ -1808,7 +1813,7 @@
   const clickIn = (row, sel) => { const b = row && row.querySelector(sel); if (b) b.click(); };
 
   // f-hints (U9): label every host-rendered clickable, type a label to open it. Targets
-  // are host DOM only (recall titles + top-sites) — sandboxed RSS/crypto iframes are a
+  // are host DOM only (recall titles + top-sites) — sandboxed RSS iframes are a
   // separate origin we can't badge into (pattern 16; noted in the U10 cheatsheet).
   let hintsActive = false;
   let hintBuf = '';
@@ -1919,7 +1924,7 @@
       list.append(dt, dd);
     }
     const note = document.createElement('p'); note.className = 'cheatsheet-note muted';
-    note.textContent = 'f-hints label host-rendered links only — not inside the RSS/crypto panels.';
+    note.textContent = 'f-hints label host-rendered links only — not inside the RSS panels.';
     card.append(head, list, note);
     overlay.append(backdrop, card);
     docBody.appendChild(overlay);
@@ -2002,14 +2007,14 @@
     const next = changes.boardConfig.newValue;
     if (!next || !Array.isArray(next.panels) || editing || boardBusy) return;
     if (JSON.stringify(next) === JSON.stringify(config)) return;
-    config = next;
+    config = { ...next, panels: boardclean.dropUnknownPanels(next.panels, Object.keys(PANEL_TYPES)).panels };
     if (settingsOpen()) closeSettings();   // don't leave a stale settings overlay over a converged board
     if (cheatsheetOpen()) closeCheatsheet();   // nor a stale cheatsheet
     renderBoard();
   });
 
-  // The board's panel-registration surface. U5 (rss) and U6 (crypto) register
-  // their type defs here, before boot.
+  // The board's panel-registration surface. U5 (rss) registers its type def
+  // here, before boot.
   window.kept = Object.assign(window.kept || {}, {
     board: { registerPanelType, mountSandbox, send, broker },
   });
@@ -2608,120 +2613,6 @@
           .catch(() => show([], `couldn’t load ${host}`));
       });
       return () => { alive = false; panel.destroy(); };
-    },
-  });
-
-  // --- Crypto price panel (U6) ---------------------------------------------
-  // Glanceable price + 24h change via a swappable provider (lib/cryptoProvider.js —
-  // DefiLlama; tokens are CoinGecko ids). Refresh is swap-on-refocus: a 15s in-page
-  // tick STAGES a new value without redrawing; it is flushed only on the next refocus
-  // (visibilitychange→visible / window focus) — the one moment the user is provably
-  // not mid-glance. The tick only reads the shared cache and fetches once it is ~1 min
-  // stale, so every open board together makes ~one request a minute. Faster buys
-  // nothing: DefiLlama publishes a new price only about every 3 min (measured), and
-  // keyless price APIs rate-limit per IP. Both the 15s tick and the 50s TTL sit under
-  // a minute on purpose — a visible board refetches at ~60s, and so does a hidden one
-  // whose timers the browser wakes only once a minute (measured: 120s at tick 15s /
-  // TTL 60s, since each minute's wake found a ~59s-old price "fresh"). An "as of HH:MM"
-  // stamp — the provider's own observation time, so no cache can flatter it — keeps a
-  // left-open board honest; failures keep last-known + "unavailable" (R11).
-
-  registerPanelType('crypto', {
-    label: 'Crypto price',
-    hint: 'live prices',
-    addable: true,
-    reconfigurable: true,
-    network: true,
-    buildForm(form, current) {
-      const input = document.createElement('input');
-      input.type = 'text';
-      input.placeholder = 'bitcoin, ethereum, solana';
-      input.setAttribute('aria-label', 'Token ids (CoinGecko), comma-separated');
-      if (current && Array.isArray(current.tokens)) input.value = current.tokens.join(', ');
-      const hint = document.createElement('p');
-      hint.className = 'muted add-hint';
-      hint.textContent = 'CoinGecko ids, comma-separated — several show in one panel (e.g. "bitcoin", not "BTC").';
-      form.append(input, hint);
-      return () => {
-        const tokens = input.value.split(',').map((t) => t.trim().toLowerCase()).filter(Boolean);
-        return tokens.length ? { tokens } : null;
-      };
-    },
-    originOf() { return window.kept.cryptoProvider.origin; }, // Kept-chosen infra, not a user source
-    mount(ctx) {
-      const cfg = ctx.spec.config || {};
-      const tokens = Array.isArray(cfg.tokens) ? cfg.tokens : [];
-      const CP = window.kept.cryptoProvider;
-      setPanelLabel(ctx, tokens.length ? tokens.join(' · ') : 'Crypto');
-      const foot = `via ${CP.label} (Kept-chosen) · sees your IP + timing`;
-      const panel = ctx.mountSandbox(ctx.body, () => {}); // glance only — no intents
-
-      const source = {
-        cacheKey: 'panel:crypto:' + CP.label + ':' + tokens.join(','),   // per provider: one host's backoff never delays another
-        get url() { return CP.buildUrl(tokens, Date.now()); },   // read per fetch: a fresh minute-stamped URL each time
-        // Just under a minute: a hidden board's timers wake only once a minute, so at
-        // a 60s TTL the price is ~59s old at the next wake and waits one more.
-        ttlMs: 50 * 1000,
-        parse: (text) => CP.parse(text, tokens),
-      };
-      const TICK_MS = 15 * 1000;
-
-      const asOf = (ts) => { try { return 'as of ' + new Date(ts).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); } catch (e) { return ''; } };
-      const lineOf = (p) => {
-        if (!p || p.unavailable || typeof p.price !== 'number') return { text: `${p ? p.token : '?'} — unavailable` };
-        const text = `${p.token}  $${p.price.toLocaleString()}`;
-        if (typeof p.change24h !== 'number') return { text };
-        const up = p.change24h >= 0;
-        return { text, tail: `${up ? '▲' : '▼'} ${Math.abs(p.change24h).toFixed(2)}%`, tone: up ? 'pos' : 'neg' };
-      };
-      // Stamp with when the prices were TRUE (the provider's own observation time); fall
-      // back to when Kept fetched them only for a value cached before prices carried it.
-      const draw = (prices, fetchedAt) => {
-        const lines = (prices || []).map(lineOf);
-        const ts = CP.observedAt(prices) || fetchedAt;
-        panel.render({ lines: lines.length ? lines : [{ text: 'price unavailable' }], note: ts ? asOf(ts) : 'price unavailable', foot });
-      };
-
-      panel.render({ lines: [{ text: 'Loading…' }], foot }); // cold-cache placeholder, never blocks (R11)
-
-      // Swap-on-refocus: stage on the interval, flush on the next refocus. Declared
-      // up here so teardown can always clear them, even if access is denied.
-      let staged = null;
-      let timer = null;
-      let alive = true;   // armed false by teardown; a late access resolve must not install the interval/listeners
-      const stage = (value, ts) => { if (value) staged = { value, ts }; };
-      const flush = () => { if (staged) { draw(staged.value, staged.ts); staged = null; } };
-      const onVis = () => { if (document.visibilityState === 'visible') flush(); };
-
-      panelHasAccess(CP.origin).then((ok) => {
-        if (!alive) return;   // torn down before access resolved → install nothing (no leaked interval/fetch)
-        if (!ok) {
-          panel.render({ lines: [{ text: 'Kept needs access to fetch prices.' }], foot });
-          addGrantAffordance(ctx);
-          return;
-        }
-        ctx.broker.load(source).then((r) => {
-          if (r.value) draw(r.value, r.fetchedAt);   // stamp with WHEN it was fetched, not now
-          else draw(null, null);
-          if (r.refresh) r.refresh.then((v) => { if (v) draw(v, Date.now()); }).catch(() => {});
-        }).catch(() => draw(null, null));
-        timer = setInterval(() => {
-          ctx.broker.load(source).then((r) => {
-            stage(r.value, r.fetchedAt);   // picks up another board's fetch without a request of our own
-            if (r.refresh) r.refresh.then((v) => stage(v, Date.now())).catch(() => {});
-          }).catch(() => {});
-        }, TICK_MS);
-        document.addEventListener('visibilitychange', onVis);
-        window.addEventListener('focus', flush);
-      });
-
-      return () => {
-        alive = false;
-        clearInterval(timer);
-        document.removeEventListener('visibilitychange', onVis);
-        window.removeEventListener('focus', flush);
-        panel.destroy();
-      };
     },
   });
 

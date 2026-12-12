@@ -67,7 +67,6 @@ The **only** outbound requests come from **optional panels that you choose to
 add** to your new-tab board:
 
 - An **RSS panel** fetches the feed URL **you** entered, from the site you chose.
-- A **crypto-price panel** fetches public prices from the provider it names.
 
 These panels are opt-in, one per source, and each is disclosed in the panel
 footer (e.g. "fetches example.com · sees your IP + timing"). ypuf grants the

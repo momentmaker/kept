@@ -2,7 +2,7 @@
  * Kept — network-panel retry backoff (pure).
  *
  * A failing panel host must not be retried on every tick and every new-tab open:
- * keyless providers (CoinGecko) rate-limit per IP and count failed requests too, so
+ * keyless hosts (feeds, public APIs) rate-limit per IP and count failed requests too, so
  * hammering a 429 keeps the IP blocked. The broker stores a `retryAt` in the shared
  * cache entry on each failure, and no tab fetches before it. The wait doubles per
  * consecutive failure (a longer Retry-After wins), capped so a panel always recovers

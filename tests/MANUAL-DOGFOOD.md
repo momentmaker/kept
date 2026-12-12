@@ -345,7 +345,7 @@ The behavior below needs real `chrome.tabs` + the popup/overlay DOM.
 
 # Slice 5 — new-tab panel board
 
-The pure kernels (URL validation, RSS/crypto parsing, the channel envelope/intent
+The pure kernels (URL validation, RSS parsing, the channel envelope/intent
 logic, the text-only shelf render) are covered by `node --test`. The chrome-surface
 behavior below — the new-tab override, the sandbox isolation, the live host↔sandbox
 boundary, and the host-permission grants — is verified by hand.
@@ -374,7 +374,7 @@ boundary, and the host-permission grants — is verified by hand.
 - [ ] In edit mode, **reorder** a panel with the ◀ ▶ buttons and with the arrow
       keys when the panel is focused; **remove** a panel → focus moves to the next
       panel (or the add affordance if none remain).
-- [ ] In edit mode, an **RSS or Crypto** panel shows a **gear (configure)** control →
+- [ ] In edit mode, an **RSS** panel shows a **gear (configure)** control →
       clicking it reopens the form **pre-filled** with the current feed / tickers; editing
       and **Save changes** updates that panel **in place** (no remove + re-add), persists,
       and re-requests access if an RSS feed's origin changed. Non-configurable panels
@@ -440,28 +440,7 @@ boundary, and the host-permission grants — is verified by hand.
       state with a **Grant access** button (no silent-empty); granting re-loads it.
 - [ ] An **unreachable** feed shows a quiet "couldn't load `<host>`" and **never
       blocks the board**.
-
-## Crypto price panel (U6 / R6, R10, R11 / AE3, AE6)
-
-- [ ] **Add → Crypto price**, enter `bitcoin, ethereum` (CoinGecko ids) → a glanceable
-      price + 24h change appears with an **"as of HH:MM"** stamp; footer names
-      **DefiLlama (ypuf-chosen)**. The Network tab shows one `coins.llama.fi/chart/…`
-      request for all tokens, ending `&end=<this minute>`.
-- [ ] **The stamp tells the truth:** "as of" reads DefiLlama's observation time — a
-      couple of minutes *before* now, never later than the fetch — and it moves forward
-      across refreshes (prices are not one CDN-cached answer for an hour).
-- [ ] **Upgrade from a CoinGecko-era panel:** an existing panel keeps its tokens and
-      shows DefiLlama prices — no re-adding. Without an all-sites grant it shows the
-      calm **"needs access"** + **Grant access** once (for `coins.llama.fi`).
-- [ ] **Swap-on-refocus:** leave the board open, switch to another tab for >5 min,
-      switch back → the price **updates on refocus** (not while you were staring at
-      it). It does **not** flicker/update in place while continuously viewed.
-- [ ] Provider down / rate-limited (e.g. add a bogus token id) → the panel keeps
-      **last-known** + "price unavailable", **no error badge**.
-- [ ] **Shared cadence:** open the crypto panel on two boards and leave both ~5 min →
-      their Network tabs **together** show ~5 DefiLlama requests (about one a minute
-      across all boards), not one per board per 15s tick.
-- [ ] **Backs off when refused:** while the provider answers 429/403 (or offline), retries
+- [ ] **Backs off when refused:** while a feed host answers 429/403 (or offline), retries
       space out **1 → 2 → 4 → 8 → 15 min** (a longer `Retry-After` wins) across every
       board — new tabs opened meanwhile make **no** request. The first success resets
       it. (Ladder automated in `tests/backoff.test.js`.)
@@ -470,7 +449,7 @@ boundary, and the host-permission grants — is verified by hand.
 
 - [ ] First add of a panel shows a calm **"Loading…"** placeholder, never a blank
       or a blocked board.
-- [ ] Reopen a new tab **within the TTL** (RSS ~30 min, crypto ~1 min) → the panel
+- [ ] Reopen a new tab **within the TTL** (RSS ~30 min) → the panel
       serves from cache with **no new network request** (check the Network tab).
 - [ ] No animation / auto-play anywhere; the board is quiet at rest.
 
@@ -575,7 +554,7 @@ boundary, and the host-permission grants — is verified by hand.
 - [ ] Press `f` → an **amber letter badge** appears over every host-rendered clickable
       (recall row titles + top-sites). Type a label → that page opens.
 - [ ] Badges appear **only** on host-rendered clickables — **not inside** the RSS or
-      crypto panels (those are sandboxed iframes the host can't badge; pattern 16).
+      panels (those are sandboxed iframes the host can't badge; pattern 16).
 - [ ] With many targets, labels escalate to **two letters**; after the first letter,
       non-matching badges dim and the second letter resolves it.
 - [ ] `Esc` (or a key that matches no label) clears all badges. Nothing is drawn before
@@ -584,7 +563,7 @@ boundary, and the host-permission grants — is verified by hand.
 ## `?` cheatsheet + calm guarantees (U10 / R11, R12 / AE5, AE6)
 
 - [ ] Press `?` (not in a field) → a calm centered **Keyboard shortcuts** card lists all
-      bindings; it notes that `f`-hints don't reach inside the RSS/crypto panels.
+      bindings; it notes that `f`-hints don't reach inside the RSS panels.
 - [ ] `Esc`, the backdrop, or the close button dismisses it; focus returns to where it
       was; Tab cycles within the card (focus-trapped). Reduced-motion → no animation.
 - [ ] The **settings overlay footer** reads "Keyboard shortcuts: press ? on the board."
@@ -627,7 +606,7 @@ boundary, and the host-permission grants — is verified by hand.
 
 ## Panels + fonts + fixes (U7/U2/U1 / R5, R6, R12, R13 / AE4, AE5, AE7)
 
-- [ ] With an **RSS** and a **crypto** panel on the board, switching to dark/star turns
+- [ ] With an **RSS** panel on the board, switching to dark/star turns
       **both panels** dark/star in step — no bright-white rectangles; a newly added panel
       mounts already themed. *(Covers AE4)*
 - [ ] Text reads in **Cormorant Garamond / Lato**; the masthead is no longer Fraunces; with
@@ -641,7 +620,7 @@ boundary, and the host-permission grants — is verified by hand.
 - [ ] **Theme is durable** (chrome.storage source of truth): set dark, then clear the
       page's localStorage (DevTools → Application) and reopen a new tab — it comes back
       dark (reconciled from chrome.storage), not reset to light.
-- [ ] **No panel flash on mount**: on a dark/star board, adding/reloading an RSS or crypto
+- [ ] **No panel flash on mount**: on a dark/star board, adding/reloading an RSS
       panel shows it themed from its first painted frame (no light-content flash).
 
 # Starfield (slice 2 / U8 / R4, R9 / AE3)

@@ -58,7 +58,7 @@ Everything stays on your device. No servers, no accounts, no analytics — ever.
 - **Bring back the set** — restore a page together with the working set of tabs it
   was open with ("resume my Tuesday tax research").
 - **A calm new-tab board** — a quiet, glanceable panel board: ypuf's own recall
-  shelf, plus optional panels (RSS, crypto prices, top sites). A full vim-style
+  shelf, plus optional panels (RSS, top sites). A full vim-style
   keyboard layer (`j`/`k`, `f`-hints, `/` search, `?` help).
 - **The living-puff favicon** — the tab's own favicon and title become an ambient
   barometer of your snooze queue: a barely-there breath, a time-of-day tint, a soft
@@ -75,7 +75,7 @@ the list is yours to extend); form inputs are never captured. You get a visible
 **"what's indexed"** view and one-click **forget** for any page or domain.
 
 The only network requests ypuf can make come from **optional panels you add yourself**
-(an RSS feed, a price source) — each disclosed in its footer, each an ordinary fetch to
+(an RSS feed) — each disclosed in its footer, each an ordinary fetch to
 the source you picked. Add none and ypuf never touches the network. Full policy:
 [`PRIVACY.md`](PRIVACY.md).
 
