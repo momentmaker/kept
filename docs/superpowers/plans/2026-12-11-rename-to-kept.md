@@ -1481,7 +1481,7 @@ Not code tasks — follow in order (spec §6). Steps marked **owner** need you. 
 the PR 4 review: a workflow-built Pages site ignores `site/CNAME`, so the domain is set by
 API, and ypuf.com must keep serving the privacy page until the store listing moves.
 
-- [ ] **R1 (owner):** dogfood a few days in Brave — `git -C ~/GitHub/momentmaker/ypuf fetch && git -C ~/GitHub/momentmaker/ypuf switch rename/site-docs-guard`, reload the extension, walk the `## v2.0.0` section of `tests/MANUAL-DOGFOOD.md`. (Model re-downloads 404 until R3; a cached model keeps working.) Switch back to `main` afterwards.
+- [ ] **R1 (owner):** dogfood a few days in Brave — `git -C ~/GitHub/momentmaker/ypuf fetch origin && git -C ~/GitHub/momentmaker/ypuf switch --detach origin/rename/site-docs-guard` (detached: the branch is already checked out in the build worktree), reload the extension, walk the `## v2.0.0` section of `tests/MANUAL-DOGFOOD.md`. (Model re-downloads 404 until R3; a cached model keeps working.) Switch back to `main` afterwards.
 - [ ] **R2 (owner):** DNS — CNAME `kept` → `momentmaker.github.io` on orchurate.com; create the `kept@orchurate.com` inbox. Check `dig +short kept.orchurate.com`.
 - [ ] **R3 (owner merges, then Claude immediately, with OK):** merge #42 → #43 → #44 → PR 4 in order. Then, back to back:
   1. `gh repo rename kept --repo momentmaker/ypuf --yes`; `gh repo edit momentmaker/kept --homepage https://kept.orchurate.com`; `git remote set-url origin git@github.com:momentmaker/kept.git`.
