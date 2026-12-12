@@ -1,7 +1,7 @@
 /* Theme toggle — cycles light → dark → star, mirrors the extension. */
 (function () {
   var MODES = ['light', 'dark', 'star'];
-  var KEY = 'ypuf-theme';
+  var KEY = 'kept-theme';
   var NS = 'http://www.w3.org/2000/svg';
   var root = document.documentElement;
   var toggle = document.getElementById('theme-toggle');
@@ -27,7 +27,7 @@
       toggle.title = 'Theme: ' + m + ' — switch to ' + next(m);
       toggle.setAttribute('aria-label', 'Theme: ' + m + '. Switch to ' + next(m) + '.');
     }
-    if (window.ypufStarfield) window.ypufStarfield.sync(m === 'star');
+    if (window.keptStarfield) window.keptStarfield.sync(m === 'star');
     var tc = document.querySelector('meta[name="theme-color"]');
     if (tc) tc.setAttribute('content', getComputedStyle(root).getPropertyValue('--paper').trim() || '#f8f5f0');
   }

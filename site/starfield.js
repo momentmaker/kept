@@ -46,7 +46,7 @@
   function start() { if (running) return; running = true; resize(); window.addEventListener('resize', resize); raf = window.requestAnimationFrame(frame); }
   function stop() { running = false; if (raf) window.cancelAnimationFrame(raf); raf = null; window.removeEventListener('resize', resize); ctx.clearRect(0, 0, canvas.width, canvas.height); }
 
-  window.ypufStarfield = {
+  window.keptStarfield = {
     sync: function (on) {
       if (on && !reduce) { canvas.hidden = false; start(); }
       else { stop(); canvas.hidden = true; }

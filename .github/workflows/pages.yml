@@ -1,8 +1,8 @@
-name: Deploy ypuf.com
+name: Deploy kept.orchurate.com
 
 # Publishes the static site/ folder to GitHub Pages.
 # One-time setup: repo Settings → Pages → Source = "GitHub Actions".
-# Custom domain ypuf.com is carried by site/CNAME; point DNS at GitHub Pages.
+# Custom domain kept.orchurate.com is carried by site/CNAME; point DNS at GitHub Pages.
 
 on:
   push:
