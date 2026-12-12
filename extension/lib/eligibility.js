@@ -52,5 +52,5 @@
   const api = { classify };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { eligibility: api });
+  root.kept = Object.assign(root.kept || {}, { eligibility: api });
 })(typeof self !== 'undefined' ? self : globalThis);

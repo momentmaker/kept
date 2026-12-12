@@ -75,5 +75,5 @@
 
   const api = { render, geometry, spinToggle };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { moonrender: api });
+  root.kept = Object.assign(root.kept || {}, { moonrender: api });
 })(typeof self !== 'undefined' ? self : globalThis);

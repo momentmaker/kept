@@ -75,5 +75,5 @@
 
   const api = { resolve, toggleOn, toggleLocked, PHASE_STATE, DISCLOSURE_COPY };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { semanticui: api });
+  root.kept = Object.assign(root.kept || {}, { semanticui: api });
 })(typeof self !== 'undefined' ? self : globalThis);

@@ -141,5 +141,5 @@
   const api = { parseSafetensors, makeTokenizer, embed, cosine };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { embed: api });
+  root.kept = Object.assign(root.kept || {}, { embed: api });
 })(typeof self !== 'undefined' ? self : globalThis);

@@ -18,7 +18,7 @@ test('renderEnvelope carries only sanitized text fields — no raw URL/HTML reac
     foot: 'fetches news.test',
     note: 'as of 3:42pm',
   });
-  assert.equal(env.ypuf, 'panel');
+  assert.equal(env.kept, 'panel');
   assert.equal(env.v, 1);
   assert.equal(env.kind, 'render');
   // Each line keeps ONLY {text, open} — the url/html keys are dropped, not forwarded.
@@ -54,12 +54,12 @@ test('sanitizeLines carries a toned tail (delta) — only pos/neg tones, tail st
 });
 
 test('parseIntent accepts a well-formed open intent and rejects everything else', () => {
-  assert.deepEqual(ch.parseIntent({ ypuf: 'panel', v: 1, kind: 'intent', intent: 'open', index: 3 }), { intent: 'open', index: 3 });
-  assert.equal(ch.parseIntent({ ypuf: 'panel', v: 1, kind: 'render' }), null);     // wrong kind
-  assert.equal(ch.parseIntent({ ypuf: 'panel', v: 2, kind: 'intent', intent: 'open', index: 0 }), null); // wrong version
+  assert.deepEqual(ch.parseIntent({ kept: 'panel', v: 1, kind: 'intent', intent: 'open', index: 3 }), { intent: 'open', index: 3 });
+  assert.equal(ch.parseIntent({ kept: 'panel', v: 1, kind: 'render' }), null);     // wrong kind
+  assert.equal(ch.parseIntent({ kept: 'panel', v: 2, kind: 'intent', intent: 'open', index: 0 }), null); // wrong version
   assert.equal(ch.parseIntent({ kind: 'intent', intent: 'open', index: 0 }), null); // not an envelope
-  assert.equal(ch.parseIntent({ ypuf: 'panel', v: 1, kind: 'intent', intent: 'open', index: '0' }), null); // non-int index
-  assert.equal(ch.parseIntent({ ypuf: 'panel', v: 1, kind: 'intent', intent: 'eval' }), null); // unknown intent
+  assert.equal(ch.parseIntent({ kept: 'panel', v: 1, kind: 'intent', intent: 'open', index: '0' }), null); // non-int index
+  assert.equal(ch.parseIntent({ kept: 'panel', v: 1, kind: 'intent', intent: 'eval' }), null); // unknown intent
   assert.equal(ch.parseIntent(null), null);
 });
 
@@ -88,7 +88,7 @@ test('resolveOpen yields only http(s) URLs — a dangerous-scheme host link reso
 
 test('themeEnvelope builds a valid theme message only for a known mode', () => {
   for (const m of ['light', 'dark', 'star']) {
-    assert.deepEqual(ch.themeEnvelope(m), { ypuf: 'panel', v: 1, kind: 'theme', mode: m });
+    assert.deepEqual(ch.themeEnvelope(m), { kept: 'panel', v: 1, kind: 'theme', mode: m });
   }
 });
 

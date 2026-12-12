@@ -37,5 +37,5 @@
 
   const api = { assign, match };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { hints: api });
+  root.kept = Object.assign(root.kept || {}, { hints: api });
 })(typeof self !== 'undefined' ? self : globalThis);

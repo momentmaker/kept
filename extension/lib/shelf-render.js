@@ -82,5 +82,5 @@
 
   const api = { itemRow, shelf, toDom, titleOf, hostOf };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { shelfRender: api });
+  root.kept = Object.assign(root.kept || {}, { shelfRender: api });
 })(typeof self !== 'undefined' ? self : globalThis);

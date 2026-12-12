@@ -93,5 +93,5 @@
   const api = { parse };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { recallquery: api });
+  root.kept = Object.assign(root.kept || {}, { recallquery: api });
 })(typeof self !== 'undefined' ? self : globalThis);

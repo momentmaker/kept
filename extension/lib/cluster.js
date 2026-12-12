@@ -104,5 +104,5 @@
   const api = { computeSet, restorePlan, originPathKey };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { cluster: api });
+  root.kept = Object.assign(root.kept || {}, { cluster: api });
 })(typeof self !== 'undefined' ? self : globalThis);

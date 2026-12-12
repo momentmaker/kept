@@ -2,9 +2,9 @@
 # Build the Chrome Web Store upload package: a .zip whose ROOT is the extension
 # directory (manifest.json at the top level), which is what the dashboard expects.
 #
-#   ./scripts/pack.sh          → dist/ypuf-<version>.zip
+#   ./scripts/pack.sh          → dist/kept-<version>.zip
 #
-# No build step — ypuf is shipped as-is. This only zips extension/, excluding junk.
+# No build step — Kept is shipped as-is. This only zips extension/, excluding junk.
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -12,7 +12,7 @@ ext_dir="$repo_root/extension"
 dist_dir="$repo_root/dist"
 
 version="$(grep -m1 '"version"' "$ext_dir/manifest.json" | sed -E 's/.*"version" *: *"([^"]+)".*/\1/')"
-out="$dist_dir/ypuf-${version}.zip"
+out="$dist_dir/kept-${version}.zip"
 
 mkdir -p "$dist_dir"
 rm -f "$out"

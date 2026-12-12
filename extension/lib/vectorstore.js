@@ -191,5 +191,5 @@
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { vectorstore: api });
+  root.kept = Object.assign(root.kept || {}, { vectorstore: api });
 })(typeof self !== 'undefined' ? self : globalThis);

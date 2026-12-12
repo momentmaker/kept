@@ -32,5 +32,5 @@
 
   const api = { MODES, next, normalize, resolveInitial };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { theme: api });
+  root.kept = Object.assign(root.kept || {}, { theme: api });
 })(typeof self !== 'undefined' ? self : globalThis);

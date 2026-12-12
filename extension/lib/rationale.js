@@ -25,5 +25,5 @@
   const api = { compose };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { rationale: api });
+  root.kept = Object.assign(root.kept || {}, { rationale: api });
 })(typeof self !== 'undefined' ? self : globalThis);

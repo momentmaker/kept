@@ -107,5 +107,5 @@
   const api = { classify, stripQuery, hostMatches, isInjectable, isWebUrl, DEFAULT_BLOCKLIST, RESTRICTED_SCHEMES };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { exclusion: api });
+  root.kept = Object.assign(root.kept || {}, { exclusion: api });
 })(typeof self !== 'undefined' ? self : globalThis);

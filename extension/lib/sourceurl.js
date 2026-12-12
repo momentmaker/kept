@@ -50,5 +50,5 @@
 
   const api = { validate };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { sourceurl: api });
+  root.kept = Object.assign(root.kept || {}, { sourceurl: api });
 })(typeof self !== 'undefined' ? self : globalThis);

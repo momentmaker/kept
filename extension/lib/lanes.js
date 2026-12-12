@@ -80,5 +80,5 @@
 
   const api = { colOf, reorderInto, moveToLane, moveAcross, moveWithinLane, migrateCols };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { lanes: api });
+  root.kept = Object.assign(root.kept || {}, { lanes: api });
 })(typeof self !== 'undefined' ? self : globalThis);

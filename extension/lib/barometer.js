@@ -31,5 +31,5 @@
   const api = { compute, CAP };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { barometer: api });
+  root.kept = Object.assign(root.kept || {}, { barometer: api });
 })(typeof self !== 'undefined' ? self : globalThis);

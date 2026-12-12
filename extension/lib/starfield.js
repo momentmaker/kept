@@ -49,5 +49,5 @@
 
   const api = { generate, ALPHA_CAP };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { starfield: api });
+  root.kept = Object.assign(root.kept || {}, { starfield: api });
 })(typeof self !== 'undefined' ? self : globalThis);

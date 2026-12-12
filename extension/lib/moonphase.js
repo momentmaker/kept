@@ -36,5 +36,5 @@
 
   const api = { phase, phaseName, SYNODIC_MONTH };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { moonphase: api });
+  root.kept = Object.assign(root.kept || {}, { moonphase: api });
 })(typeof self !== 'undefined' ? self : globalThis);

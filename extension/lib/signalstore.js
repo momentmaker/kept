@@ -134,5 +134,5 @@
 
   const api = { load, save, loadAll, saveAll, pruneStale, count, migrateLegacy };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { signalstore: api });
+  root.kept = Object.assign(root.kept || {}, { signalstore: api });
 })(typeof self !== 'undefined' ? self : globalThis);

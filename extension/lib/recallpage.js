@@ -32,5 +32,5 @@
   const api = { pageIds };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { recallpage: api });
+  root.kept = Object.assign(root.kept || {}, { recallpage: api });
 })(typeof self !== 'undefined' ? self : globalThis);

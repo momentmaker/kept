@@ -27,5 +27,5 @@
 
   const api = { LEVELS, DEFAULT, toWindowMs };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { eagerness: api });
+  root.kept = Object.assign(root.kept || {}, { eagerness: api });
 })(typeof self !== 'undefined' ? self : globalThis);

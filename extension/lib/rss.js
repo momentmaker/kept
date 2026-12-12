@@ -89,5 +89,5 @@
 
   const api = { parse, textOf, decodeEntities };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { rss: api });
+  root.kept = Object.assign(root.kept || {}, { rss: api });
 })(typeof self !== 'undefined' ? self : globalThis);

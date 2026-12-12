@@ -42,5 +42,5 @@
   const api = { rank, scoreOf, DEFAULT_CAP };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { proactive: api });
+  root.kept = Object.assign(root.kept || {}, { proactive: api });
 })(typeof self !== 'undefined' ? self : globalThis);

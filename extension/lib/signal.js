@@ -75,5 +75,5 @@
   const api = { emptyState, trackable, flush, activate, blur, deleteByUrl, deleteByDomain, hostOf };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { signal: api });
+  root.kept = Object.assign(root.kept || {}, { signal: api });
 })(typeof self !== 'undefined' ? self : globalThis);

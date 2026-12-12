@@ -12,7 +12,7 @@
 (function () {
   'use strict';
 
-  const HOST_ID = 'ypuf-snooze-host';
+  const HOST_ID = 'kept-snooze-host';
   const existing = document.getElementById(HOST_ID);
   if (existing) { existing.remove(); return; } // re-press closes
 

@@ -16,20 +16,20 @@
 'use strict';
 
 (function () {
-  const { PROTO, VERSION } = window.ypuf.channel; // single source of the protocol id/version
-  const lanes = window.ypuf.lanes;                // pure lane-placement math (tested in lib/lanes.js)
-  const boardkeys = window.ypuf.boardkeys;        // pure cursor + key→intent (tested in lib/boardkeys.js)
-  const hints = window.ypuf.hints;                // pure f-hint label assign/match (tested in lib/hints.js)
-  const returnwindow = window.ypuf.returnwindow;  // pure snooze return-window bucketing (tested in lib/returnwindow.js)
-  const theme = window.ypuf.theme;                // pure light/dark/star mode core (tested in lib/theme.js)
-  const moonphase = window.ypuf.moonphase;        // pure lunar phase (tested in lib/moonphase.js)
-  const moonrender = window.ypuf.moonrender;      // moon/star toggle glyph (DOM helper)
-  const starfield = window.ypuf.starfield;        // pure star-field generation (tested in lib/starfield.js)
-  const barometer = window.ypuf.barometer;        // pure snooze-queue → favicon state (tested in lib/barometer.js)
-  const puffscene = window.ypuf.puffscene;        // pure living-puff scene geometry (tested in lib/puffscene.js)
-  const puffmoment = window.ypuf.puffmoment;      // pure one-shot moment particle paths (tested in lib/puffmoment.js)
-  const modelasset = window.ypuf.modelasset;      // semantic model download/cache/permission shell (U4)
-  const semanticui = window.ypuf.semanticui;      // pure "recall by meaning" settings-state resolver (tested in lib/semanticui.js)
+  const { PROTO, VERSION } = window.kept.channel; // single source of the protocol id/version
+  const lanes = window.kept.lanes;                // pure lane-placement math (tested in lib/lanes.js)
+  const boardkeys = window.kept.boardkeys;        // pure cursor + key→intent (tested in lib/boardkeys.js)
+  const hints = window.kept.hints;                // pure f-hint label assign/match (tested in lib/hints.js)
+  const returnwindow = window.kept.returnwindow;  // pure snooze return-window bucketing (tested in lib/returnwindow.js)
+  const theme = window.kept.theme;                // pure light/dark/star mode core (tested in lib/theme.js)
+  const moonphase = window.kept.moonphase;        // pure lunar phase (tested in lib/moonphase.js)
+  const moonrender = window.kept.moonrender;      // moon/star toggle glyph (DOM helper)
+  const starfield = window.kept.starfield;        // pure star-field generation (tested in lib/starfield.js)
+  const barometer = window.kept.barometer;        // pure snooze-queue → favicon state (tested in lib/barometer.js)
+  const puffscene = window.kept.puffscene;        // pure living-puff scene geometry (tested in lib/puffscene.js)
+  const puffmoment = window.kept.puffmoment;      // pure one-shot moment particle paths (tested in lib/puffmoment.js)
+  const modelasset = window.kept.modelasset;      // semantic model download/cache/permission shell (U4)
+  const semanticui = window.kept.semanticui;      // pure "recall by meaning" settings-state resolver (tested in lib/semanticui.js)
 
   const docBody = document.body;
   const grid = document.getElementById('board-grid');
@@ -512,7 +512,7 @@
   // Auto-let-go group (U3): on/off + a Timid/Balanced/Bold segmented control (muted
   // when off), with the real window shown. Reads/writes via the SW (single writer).
   function buildAutoGroup(container) {
-    const E = window.ypuf.eagerness;
+    const E = window.kept.eagerness;
     const g = settingsGroup('Auto-let-go');
     const body = document.createElement('div'); body.className = 'auto-body';
     g.appendChild(body); container.appendChild(g);
@@ -979,7 +979,7 @@
     if (!config.oneLine || !config.oneLine.enabled) return;
     panelHasAccess(ONELINE_URL).then((ok) => {
       if (!ok || mine !== oneLineSeq) return;   // no grant, or superseded → stays hidden (calm)
-      broker.load({ cacheKey: 'panel:oneline:gh', url: ONELINE_URL, ttlMs: ONELINE_TTL, parse: (md) => window.ypuf.oneline.parse(md) })
+      broker.load({ cacheKey: 'panel:oneline:gh', url: ONELINE_URL, ttlMs: ONELINE_TTL, parse: (md) => window.kept.oneline.parse(md) })
         .then((r) => {
           if (mine !== oneLineSeq) return;   // a later render/disable won; never double-append
           const lines = r && r.value;
@@ -1056,7 +1056,7 @@
     const now = Date.now();
     // A failing host waits out its shared retryAt — no tab fetches before it. Resolve
     // null (no new value) so a caller never re-stamps the stale value as fresh.
-    if (window.ypuf.backoff.inBackoff(entry, now)) return null;
+    if (window.kept.backoff.inBackoff(entry, now)) return null;
     // Cross-tab single-flight: skip only when another tab is mid-fetch AND we already
     // have a value to serve. On a COLD cache we fetch anyway — a stale lock left by a
     // tab that closed mid-fetch must not wedge a fresh open at "couldn't load".
@@ -1066,7 +1066,7 @@
     const tid = setTimeout(() => ctl.abort(), FETCH_TIMEOUT_MS);
     let retryAfter = null;
     try {
-      const v = window.ypuf.sourceurl.validate(source.url);
+      const v = window.kept.sourceurl.validate(source.url);
       if (!v.ok) throw new Error('invalid-source:' + v.reason);
       const res = await fetch(v.url, {
         credentials: 'omit',            // never send cookies to the feed host (R10)
@@ -1084,7 +1084,7 @@
     } catch (e) {
       // Failure: keep last-known value, drop the lock, and back off before any tab retries.
       const keep = (await local.get(source.cacheKey)) || {};
-      await local.set(source.cacheKey, window.ypuf.backoff.afterFailure(keep, retryAfter, Date.now()));
+      await local.set(source.cacheKey, window.kept.backoff.afterFailure(keep, retryAfter, Date.now()));
       throw e;
     } finally {
       clearTimeout(tid);
@@ -1099,7 +1099,7 @@
     const has = entry.value !== undefined;
     const fresh = has && entry.fetchedAt && (Date.now() - entry.fetchedAt) < source.ttlMs;
     if (fresh) return { value: entry.value, fetchedAt: entry.fetchedAt, stale: false };
-    const refreshing = brokerRefresh(source).catch((e) => { console.warn('[ypuf] panel refresh failed', e); return null; });
+    const refreshing = brokerRefresh(source).catch((e) => { console.warn('[kept] panel refresh failed', e); return null; });
     if (has) return { value: entry.value, fetchedAt: entry.fetchedAt, stale: true, refresh: refreshing };
     const value = await refreshing;
     return { value: value == null ? null : value, fetchedAt: value == null ? null : Date.now(), stale: false, cold: value == null };
@@ -1193,7 +1193,7 @@
         chrome.permissions.request({ origins: [pattern] }, (granted) => {
           if (!chrome.runtime.lastError && granted) ctx.remount(); // re-mount → live access check now passes
         });
-      } catch (e) { console.warn('[ypuf] grant request failed', e); }
+      } catch (e) { console.warn('[kept] grant request failed', e); }
     });
     ctx.body.appendChild(btn);
   }
@@ -1210,7 +1210,7 @@
     frame.title = 'panel content';
     frame.src = chrome.runtime.getURL('panels/sandbox.html');
 
-    const channel = window.ypuf.channel;
+    const channel = window.kept.channel;
     let ready = false;
     let alive = true;
     let queued = null;
@@ -1219,7 +1219,7 @@
     function handle(event) {
       if (!alive || event.source !== frame.contentWindow) return; // R9 + post-teardown guard
       const msg = event.data;
-      if (!msg || msg.ypuf !== PROTO || msg.v !== VERSION) return;
+      if (!msg || msg.kept !== PROTO || msg.v !== VERSION) return;
       // Theme BEFORE the queued render so the panel paints its content already-themed —
       // no one-frame flash of light-mode content on a dark/star board.
       if (msg.kind === 'ready') { ready = true; clearTimeout(readyTimer); postTheme(currentTheme()); if (queued) { post(queued); queued = null; } return; }
@@ -1518,7 +1518,7 @@
 
   function teardownAll() {
     // A panel teardown must never block re-render, but a failure shouldn't vanish.
-    for (const t of mounted) { try { t(); } catch (e) { console.warn('[ypuf] panel teardown error', e); } }
+    for (const t of mounted) { try { t(); } catch (e) { console.warn('[kept] panel teardown error', e); } }
     mounted = [];
   }
 
@@ -1601,7 +1601,7 @@
       if (typeof teardown === 'function') mounted.push(teardown);
     } catch (e) {
       // One bad panel (corrupt config, missing dep) must not abort the rest of the board.
-      console.warn('[ypuf] panel mount failed', spec.type, e);
+      console.warn('[kept] panel mount failed', spec.type, e);
       ctx.body.textContent = 'This panel couldn’t load.';
     }
   }
@@ -1672,7 +1672,7 @@
   function mountSelfTest(spec, lane) {
     const { cell, body } = panelCell(spec, 'Sandbox self-test');
     const ch = mountSandbox(body, (intent) => {
-      console.log('[ypuf] self-test intent received (host validated source):', intent);
+      console.log('[kept] self-test intent received (host validated source):', intent);
     });
     mounted.push(ch.destroy);
     ch.render({
@@ -2009,7 +2009,7 @@
 
   // The board's panel-registration surface. U5 (rss) and U6 (crypto) register
   // their type defs here, before boot.
-  window.ypuf = Object.assign(window.ypuf || {}, {
+  window.kept = Object.assign(window.kept || {}, {
     board: { registerPanelType, mountSandbox, send, broker },
   });
 
@@ -2023,8 +2023,8 @@
     addable: false,          // present by default (R3); not added via the picker
     network: false,
     mount(ctx) {
-      const SR = window.ypuf.shelfRender;
-      const T = (window.ypuf && window.ypuf.titles) || {};
+      const SR = window.kept.shelfRender;
+      const T = (window.kept && window.kept.titles) || {};
       const body = ctx.body;
       const cssEsc = (s) => ((window.CSS && CSS.escape) ? CSS.escape(String(s)) : String(s));
       const handlers = {
@@ -2107,7 +2107,7 @@
       // The "recall by what it said" line: the page-text excerpt where the query hit,
       // with the matched term highlighted. Built text-only — page-derived content never
       // touches innerHTML; highlighted runs are <mark> text nodes (lib/highlight.js).
-      const HL = (window.ypuf && window.ypuf.highlight) || null;
+      const HL = (window.kept && window.kept.highlight) || null;
       function snippetNode(text, terms) {
         const div = document.createElement('div');
         div.className = 'recall-snippet';
@@ -2557,15 +2557,15 @@
       if (current && current.url) input.value = current.url;
       form.appendChild(input);
       return () => {
-        const v = window.ypuf.sourceurl.validate(input.value.trim());
+        const v = window.kept.sourceurl.validate(input.value.trim());
         return v.ok ? { url: v.url, host: v.host } : null;   // sync, pre-grant (R12)
       };
     },
     originOf(cfg) { return new URL(cfg.url).origin; },
     mount(ctx) {
       const cfg = ctx.spec.config || {};
-      const rss = window.ypuf.rss;
-      const channel = window.ypuf.channel;
+      const rss = window.kept.rss;
+      const channel = window.kept.channel;
       const host = cfg.host || hostOfUrl(cfg.url);
       setPanelLabel(ctx, host);                  // R8: each instance labelled by source
       const foot = `fetches ${host} · sees your IP + timing`;
@@ -2646,11 +2646,11 @@
         return tokens.length ? { tokens } : null;
       };
     },
-    originOf() { return window.ypuf.cryptoProvider.origin; }, // ypuf-chosen infra, not a user source
+    originOf() { return window.kept.cryptoProvider.origin; }, // ypuf-chosen infra, not a user source
     mount(ctx) {
       const cfg = ctx.spec.config || {};
       const tokens = Array.isArray(cfg.tokens) ? cfg.tokens : [];
-      const CP = window.ypuf.cryptoProvider;
+      const CP = window.kept.cryptoProvider;
       setPanelLabel(ctx, tokens.length ? tokens.join(' · ') : 'Crypto');
       const foot = `via ${CP.label} (ypuf-chosen) · sees your IP + timing`;
       const panel = ctx.mountSandbox(ctx.body, () => {}); // glance only — no intents
@@ -2799,8 +2799,8 @@
       return () => ({});   // no per-instance config (truthy, so the picker can add it)
     },
     mount(ctx) {
-      const SR = window.ypuf.shelfRender;
-      const T = (window.ypuf && window.ypuf.titles) || {};
+      const SR = window.kept.shelfRender;
+      const T = (window.kept && window.kept.titles) || {};
       const body = ctx.body;
       let alive = true;
       const titleOf = (it) => (SR.titleOf ? SR.titleOf(it, T) : (it.title || it.url || 'this tab'));

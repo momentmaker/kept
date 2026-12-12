@@ -108,5 +108,5 @@
   const api = { downgrade, retroactivePurge, forgetPage, restorePage, forgetDomain };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { privacy: api });
+  root.kept = Object.assign(root.kept || {}, { privacy: api });
 })(typeof self !== 'undefined' ? self : globalThis);

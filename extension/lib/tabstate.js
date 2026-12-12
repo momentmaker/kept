@@ -115,5 +115,5 @@
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { tabstate: api });
+  root.kept = Object.assign(root.kept || {}, { tabstate: api });
 })(typeof self !== 'undefined' ? self : globalThis);

@@ -2,7 +2,7 @@
  * ypuf — service worker (classic worker; no `type: module`).
  *
  * Loading model: deps are pulled in via importScripts() and attach to the
- * single `self.ypuf` namespace. Listeners that must wake a terminated worker
+ * single `self.kept` namespace. Listeners that must wake a terminated worker
  * are registered SYNCHRONOUSLY at top level, in the first turn of evaluation
  * (the #1 MV3 footgun is registering them inside an await/.then).
  *
@@ -41,9 +41,9 @@ importScripts(
   'lib/blocklist.js',
 );
 
-const { store, vectorstore, embed, modelasset, search, capture, cluster, exclusion, signal, signalstore, tabstate, eligibility, protection, eagerness, digest, snooze, privacy, titles, recallrank, recallmerge, recallquery, proactive, recallpage, rationale } = self.ypuf;
+const { store, vectorstore, embed, modelasset, search, capture, cluster, exclusion, signal, signalstore, tabstate, eligibility, protection, eagerness, digest, snooze, privacy, titles, recallrank, recallmerge, recallquery, proactive, recallpage, rationale } = self.kept;
 
-const logErr = (e) => console.error('[ypuf]', e);
+const logErr = (e) => console.error('[kept]', e);
 
 const SNAPSHOT_KEY = 'searchSnapshot';
 const BLOCKLIST_KEY = 'userBlocklist';
@@ -680,7 +680,7 @@ async function maybePrune() {
 
 function showUndoNotification(record) {
   const title = titles.cleanTitle(record.title || record.url || 'page', record.host || '');
-  chrome.notifications.create('ypuf-undo:' + record.id, {
+  chrome.notifications.create('kept-undo:' + record.id, {
     type: 'basic',
     iconUrl: 'icons/icon48.png',
     title: 'Let go',
@@ -1599,8 +1599,8 @@ chrome.alarms.onAlarm.addListener((alarm) => {
 });
 
 chrome.notifications.onButtonClicked.addListener((notifId, btnIndex) => {
-  if (notifId.startsWith('ypuf-undo:') && btnIndex === 0) {
-    handleUndo(notifId.slice('ypuf-undo:'.length)).catch(logErr);
+  if (notifId.startsWith('kept-undo:') && btnIndex === 0) {
+    handleUndo(notifId.slice('kept-undo:'.length)).catch(logErr);
     chrome.notifications.clear(notifId);
   }
 });

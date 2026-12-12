@@ -32,7 +32,7 @@
   // embed.js does the safetensors parse + tokenizer build; this module only
   // fetches/verifies/caches the bytes and hands them over. Resolve it the same
   // way the SW libs do: prefer the attached namespace, fall back to require.
-  const embed = (root.ypuf && root.ypuf.embed)
+  const embed = (root.kept && root.kept.embed)
     || (typeof require !== 'undefined' ? require('./embed.js') : null);
 
   // --- pinned asset (rotated atomically per model release; see U7 checklist) ---
@@ -50,7 +50,7 @@
     'f65d0f325faadc1e121c319e2faa41170d3fa07d8c89abd48ca5358d9a223de2';
 
   const RELEASE_BASE =
-    'https://github.com/momentmaker/ypuf/releases/download/semantic-model-v1';
+    'https://github.com/momentmaker/kept/releases/download/semantic-model-v1';
   const SAFETENSORS_URL = RELEASE_BASE + '/model.safetensors';
   const TOKENIZER_URL = RELEASE_BASE + '/tokenizer.json';
 
@@ -65,7 +65,7 @@
   // target (GitHub redirects /releases/download/* to objects.githubusercontent.com).
   const HOST_PERMISSION = {
     origins: [
-      'https://github.com/momentmaker/ypuf/releases/*',
+      'https://github.com/momentmaker/kept/releases/*',
       'https://objects.githubusercontent.com/*',
     ],
   };
@@ -295,5 +295,5 @@
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { modelasset: api });
+  root.kept = Object.assign(root.kept || {}, { modelasset: api });
 })(typeof self !== 'undefined' ? self : globalThis);

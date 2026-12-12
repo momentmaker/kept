@@ -72,5 +72,5 @@
     observedAt,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { cryptoProvider: api });
+  root.kept = Object.assign(root.kept || {}, { cryptoProvider: api });
 })(typeof self !== 'undefined' ? self : globalThis);

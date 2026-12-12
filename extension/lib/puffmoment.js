@@ -44,5 +44,5 @@
   const api = { arrival, letGo, BOX };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { puffmoment: api });
+  root.kept = Object.assign(root.kept || {}, { puffmoment: api });
 })(typeof self !== 'undefined' ? self : globalThis);

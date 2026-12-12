@@ -44,5 +44,5 @@
 
   const api = { segments, groupLabel };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { highlight: api });
+  root.kept = Object.assign(root.kept || {}, { highlight: api });
 })(typeof self !== 'undefined' ? self : globalThis);

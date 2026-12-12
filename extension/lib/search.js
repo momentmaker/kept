@@ -142,5 +142,5 @@
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { search: api });
+  root.kept = Object.assign(root.kept || {}, { search: api });
 })(typeof self !== 'undefined' ? self : globalThis);

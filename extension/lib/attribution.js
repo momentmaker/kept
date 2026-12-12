@@ -146,5 +146,5 @@
   const api = { FRIENDLY_DOMAINS, capitalize, friendlyDomain, stripTitleNoise, cleanTitle, smartTitle, timeAgo, ICONS };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { titles: api });
+  root.kept = Object.assign(root.kept || {}, { titles: api });
 })(typeof self !== 'undefined' ? self : globalThis);

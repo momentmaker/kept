@@ -12,7 +12,7 @@
 (function () {
   'use strict';
 
-  const HOST_ID = 'ypuf-overlay-host';
+  const HOST_ID = 'kept-overlay-host';
   const existing = document.getElementById(HOST_ID);
   if (existing) { existing.remove(); return; } // re-press closes
 
@@ -83,13 +83,13 @@
     .group:first-child { padding-top: 2px; }
     .freq { color: var(--accent); }
     @media (prefers-reduced-motion: no-preference) {
-      .panel { animation: ypuf-bar-in 150ms cubic-bezier(0.2, 0.7, 0.3, 1) both; }
-      .backdrop { animation: ypuf-fade-in 150ms ease both; }
-      @keyframes ypuf-bar-in {
+      .panel { animation: kept-bar-in 150ms cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+      .backdrop { animation: kept-fade-in 150ms ease both; }
+      @keyframes kept-bar-in {
         from { opacity: 0; transform: translateX(-50%) translateY(-8px) scale(0.985); }
         to   { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
       }
-      @keyframes ypuf-fade-in { from { opacity: 0; } to { opacity: 1; } }
+      @keyframes kept-fade-in { from { opacity: 0; } to { opacity: 1; } }
     }
   `;
 
@@ -192,7 +192,7 @@
   // pattern 18; injected alongside this file). The host stays a thin textContent-only renderer —
   // page-derived titles/snippets never touch innerHTML (privacy/XSS). HL is guarded so a missing
   // injection degrades to plain text rather than throwing.
-  const HL = (typeof self !== 'undefined' && self.ypuf && self.ypuf.highlight) || null;
+  const HL = (typeof self !== 'undefined' && self.kept && self.kept.highlight) || null;
   function fillHighlighted(el, text, q) {
     el.textContent = '';
     const segs = HL ? HL.segments(text, q) : (text ? [{ text, hl: false }] : []);

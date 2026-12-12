@@ -11,8 +11,8 @@
 (function () {
   'use strict';
 
-  if (window.__ypufDirtyTracker) return;
-  window.__ypufDirtyTracker = true;
+  if (window.__keptDirtyTracker) return;
+  window.__keptDirtyTracker = true;
 
   let dirty = null;
   function report(value) {

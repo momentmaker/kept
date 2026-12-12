@@ -103,5 +103,5 @@
   const api = { resolve, dueSnoozes, pendingClock, pendingStartup, splitDue, mark };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { snooze: api });
+  root.kept = Object.assign(root.kept || {}, { snooze: api });
 })(typeof self !== 'undefined' ? self : globalThis);
