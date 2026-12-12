@@ -810,3 +810,12 @@ Reload the extension **over a real v1.3.1 profile** (unpacked: same folder, so s
 - [ ] Add the Scratchpad: type, close the tab, reopen — the note is there; "saved" flashes.
 - [ ] Settings → Weather: type a city → Brave asks for open-meteo.com access → the today line shows "N° words"; clear the city → weather disappears.
 - [ ] Today line hides entirely when there's nothing to say.
+
+## v2.1.0 — backup & restore
+
+- [ ] Settings → Backup → Back up now (no password): a `kept-backup-YYYY-MM-DD.json` downloads; the summary says how many pages.
+- [ ] Again with a password: the file holds no readable page text.
+- [ ] In a second Brave profile with the unpacked extension: Restore from a backup… → pages, snoozes, board layout, theme and scratchpad arrive; the summary offers what was on (auto-let-go, bookmarks, weather) — none switched on by itself.
+- [ ] Wrong password → "Wrong password, or the backup file is damaged." and nothing changed.
+- [ ] Any other JSON file → "This isn’t a Kept backup file." and nothing changed.
+- [ ] Restore into the same profile twice: no duplicates; counts say 0 new on the second run.

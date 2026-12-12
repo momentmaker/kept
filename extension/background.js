@@ -366,6 +366,17 @@ async function snoozeStartup() {
   await flipBackNow(snooze.pendingStartup(all).map((r) => r.id)); // resolve "when I'm back"
 }
 
+// After a restore (written by the board page straight into IndexedDB): rebuild the
+// search index from the merged archive and re-arm clock snoozes. "When I'm back"
+// snoozes wait for the next startup as always — a restore is not a restart.
+async function afterRestore() {
+  const all = await store.getAll();
+  search.buildFrom(all);
+  await persistSnapshot();
+  for (const r of snooze.pendingClock(all)) createSnoozeAlarm(r.id, r.returnAt);
+  return { ok: true, pages: all.length };
+}
+
 // --- semantic recall: per-page vector lifecycle (U3) ---------------------
 // One model-version-tagged vector per canonical page, embedded at let-go and via
 // a resumable backfill on opt-in, dropped at every record-deletion + eviction
@@ -1862,6 +1873,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (msg.type === 'restore-set' && msg.recordId) return respond(restoreSet(msg.recordId, msg.urls));
   if (msg.type === 'restore-thread' && msg.recordId) return respond(restoreThread(msg.recordId));
   if (msg.type === 'resume-list') return respond(resumeList());
+  if (msg.type === 'backup-restored') return respond(afterRestore());
   if (msg.type === 'bookmarks-overview') return respond(bookmarksOverview());
   if (msg.type === 'open-bookmark' && msg.url) return respond(openBookmark(msg.url));
   if (msg.type === 'bookmarks-let-go' && Array.isArray(msg.ids)) return respond(letGoBookmarks(msg.ids));

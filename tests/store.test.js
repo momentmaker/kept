@@ -207,3 +207,15 @@ test('the v3 signal store indexes lastActiveAt, so stale rows can be range-delet
     (s) => store.reqToPromise(s.index('lastActiveAt').getAllKeys(IDBKeyRange.upperBound(50))));
   assert.deepEqual(older, ['https://e.com/old']);
 });
+
+test('putMany is all-or-nothing: one bad record writes none of the batch', async () => {
+  await store.put(rec({ id: 'keep', url: 'https://k.com/', host: 'k.com', timestamp: 5 }));
+  await assert.rejects(store.putMany([
+    rec({ id: 'p1', url: 'https://p.com/1', host: 'p.com', timestamp: 10 }),
+    rec({ id: { bad: 'key' }, url: 'https://p.com/2', host: 'p.com', timestamp: 11 }),
+  ]));
+  assert.equal(await store.get('p1'), undefined);
+  assert.equal((await store.get('keep')).id, 'keep');
+  await store.putMany([rec({ id: 'p3', url: 'https://p.com/3', host: 'p.com', timestamp: 12 })]);
+  assert.equal((await store.get('p3')).canonicalKey, 'https://p.com/3');
+});

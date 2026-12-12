@@ -82,7 +82,7 @@ test('the Let go button is outside the row link; Settings says what unticking do
 });
 
 test('board wipe: a real layout arriving from another tab counts as loaded', () => {
-  const at = nt.indexOf("if (area !== 'local' || !changes.boardConfig) return;");
+  const at = nt.indexOf("if (area !== 'local' || !changes.boardConfig");
   const body = nt.slice(at, nt.indexOf('renderBoard();', at));
   assert.match(body, /configLoaded = true;/);
 });

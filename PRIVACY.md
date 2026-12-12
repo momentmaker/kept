@@ -32,6 +32,13 @@ computer only:
 - **Your scratchpad note**, if you use the Scratchpad panel — stored only on your
   device; never synced, sent, or searched.
 
+**Backups (only when you make one).** In Settings you can save a backup file of
+your archive, visit signals and settings, and restore it into another copy of
+Kept. The file is created on your device and saved wherever you choose; Kept
+never sends it anywhere. Without a password the file is readable (it holds the
+text of pages you let go); with a password it is encrypted on your device.
+Restoring merges into the other copy and never deletes anything.
+
 **Bookmarks (optional).** If you turn on bookmarks in recall or add the Bookmarks
 panel, Kept asks for permission to read your bookmarks. It uses them only on your
 device: to find them in recall, to rank them by how recently you've used them, and —
