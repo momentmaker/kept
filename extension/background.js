@@ -35,6 +35,7 @@ importScripts(
   'lib/signal.js',
   'lib/signalstore.js',
   'lib/tabstate.js',
+  'lib/threads.js',
   'lib/eligibility.js',
   'lib/protection.js',
   'lib/eagerness.js',
@@ -43,7 +44,7 @@ importScripts(
   'lib/blocklist.js',
 );
 
-const { legacyNames, boardclean, store, vectorstore, embed, modelasset, search, capture, cluster, exclusion, signal, signalstore, tabstate, eligibility, protection, eagerness, digest, snooze, privacy, titles, recallrank, recallmerge, recallquery, proactive, recallpage, rationale } = self.kept;
+const { legacyNames, boardclean, store, vectorstore, embed, modelasset, search, capture, cluster, exclusion, signal, signalstore, tabstate, threads, eligibility, protection, eagerness, digest, snooze, privacy, titles, recallrank, recallmerge, recallquery, proactive, recallpage, rationale } = self.kept;
 
 const logErr = (e) => console.error('[kept]', e);
 
@@ -793,8 +794,8 @@ async function applyBlur() {
 
 // --- per-tab state (U1) --------------------------------------------------
 // Open-tab timing/engagement, in chrome.storage.session: it survives SW
-// termination but clears on browser restart — so restored tabs start with NO
-// record and fail safe (never eligible until actually observed).
+// termination but clears on browser restart — restored tabs get their age back
+// from tabFirstSeen (local) and their last view from the durable signal (§2.2).
 
 const TABSTATE_KEY = 'tabstate';
 const STARTUP_KEY = 'startupAt';
@@ -804,6 +805,33 @@ const BURST_MIN_CLUSTER = 5;
 
 const loadTabstate = async () => (await session.get(TABSTATE_KEY)) || tabstate.emptyState();
 const saveTabstate = (s) => session.set(TABSTATE_KEY, s);
+
+// Clocks survive restarts (spec §2.2): address → first time it was seen OPEN. Local
+// (survives restart), pruned every sweep to the addresses still open — never grows.
+const FIRST_SEEN_KEY = 'tabFirstSeen';
+// A dirty (unsaved-input) report per address, kept across restart and update: tabstate
+// lives in session storage, so without this an unloaded restored tab would look clean
+// while the browser is about to restore its draft. Pruned with tabFirstSeen.
+const DIRTY_MARKS_KEY = 'tabDirtyMarks';
+const loadLocalMap = async (key) => (await local.get(key)) || {};
+const loadFirstSeen = () => loadLocalMap(FIRST_SEEN_KEY);
+const loadDirtyMarks = () => loadLocalMap(DIRTY_MARKS_KEY);
+let _localMapChain = Promise.resolve();
+function mutateLocalMap(key, mutator) {
+  _localMapChain = _localMapChain.then(async () => {
+    const m = await loadLocalMap(key);
+    if (await mutator(m)) await local.set(key, m);
+  }).catch(logErr);
+  return _localMapChain;
+}
+
+// Gate before write (like the signal store): only with auto-let-go on, only for a page
+// Kept could ever capture — never a blocklisted / sensitive / restricted address.
+async function noteSeen(url) {
+  if (!url || !(await isAutoEnabled())) return;
+  if (exclusion.classify({ url, incognito: false }, await getUserBlocklist()).kind !== 'extractable') return;
+  await mutateLocalMap(FIRST_SEEN_KEY, (fs) => tabstate.noteFirstSeen(fs, url, Date.now(), cluster.originPathKey));
+}
 
 // Serialize per-tab store mutations. Many listeners (onCreated/onActivated/
 // onUpdated/onRemoved + dirty reports) read-modify-write one shared session
@@ -822,21 +850,43 @@ function mutateTabstate(mutator) {
 async function stampCreated(tab) {
   if (!tab || tab.id == null) return;
   const startupAt = await session.get(STARTUP_KEY);
-  return mutateTabstate((s) => {
+  // The restore context is only needed while a session restore is happening — don't
+  // scan the durable signal on every ordinary new tab.
+  const restoring = startupAt != null && (Date.now() - startupAt) <= STARTUP_GRACE_MS;
+  const restoreCtx = restoring
+    ? { firstSeen: await loadFirstSeen(), lastActiveAt: (await loadDurable()).lastActiveAt || {}, keyOf: cluster.originPathKey }
+    : null;
+  await mutateTabstate((s) => {
     tabstate.recordCreated(s, tab.id, Date.now(), {
       openerTabId: tab.openerTabId, host: tab.url, startupAt,
       startupGraceMs: STARTUP_GRACE_MS, burstWindowMs: BURST_WINDOW_MS, burstMinCluster: BURST_MIN_CLUSTER,
     });
+    // Only a restored tab inherits its pre-restart clock — a brand-new tab never does,
+    // even if an older tab with the same address is open (Review Focus 3).
+    if (restoreCtx && s[tab.id].burst === 'restore' && tab.url) tabstate.restoreFrom(s[tab.id], tab.url, restoreCtx);
   });
+  if (tab.url) await noteSeen(tab.url);
 }
 
 const stampActivated = (tab) => (!tab || tab.id == null)
   ? Promise.resolve()
   : mutateTabstate((s) => tabstate.recordActivated(s, tab.id, Date.now(), tab.url));
 
-const stampHost = (tabId, url) => mutateTabstate((s) => tabstate.setHost(s, tabId, url));
+const stampHost = (tabId, url) => mutateTabstate((s) => tabstate.setHost(s, tabId, url)).then(() => noteSeen(url));
 
-const writeDirty = (tabId, dirty) => mutateTabstate((s) => tabstate.setDirty(s, tabId, dirty));
+async function writeDirty(tabId, dirty) {
+  await mutateTabstate((s) => tabstate.setDirty(s, tabId, dirty));
+  let url = '';
+  try { url = (await chrome.tabs.get(tabId)).url || ''; } catch { return; }
+  const k = url ? cluster.originPathKey(url) : '';
+  if (!k) return;
+  await mutateLocalMap(DIRTY_MARKS_KEY, (m) => {
+    if (dirty === true) { if (m[k]) return false; m[k] = true; return true; }
+    if (!m[k]) return false;
+    delete m[k];
+    return true;
+  });
+}
 
 async function purgeTab(tabId) {
   await mutateTabstate((s) => tabstate.deleteByTabId(s, tabId));
@@ -868,6 +918,7 @@ const AUTO_KEY = 'autoEnabled';
 const EAGERNESS_KEY = 'autoEagerness';   // 'timid' | 'balanced' | 'bold' (U3); default balanced = 3 days
 const ALARM_NAME = 'auto-sweep';
 const SWEEP_PERIOD_MIN = 5;
+const SWEEP_CLOSE_CAP = 5;   // a backlog drains over ~an hour, never 40 tabs at once (spec §2.3)
 const HOST_ACCESS = { origins: ['<all_urls>'] };
 
 const isAutoEnabled = async () => (await local.get(AUTO_KEY)) === true;
@@ -907,6 +958,9 @@ async function autoEnable() {
 async function autoDisable() {
   await local.set(AUTO_KEY, false);
   await clearAutoAlarm();
+  // Nothing is judged while off, so keep no address log: first-seen + dirty marks go.
+  await mutateLocalMap(FIRST_SEEN_KEY, (m) => { const had = Object.keys(m).length > 0; for (const k of Object.keys(m)) delete m[k]; return had; });
+  await mutateLocalMap(DIRTY_MARKS_KEY, (m) => { const had = Object.keys(m).length > 0; for (const k of Object.keys(m)) delete m[k]; return had; });
   return { ok: true, ...(await autoState()) };
 }
 
@@ -935,15 +989,16 @@ async function meetsObservationBar() {
 function projectTab(t) {
   return {
     id: t.id, url: t.url, title: t.title, incognito: t.incognito,
-    discarded: t.discarded, frozen: t.frozen, audible: t.audible, pinned: t.pinned,
+    discarded: t.discarded, frozen: t.frozen, audible: t.audible, pinned: t.pinned, status: t.status, active: t.active,
   };
 }
 
 // `staleWindowMs` is pre-read by the sweep from the eagerness setting (U3) and
 // threaded in; defaults to the eagerness DEFAULT (3 days), the single source of
 // truth, so any other caller stays safe and can't drift from the lib.
-function eligDeps(signalMap, blocklist, protState, staleWindowMs = eagerness.toWindowMs(eagerness.DEFAULT)) {
+function eligDeps(signalMap, blocklist, protState, staleWindowMs = eagerness.toWindowMs(eagerness.DEFAULT), dirtyMarks = {}) {
   return {
+    dirtyMarked: (url) => !!(url && dirtyMarks[cluster.originPathKey(url)]),
     tabstate,
     signal: signalMap,
     isProtected: (host) => protection.isProtected(protState, host),
@@ -993,7 +1048,10 @@ function clearBadge() {
 // Re-check ONE candidate against LIVE state (R6) and, if still a zombie,
 // capture-then-close via the reused letGo. R10: only count it closed if a
 // record actually persisted.
-async function autoCloseOne(id, deps, siblings, staleWindowMs) {
+// `opts.verdict(projected, deps)` re-checks closeability immediately before the close
+// (R6). Singles pass the full classify; thread members pass only the never-touch gate.
+async function autoCloseOne(id, deps, opts) {
+  const { siblings, staleWindowMs, verdict, extra, onRecord } = opts;
   if (autoInFlight.has(id)) return false;
   let live;
   try { live = await chrome.tabs.get(id); } catch { return false; } // tab already gone
@@ -1007,13 +1065,14 @@ async function autoCloseOne(id, deps, siblings, staleWindowMs) {
   const signalMap = await loadDurable();
   const blocklist = await getUserBlocklist();
   const protState = await loadProtection();
-  const verdict = eligibility.classify(projectTab(live), { rec, ...eligDeps(signalMap, blocklist, protState, staleWindowMs) });
-  if (verdict !== 'zombie') return false;
+  const d = { rec, ...eligDeps(signalMap, blocklist, protState, staleWindowMs, await loadDirtyMarks()) };
+  const ok = verdict ? verdict(projectTab(live), d) : eligibility.classify(projectTab(live), d) === 'zombie';
+  if (!ok) return false;
   if (!(await claimClose(id, live.url))) return false;
   autoInFlight.add(id);
   try {
-    const extra = (siblings && siblings.length) ? { autoClosed: true, siblings } : { autoClosed: true };
-    const res = await capture.letGo(projectTab(live), deps, extra);
+    const base = (siblings && siblings.length) ? { autoClosed: true, siblings } : { autoClosed: true };
+    const res = await capture.letGo(projectTab(live), deps, Object.assign(base, extra || {}));
     if (!res || !res.record) { await releaseClose(id); return false; } // nothing persisted → retry later
     await embedOnCapture(res.record); // semantic: auto-closed pages embed too (no-op when off)
     // letGo's closeTab swallows errors (so a capture stays reversible even if the
@@ -1021,7 +1080,7 @@ async function autoCloseOne(id, deps, siblings, staleWindowMs) {
     // real chrome.tabs.remove failure the page is captured but still open, so we
     // keep the claim (no re-capture churn), skip the badge/puff, and leave it open.
     const gone = await chrome.tabs.get(id).then(() => false).catch(() => true);
-    if (gone) { await releaseClose(id); return true; }
+    if (gone) { await releaseClose(id); if (onRecord) onRecord(res.record); return true; }
     return false;
   } catch (e) {
     await releaseClose(id);
@@ -1031,23 +1090,116 @@ async function autoCloseOne(id, deps, siblings, staleWindowMs) {
   }
 }
 
+const THREAD_UNDO_KEY = 'threadUndo';
+
+// Settle one cold thread (spec §3.3): every member that passes the never-touch gate
+// is captured and closed; each record lists the others as its set and shares the id.
+async function settleThread(thread, ctx) {
+  const { tabs, deps, staleWindowMs, threadWindowMs, touchOf } = ctx;
+  const members = thread.memberIds.map((id) => tabs.find((t) => t.id === id)).filter(Boolean);
+  const sib = (t) => ({ url: cluster.originPathKey(t.url), title: t.title || '', host: tabstate.hostOf(t.url) });
+  const recordIds = [];
+  let leadTitle = '';
+  for (let i = 0; i < members.length; i++) {
+    const m = members[i];
+    // R6 for threads: the members still to go must STILL be cold on fresh state — a
+    // member touched mid-settle stops the rest (already-closed members have no record).
+    const remaining = { memberIds: members.slice(i).map((x) => x.id) };
+    if (!threads.isCold(remaining, await loadTabstate(), Date.now(), threadWindowMs, touchOf)) break;
+    const siblings = members.filter((o) => o.id !== m.id && o.url && exclusion.isWebUrl(o.url)).map(sib);
+    const extra = { threadId: thread.id, threadLead: m.id === thread.leadId };
+    await autoCloseOne(m.id, deps, {
+      siblings, staleWindowMs, extra,
+      verdict: (tab, d) => !!d.rec && eligibility.neverTouch(tab, d) === null,
+      onRecord: (r) => { recordIds.push(r.id); if (m.id === thread.leadId) leadTitle = r.title || ''; },
+    }).catch((e) => { logErr(e); return false; });
+  }
+  if (recordIds.length) {
+    const all = (await session.get(THREAD_UNDO_KEY)) || {};
+    all[thread.id] = { recordIds, expiry: Date.now() + capture.UNDO_MS };
+    await session.set(THREAD_UNDO_KEY, all);
+    showThreadUndoNotification(thread.id, recordIds.length, leadTitle);
+  }
+  return recordIds.length;
+}
+
+function showThreadUndoNotification(threadId, n, leadTitle) {
+  chrome.notifications.create('kept-undo-thread:' + threadId, {
+    type: 'basic',
+    iconUrl: 'icons/icon48.png',
+    title: `Let go of a thread · ${n} tabs`,
+    message: leadTitle || 'A research thread settled',
+    buttons: [{ title: 'Undo' }],
+    requireInteraction: false,
+    silent: true,
+  }, () => void chrome.runtime.lastError);
+}
+
+async function handleThreadUndo(threadId) {
+  await initIndex();
+  const all = (await session.get(THREAD_UNDO_KEY)) || {};
+  const entry = all[threadId];
+  if (!entry || entry.expiry <= Date.now()) return; // grace window elapsed -> archive is final
+  const deps = await buildDeps();
+  for (const id of entry.recordIds) { try { await capture.undo(id, deps); } catch (e) { logErr(e); } }
+  delete all[threadId];
+  await session.set(THREAD_UNDO_KEY, all);
+  await persistSnapshot();
+}
+
+// Before judging: give any open tab the worker never saw created a record (restored
+// from firstSeen when it can be), note every open address, and prune firstSeen to them.
+async function reconcileClocks(tabs, blocklist) {
+  const durable = await loadDurable();
+  const ctx = { firstSeen: await loadFirstSeen(), lastActiveAt: durable.lastActiveAt || {}, keyOf: cluster.originPathKey };
+  const now = Date.now();
+  const openUrls = tabs.map((t) => t.url);
+  const capturable = tabs.filter((t) => t.url && exclusion.classify({ url: t.url, incognito: !!t.incognito }, blocklist).kind === 'extractable');
+  await mutateTabstate((s) => { tabstate.adopt(s, tabs, now, ctx); });
+  await mutateLocalMap(FIRST_SEEN_KEY, (fs) => {
+    let changed = tabstate.pruneFirstSeen(fs, openUrls, cluster.originPathKey);
+    for (const t of capturable) changed = tabstate.noteFirstSeen(fs, t.url, now, cluster.originPathKey) || changed;
+    return changed;
+  });
+  await mutateLocalMap(DIRTY_MARKS_KEY, (m) => tabstate.pruneFirstSeen(m, openUrls, cluster.originPathKey));
+}
+
 async function runAutoSweep() {
   if (!(await isAutoEnabled())) return;
   if (!(await hasHostAccess())) { await autoDisable(); return; } // grant revoked
+  // Clocks and the address maps are kept tidy on every sweep, before the observation
+  // bar — pruning must not wait for the engine to be allowed to close anything.
+  const tabs = await chrome.tabs.query({});
+  const blocklist = await getUserBlocklist();
+  await reconcileClocks(tabs, blocklist);
   if (!(await meetsObservationBar())) return;
   await initIndex();
 
-  const tabs = await chrome.tabs.query({});
   const tstate = await loadTabstate();
   const signalMap = await loadDurable();
-  const blocklist = await getUserBlocklist();
   const protState = await loadProtection();
   const staleWindowMs = eagerness.toWindowMs(await getEagerness());   // U3: the user's eagerness window
-  const base = eligDeps(signalMap, blocklist, protState, staleWindowMs);
+  const base = eligDeps(signalMap, blocklist, protState, staleWindowMs, await loadDirtyMarks());
+  // Window focus updates only the durable per-URL view time, not the tab's clock.
+  const lastActiveAt = signalMap.lastActiveAt || {};
+  const urlById = new Map(tabs.map((t) => [t.id, t.url]));
+  const touchOf = (id) => lastActiveAt[urlById.get(id)] || 0;
+  const deps = await buildDeps();
+  let closed = 0;
 
-  const candidates = tabs.filter((t) => t.id != null &&
-    eligibility.classify(projectTab(t), { rec: tstate[t.id], ...base }) === 'zombie');
-  if (!candidates.length) return;
+  // Threads first (spec §3.3): a cold thread settles as one set and counts as one close.
+  const threadWindowMs = eagerness.toThreadWindowMs(await getEagerness());
+  const settledIds = new Set();
+  for (const th of threads.group(tabs, tstate)) {
+    if (closed >= SWEEP_CLOSE_CAP) break;
+    if (threads.anyActive(th, tabs)) continue;   // a member is on screen → the thread isn't done
+    if (!threads.isCold(th, tstate, Date.now(), threadWindowMs, touchOf)) continue;
+    th.memberIds.forEach((id) => settledIds.add(id));
+    if (await settleThread(th, { tabs, deps, staleWindowMs, threadWindowMs, touchOf })) { closed += 1; puff(); notifyBoard('let-go'); }
+  }
+
+  const candidates = tabstate.stalestFirst(tabs.filter((t) => t.id != null && !settledIds.has(t.id) &&
+    eligibility.classify(projectTab(t), { rec: tstate[t.id], ...base }) === 'zombie'), tstate);
 
   // Snapshot each candidate's working set from the SAME pre-loop `tabs` snapshot,
   // BEFORE the close loop mutates the tab set — so co-closing siblings still
@@ -1055,11 +1207,10 @@ async function runAutoSweep() {
   const sibsById = new Map();
   for (const t of candidates) sibsById.set(t.id, clusterSet(t, tabs, tstate, blocklist));
 
-  const deps = await buildDeps();
-  let closed = 0;
   for (const t of candidates) {
+    if (closed >= SWEEP_CLOSE_CAP) break;
     try {
-      if (await autoCloseOne(t.id, deps, sibsById.get(t.id), staleWindowMs)) { closed += 1; puff(); notifyBoard('let-go'); } // puff + board moment per close (U6)
+      if (await autoCloseOne(t.id, deps, { siblings: sibsById.get(t.id), staleWindowMs })) { closed += 1; puff(); notifyBoard('let-go'); } // puff + board moment per close (U6)
     } catch (e) { logErr(e); }
   }
 
@@ -1167,6 +1318,8 @@ async function purgeDomainStores(host) {
   const ts = await loadTabstate();
   tabstate.deleteByDomain(ts, host);
   await saveTabstate(ts);
+  await mutateLocalMap(FIRST_SEEN_KEY, (m) => tabstate.deleteKeysByDomain(m, host));
+  await mutateLocalMap(DIRTY_MARKS_KEY, (m) => tabstate.deleteKeysByDomain(m, host));
 }
 
 async function forgetDomain(host) {
@@ -1199,13 +1352,13 @@ async function blocklistAdd(host) {
 async function listRecent(limit) {
   await sweepPendingForget(Date.now()); // keep shelf set-offers free of just-forgotten siblings
   const recs = await store.listRecent(limit);
-  return {
-    items: recs.filter((r) => !r.snoozeState).map((r) => ({ // snoozed/back-now live in their own groups
-      id: r.id, title: r.title, url: r.url, host: r.host,
-      timestamp: r.timestamp, contentLess: r.contentLess, autoClosed: !!r.autoClosed,
-      siblings: Array.isArray(r.siblings) ? r.siblings : [],
-    })),
-  };
+  const items = recs.filter((r) => !r.snoozeState).map((r) => ({ // snoozed/back-now live in their own groups
+    id: r.id, title: r.title, url: r.url, host: r.host,
+    timestamp: r.timestamp, contentLess: r.contentLess, autoClosed: !!r.autoClosed,
+    siblings: Array.isArray(r.siblings) ? r.siblings : [],
+    threadId: r.threadId || null, threadLead: !!r.threadLead,
+  }));
+  return { items: threads.collapse(items) };   // a settled thread is one row (spec §3.4)
 }
 
 // The snooze groups (U4): every snoozed / back-now record, regardless of recency
@@ -1323,10 +1476,11 @@ async function getRecallResults(q, opts = {}) {
     const page = (opts.page > 0) ? opts.page : 0;
     const openTabs = await chrome.tabs.query({}).catch(() => []);
     const openKeys = new Set(openTabs.map((t) => (t.url ? cluster.originPathKey(t.url) : null)).filter(Boolean));
-    const archive = recallmerge.dedupeRecords(
+    const archive = recallmerge.dedupeRecords(threads.collapse(
       (await store.listMetaRecent())
         .filter((m) => m.url && !m.snoozeState && !openKeys.has(cluster.originPathKey(m.url)))
-    );
+    ));
+    const threadSizes = new Map(archive.filter((m) => m.threadSize).map((m) => [m.id, m.threadSize]));
     // Page 0 = the proactive peek, ranked over the recent window (same peek (recency+frequency-dominated);
     // the candidate set is just filtered/deduped before the rank window, and cap is 6→7 when the board asks).
     // proactive.rank scores by url only, so metas rank exactly
@@ -1335,6 +1489,7 @@ async function getRecallResults(q, opts = {}) {
     const sel = recallpage.pageIds({ archive, page0Ids, page, pageSize });
     const records = (await Promise.all(sel.ids.map((id) => store.get(id)))).filter(Boolean);
     results = records.map((r) => projectStored(r, durable));
+    for (const r of results) if (threadSizes.has(r.id)) r.threadSize = threadSizes.get(r.id);
     pageInfo = { page: sel.page, pageSize: sel.pageSize, hasMore: sel.hasMore, archiveTotal: sel.total };
   }
   // "Why this" (U10): a quiet rationale on every row (search, pivot, and proactive),
@@ -1394,6 +1549,23 @@ async function restoreSet(recordId, urls) {
     if (res && res.created) opened += 1;
   }
   return { ok: true, opened };
+}
+
+// A settled thread's row: bring back the lead page and every page it settled with.
+// Restored from the thread's OWN records (full addresses): the stored set is query-
+// stripped, and origin+path de-dup would fold watch?v=a/b/c into one tab.
+async function restoreThread(recordId) {
+  await sweepPendingForget(Date.now());
+  const rec = await store.get(recordId);
+  if (!rec) return { ok: false };
+  if (!rec.threadId) { await reopenRecord(recordId); return { ok: true, opened: 1 }; }
+  const ids = (await store.listMetaRecent()).filter((m) => m.threadId === rec.threadId).map((m) => m.id);
+  const recs = (await Promise.all(ids.map((id) => store.get(id)))).filter(Boolean);
+  const openTabs = await chrome.tabs.query({}).catch(() => []);
+  const urls = threads.restoreUrls(recs, openTabs.map((t) => t.url)).filter((u) => exclusion.isWebUrl(u));
+  for (let i = 0; i < urls.length; i++) await chrome.tabs.create({ url: urls[i], active: i === 0 });
+  for (const r of recs) await store.touch(r.id);
+  return { ok: true, opened: urls.length };
 }
 
 async function reopenRecord(recordId) {
@@ -1563,6 +1735,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (msg.type === 'recall-open' && msg.recordId) return respond(reopenRecord(msg.recordId).then(() => ({ ok: true })));
   if (msg.type === 'focus-tab' && msg.tabId != null) return respond(focusTab(msg.tabId));
   if (msg.type === 'restore-set' && msg.recordId) return respond(restoreSet(msg.recordId, msg.urls));
+  if (msg.type === 'restore-thread' && msg.recordId) return respond(restoreThread(msg.recordId));
   if (msg.type === 'whats-indexed') return respond(whatsIndexed());
   if (msg.type === 'forget-page' && msg.recordId) return respond(forgetPage(msg.recordId));
   if (msg.type === 'forget-page-undo' && msg.recordId) return respond(forgetPageUndo(msg.recordId));
@@ -1611,6 +1784,10 @@ chrome.alarms.onAlarm.addListener((alarm) => {
 });
 
 chrome.notifications.onButtonClicked.addListener((notifId, btnIndex) => {
+  if (notifId.startsWith('kept-undo-thread:') && btnIndex === 0) {
+    handleThreadUndo(notifId.slice('kept-undo-thread:'.length)).catch(logErr);
+    chrome.notifications.clear(notifId);
+  }
   if (notifId.startsWith('kept-undo:') && btnIndex === 0) {
     handleUndo(notifId.slice('kept-undo:'.length)).catch(logErr);
     chrome.notifications.clear(notifId);

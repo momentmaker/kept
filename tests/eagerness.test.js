@@ -39,3 +39,11 @@ test('DEFAULT is balanced (preserves the shipped 3-day behavior for untouched in
   assert.equal(eagerness.DEFAULT, 'balanced');
   assert.equal(eagerness.toWindowMs(eagerness.DEFAULT), 3 * DAY);
 });
+
+test('thread windows are shorter than single-tab windows', () => {
+  const H = 3600000;
+  assert.equal(eagerness.toThreadWindowMs('timid'), 72 * H);
+  assert.equal(eagerness.toThreadWindowMs('balanced'), 24 * H);
+  assert.equal(eagerness.toThreadWindowMs('bold'), 12 * H);
+  assert.equal(eagerness.toThreadWindowMs('nonsense'), 24 * H);
+});

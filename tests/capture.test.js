@@ -215,3 +215,18 @@ test('expirePending drops entries past their grace window', async () => {
   assert.equal(dropped, 1);
   assert.deepEqual((await capture.readPending(session)).map((p) => p.recordId), ['b']);
 });
+
+test('an unloaded (never-loaded) tab is captured as the title+URL floor, never injected', async () => {
+  const { deps, ctx } = makeDeps();
+  const res = await capture.letGo({ id: 5, url: 'https://example.com/unloaded', title: 'A', incognito: false, status: 'unloaded' }, deps);
+  assert.equal(ctx.injectCalls, 0);
+  assert.equal(res.record.contentLess, true);
+});
+
+test('C2: pages of one thread that share a path keep their own records', async () => {
+  const { deps } = makeDeps();
+  const r1 = await capture.letGo({ id: 21, url: 'https://video.example/watch?v=a', title: 'A', incognito: false }, deps, { threadId: 'T1' });
+  const r2 = await capture.letGo({ id: 22, url: 'https://video.example/watch?v=b', title: 'B', incognito: false }, deps, { threadId: 'T1' });
+  assert.ok(await store.get(r1.record.id), 'first member survives');
+  assert.ok(await store.get(r2.record.id), 'second member survives');
+});

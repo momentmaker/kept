@@ -117,6 +117,9 @@
   }
   const recallOpen = (id) => { chrome.runtime.sendMessage({ type: 'recall-open', recordId: id }); window.close(); };
   const openOnClick = (li, id) => li.addEventListener('click', () => recallOpen(id));
+  const threadRows = new Set();   // ids of rows that stand for a settled thread
+  const restoreThread = (id) => chrome.runtime.sendMessage({ type: 'restore-thread', recordId: id }, () => window.close());
+  const activate = (id) => (threadRows.has(id) ? restoreThread(id) : recallOpen(id));
 
   // For a set-bearing row, only the title opens the single page — the row itself
   // is not click-to-open, so clicking the set affordance never closes the popup.
@@ -180,14 +183,21 @@
     recentEmpty = !(items && items.length);
     updateEmpty();
     quick = []; cursor = -1;
+    threadRows.clear();
     if (hintsActive) exitHints();   // a refresh mid-hint would orphan the badges (pattern 20)
     if (recentEmpty) return;
     items.forEach((it, i) => {
       const ago = T.timeAgo ? T.timeAgo(it.timestamp) : '';
       // Auto-closed items carry a quiet marker so the undo shelf doubles as a
       // discovery surface when the ambient indicator was missed (R13).
-      const li = itemRow(it, [ago, it.autoClosed ? 'let go for you' : '']);
-      if (it.siblings && it.siblings.length) { titleOpens(li, it.id); li.appendChild(setControls(it)); }
+      const tags = it.threadSize
+        ? [`${it.threadSize} pages`, ago, it.autoClosed ? 'let go for you' : '']
+        : [ago, it.autoClosed ? 'let go for you' : ''];
+      const li = itemRow(it, tags);
+      if (it.threadSize) {   // a settled thread: the row brings the whole thread back
+        threadRows.add(it.id);
+        li.addEventListener('click', () => restoreThread(it.id));
+      } else if (it.siblings && it.siblings.length) { titleOpens(li, it.id); li.appendChild(setControls(it)); }
       else openOnClick(li, it.id);
       if (i < HINT_KEYS.length && it.id) {
         const hint = document.createElement('span'); hint.className = 'hint'; hint.textContent = HINT_KEYS[i];
@@ -283,13 +293,13 @@
     if (e.key === 'k' || e.key === 'ArrowUp') { e.preventDefault(); moveCursor(-1); return; }
     if (e.key === 'Enter') {
       if (cursor >= 0 && quick[cursor] && !(t && (t.tagName === 'BUTTON' || t.tagName === 'A'))) {
-        e.preventDefault(); recallOpen(quick[cursor]);
+        e.preventDefault(); activate(quick[cursor]);
       }
       return;
     }
     if (boardkeys.intent(e.key) === 'hints') { e.preventDefault(); enterHints(); return; }
     const idx = HINT_KEYS.indexOf(e.key);
-    if (idx >= 0 && quick[idx]) { e.preventDefault(); recallOpen(quick[idx]); }
+    if (idx >= 0 && quick[idx]) { e.preventDefault(); activate(quick[idx]); }
   });
 
   let recentSeq = 0;

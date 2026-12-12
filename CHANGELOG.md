@@ -7,6 +7,17 @@ All notable changes to Kept are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+- **Auto-let-go now clears the tabs you read, too.** A tab you read or came back to
+  used to be kept forever; now it just gets twice your window (6 days on Balanced)
+  before it's let go. Restored and never-viewed tabs are no longer exempt, tabs keep
+  their age across browser restarts, and a sweep lets go of at most 5 at a time.
+
+### Added
+- **Research threads settle together.** When a whole thread of tabs you opened from
+  each other goes quiet (a day on Balanced), it's let go as one set: one undo, one row
+  in recall, and one click brings the whole thread back.
+
 ## [2.0.0] — 2026-12-11
 
 ### Changed

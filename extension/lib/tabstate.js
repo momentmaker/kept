@@ -4,7 +4,8 @@
  * Slice 1's signal is keyed by URL; auto-let-go also needs per-TAB facts that
  * URL-keyed dwell can't carry: when a tab opened, when it was last the active
  * tab, how many times it was activated, and whether it arrived in a session-
- * restore / open-all-bookmarks burst. All of it is timestamp-derived and
+ * restore ('restore') or open-all-bookmarks ('bulk') burst — a reason to wait,
+ * not immunity. All of it is timestamp-derived and
  * persisted (the SW dies at ~30s idle, so an in-memory counter would reset).
  *
  * Two safety properties live here:
@@ -33,24 +34,25 @@
       createdAt: now,
       lastActivatedAt: null,
       activations: 0,
-      burst: false,
+      burst: false,                // 'restore' | 'bulk' | false — a reason to wait, never immunity
       dirty: 'unknown',
       host: (opts && opts.host) ? hostOf(opts.host) : '',
       noOpener: !opts || opts.openerTabId == null,
+      openerTabId: (opts && opts.openerTabId != null) ? opts.openerTabId : null,
     };
   }
 
-  // A tab was created. Burst (→ excluded from auto-close) when it arrives in the
-  // post-startup grace window (session restore) OR in a dense cluster of
-  // opener-less creations (open-all-bookmarks / open-all-in-tabs).
+  // A tab was created. 'restore' when it arrives in the post-startup grace window
+  // (session restore); 'bulk' when it is part of a dense cluster of opener-less
+  // creations (open-all-bookmarks). Threads (lib/threads.js) group 'bulk' tabs.
   function recordCreated(state, tabId, now, opts = {}) {
     const t = blank(now, opts);
     const { startupAt = null, startupGraceMs = 0, burstWindowMs = 0, burstMinCluster = Infinity } = opts;
-    if (startupAt != null && (now - startupAt) <= startupGraceMs) t.burst = true;
+    if (startupAt != null && (now - startupAt) <= startupGraceMs) t.burst = 'restore';
     state[tabId] = t;
     if (!t.burst && t.noOpener && burstWindowMs > 0) {
-      const cluster = Object.values(state).filter((o) => o.noOpener && Math.abs(now - o.createdAt) <= burstWindowMs);
-      if (cluster.length >= burstMinCluster) for (const o of cluster) o.burst = true;
+      const cluster = Object.values(state).filter((o) => o.noOpener && o.burst !== 'restore' && Math.abs(now - o.createdAt) <= burstWindowMs);
+      if (cluster.length >= burstMinCluster) for (const o of cluster) o.burst = 'bulk';
     }
     return state;
   }
@@ -61,8 +63,71 @@
     const t = state[tabId] || (state[tabId] = blank(now, {}));
     t.lastActivatedAt = now;
     t.activations += 1;
+    t.burst = false;   // looked at → judged like any tab from here on
     if (host) t.host = hostOf(host) || t.host;
     return state;
+  }
+
+  function refTime(t) {
+    if (!t) return null;
+    if (t.lastActivatedAt != null) return t.lastActivatedAt;
+    return t.createdAt != null ? t.createdAt : null;
+  }
+
+  // Clocks survive restarts (spec §2.2). Only an address recorded as OPEN before the
+  // restart (firstSeen) carries its age; an old visit to the same URL is not an open tab.
+  function restoreFrom(rec, url, { firstSeen = {}, lastActiveAt = {}, keyOf } = {}) {
+    if (!rec || !url || typeof keyOf !== 'function') return rec;
+    const seen = firstSeen[keyOf(url)];
+    if (seen == null) return rec;
+    rec.createdAt = Math.min(rec.createdAt, seen);
+    const last = lastActiveAt[url];
+    if (last != null && last >= seen) rec.lastActivatedAt = last;
+    return rec;
+  }
+
+  function noteFirstSeen(firstSeen, url, now, keyOf) {
+    const k = url ? keyOf(url) : '';
+    if (!k || firstSeen[k] != null) return false;
+    firstSeen[k] = now;
+    return true;
+  }
+
+  function pruneFirstSeen(firstSeen, openUrls, keyOf) {
+    const open = new Set((openUrls || []).map((u) => (u ? keyOf(u) : '')).filter(Boolean));
+    let removed = false;
+    for (const k of Object.keys(firstSeen)) if (!open.has(k)) { delete firstSeen[k]; removed = true; }
+    return removed;
+  }
+
+  // Forget spans every store: drop a domain (and its subdomains) from an address-keyed map.
+  function deleteKeysByDomain(map, host) {
+    let removed = false;
+    for (const k of Object.keys(map)) {
+      const h = hostOf(k);
+      if (h === host || h.endsWith('.' + host)) { delete map[k]; removed = true; }
+    }
+    return removed;
+  }
+
+  // Oldest effective reference time first; a tab with no record sorts last.
+  function stalestFirst(tabs, state) {
+    const ref = (t) => { const r = refTime(state[t.id]); return r == null ? Infinity : r; };
+    return (tabs || []).slice().sort((a, b) => ref(a) - ref(b));
+  }
+
+  // Open tabs the worker never saw created (asleep through a restore) get a record now,
+  // restored from firstSeen when possible, else fresh — never instantly stale.
+  function adopt(state, openTabs, now, ctx) {
+    let n = 0;
+    for (const tab of openTabs || []) {
+      if (tab.id == null || state[tab.id]) continue;
+      const rec = blank(now, { host: tab.url });
+      rec.burst = 'restore';
+      state[tab.id] = restoreFrom(rec, tab.url, ctx);
+      n += 1;
+    }
+    return n;
   }
 
   function setHost(state, tabId, url) {
@@ -99,12 +164,13 @@
 
   function isBurst(t) { return !!(t && t.burst); }
 
-  // Trust a last-known dirty value only for a tab whose script could have
-  // reported it. A `frozen` tab keeps its DOM but can't run handlers, so a
-  // stale "clean" is untrustworthy → unknown → fail-safe keep.
+  // Trust a last-known dirty value only for a tab whose script could have reported it.
+  // A `frozen` tab can't run handlers → unknown. A never-loaded / discarded tab with NO
+  // report never ran a page script since restore, so it cannot hold unsaved input → clean.
   function dirtyOf(t, tab) {
     if (tab && tab.frozen) return 'unknown';
-    if (!t || t.dirty == null) return 'unknown';
+    const unloaded = !!(tab && (tab.discarded || tab.status === 'unloaded'));
+    if (!t || t.dirty == null || t.dirty === 'unknown') return unloaded ? false : 'unknown';
     return t.dirty;
   }
 
@@ -112,6 +178,7 @@
     emptyState, hostOf,
     recordCreated, recordActivated, setHost, setDirty, deleteByTabId, deleteByDomain,
     isStale, gracePassed, isEngaged, isBurst, dirtyOf,
+    refTime, stalestFirst, restoreFrom, noteFirstSeen, pruneFirstSeen, adopt, deleteKeysByDomain,
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

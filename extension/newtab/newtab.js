@@ -2055,6 +2055,7 @@
       const body = ctx.body;
       const cssEsc = (s) => ((window.CSS && CSS.escape) ? CSS.escape(String(s)) : String(s));
       const handlers = {
+        thread: (id) => send('restore-thread', { recordId: id }),
         open: (id) => {
           send('recall-open', { recordId: id });
           // Opening a page dismisses its row from the shelf — it's a live tab now,
@@ -2147,6 +2148,10 @@
       }
 
       function row(it, tags, action) {
+        if (it.threadSize) {   // a settled thread (spec §3.4): one row that brings it all back
+          tags = [`${it.threadSize} pages`].concat(tags || []);
+          action = { action: 'thread', id: it.id };
+        }
         // Resolve the favicon (local _favicon, no network) without mutating the SW response object.
         const r = (it.faviconUrl || !it.url) ? it : Object.assign({}, it, { faviconUrl: faviconUrl(it.url) });
         // One-box (Recall v2): the primary action adapts to the row's state — a
@@ -2201,7 +2206,7 @@
         // Set-bearing recall items offer a one-tap "bring back the set" (the
         // granular checkbox restore stays in the popup); restore-set intersects
         // the requested URLs against the record's stored siblings in the SW.
-        if (it.siblings && it.siblings.length) {
+        if (it.siblings && it.siblings.length && !it.threadSize) {
           const urls = it.siblings.map((s) => s.url);
           const restore = document.createElement('button');
           restore.type = 'button';
