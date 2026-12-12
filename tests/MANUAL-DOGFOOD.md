@@ -74,7 +74,7 @@ math) is covered by `node --test`. The behavior below depends on real
       inert text — no script runs (textContent rendering).
 - [ ] **Theme:** the command bar follows the chosen theme — set **dark** (or **star**)
       and trigger recall on a normal page → the bar is the dark/navy palette (not a bright
-      white box), with the branded **puff-mark · Kept · recall** header, an accent active-row
+      white box), with the branded **Kept mark · Kept · recall** header, an accent active-row
       bar, and the **↑↓ / ↵ / esc** hint footer. A dark-OS user sees no white flash first.
 - [ ] **Instant recent:** opening the bar (no query) shows your **latest let-go pages**,
       grouped **Today / Yesterday / This week**, top row pre-selected — bare **↵** recalls the
