@@ -61,7 +61,7 @@ Paste one of these into each permission's justification field.
 > password managers) and incognito are excluded.
 
 > **Recall-by-meaning model host** (`github.com/momentmaker/kept/releases/*` and its
-> `objects.githubusercontent.com` redirect, **optional**) — requested only when the
+> `release-assets.githubusercontent.com` / `objects.githubusercontent.com` download redirects, **optional**) — requested only when the
 > user enables "Recall by meaning," to download a small static-embedding model once.
 > A narrow pattern, not `<all_urls>`; revoked when the feature is turned off. Only
 > model weights are fetched — no page content, query, or browsing data.

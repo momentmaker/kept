@@ -13,6 +13,9 @@ All notable changes to Kept are documented here. The format follows
 ### Removed
 - The crypto price panel. Existing crypto panels disappear from the board and their cached prices are deleted.
 
+### Fixed
+- Turning on Recall by meaning could fail with "Couldn't download" when Kept doesn't have access to all sites: GitHub now serves the model from a new address, which the download permission now covers.
+
 ## [1.3.1] — 2026-09-29
 
 ### Changed

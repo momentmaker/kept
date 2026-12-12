@@ -92,5 +92,13 @@ test('the narrow host permission covers the release host AND the redirect target
   const origins = modelasset.HOST_PERMISSION.origins;
   assert.ok(origins.includes('https://github.com/momentmaker/kept/releases/*'));
   assert.ok(origins.includes('https://objects.githubusercontent.com/*'));
+  assert.ok(origins.includes('https://release-assets.githubusercontent.com/*'), "GitHub's current release-download host");
   assert.ok(!origins.includes('<all_urls>')); // revoking the model grant must not touch auto-let-go
+});
+
+test('the manifest offers every origin the model download grant requests', () => {
+  const manifest = require('../extension/manifest.json');
+  for (const o of modelasset.HOST_PERMISSION.origins) {
+    assert.ok(manifest.optional_host_permissions.includes(o), `${o} is an optional host permission`);
+  }
 });
