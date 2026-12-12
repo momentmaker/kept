@@ -23,3 +23,6 @@ reference/
 
 # Logs
 *.log
+
+# Store screenshot harness scratch (scripts/store-shots)
+scripts/store-shots/.work/
