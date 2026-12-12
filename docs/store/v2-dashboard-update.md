@@ -84,4 +84,4 @@ The current files still show the old puff mark and the old name. In Brave, on th
 ## After it's approved
 
 Tell Claude: it deletes the old-domain → kept.orchurate.com redirect rule in Cloudflare, removes
-the `../ypuf-kept` build checkout and `IMPLEMENTATION_PLAN.md`. Then let the old domain lapse.
+the temporary build checkout and `IMPLEMENTATION_PLAN.md`. Then let the old domain lapse.
