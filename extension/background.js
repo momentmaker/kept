@@ -742,6 +742,8 @@ function withSignal(fn) {
 
 // The whole map, for recall, sweeps and forget/undo/purge. saveAll writes only the diff.
 const loadDurable = async () => { await signalReady(); return signalstore.loadAll(signalDeps); };
+// Only the rows for these addresses — a restore of many tabs must not scan the whole store per tab.
+const loadDurableFor = async (urls) => { await signalReady(); return signalstore.load(signalDeps, (urls || []).filter(Boolean)); };
 const saveDurable = (durable) => signalstore.saveAll(signalDeps, durable);
 
 // Load → mutate → save the whole map on the signal chain (forget/undo/purge).
@@ -855,7 +857,7 @@ async function stampCreated(tab) {
   // scan the durable signal on every ordinary new tab.
   const restoring = startupAt != null && (Date.now() - startupAt) <= STARTUP_GRACE_MS;
   const restoreCtx = restoring
-    ? { firstSeen: await loadFirstSeen(), lastActiveAt: (await loadDurable()).lastActiveAt || {}, keyOf: cluster.originPathKey }
+    ? { firstSeen: await loadFirstSeen(), lastActiveAt: (await loadDurableFor([tab.url])).lastActiveAt || {}, keyOf: cluster.originPathKey }
     : null;
   await mutateTabstate((s) => {
     tabstate.recordCreated(s, tab.id, Date.now(), {
@@ -1096,7 +1098,7 @@ const THREAD_UNDO_KEY = 'threadUndo';
 // Settle one cold thread (spec §3.3): every member that passes the never-touch gate
 // is captured and closed; each record lists the others as its set and shares the id.
 async function settleThread(thread, ctx) {
-  const { tabs, deps, staleWindowMs, threadWindowMs, touchOf } = ctx;
+  const { tabs, deps, staleWindowMs, threadWindowMs, touchOf, blocklist } = ctx;
   const members = thread.memberIds.map((id) => tabs.find((t) => t.id === id)).filter(Boolean);
   const sib = (t) => ({ url: cluster.originPathKey(t.url), title: t.title || '', host: tabstate.hostOf(t.url) });
   const recordIds = [];
@@ -1107,7 +1109,9 @@ async function settleThread(thread, ctx) {
     // member touched mid-settle stops the rest (already-closed members have no record).
     const remaining = { memberIds: members.slice(i).map((x) => x.id) };
     if (!threads.isCold(remaining, await loadTabstate(), Date.now(), threadWindowMs, touchOf)) break;
-    const siblings = members.filter((o) => o.id !== m.id && o.url && exclusion.isWebUrl(o.url)).map(sib);
+    // Same rules as a normal working set (R5): only capturable pages, at most CLUSTER_MAX.
+    const siblings = members.filter((o) => o.id !== m.id && o.url
+      && exclusion.classify({ url: o.url, incognito: !!o.incognito }, blocklist).kind === 'extractable').map(sib).slice(0, CLUSTER_MAX);
     const extra = { threadId: thread.id, threadLead: m.id === thread.leadId };
     await autoCloseOne(m.id, deps, {
       siblings, staleWindowMs, extra,
@@ -1141,8 +1145,17 @@ async function handleThreadUndo(threadId) {
   const all = (await session.get(THREAD_UNDO_KEY)) || {};
   const entry = all[threadId];
   if (!entry || entry.expiry <= Date.now()) return; // grace window elapsed -> archive is final
-  const deps = await buildDeps();
-  for (const id of entry.recordIds) { try { await capture.undo(id, deps); } catch (e) { logErr(e); } }
+  // Restore from the records themselves, not the short-lived per-page undo entries
+  // (those expire in seconds and may be gone if the worker restarted meanwhile).
+  for (const id of entry.recordIds) {
+    try {
+      const rec = await store.get(id);
+      if (!rec) continue;
+      await store.remove(id);
+      search.removeRecord(id);
+      if (rec.url && exclusion.isWebUrl(rec.url)) await chrome.tabs.create({ url: rec.url, active: false });
+    } catch (e) { logErr(e); }
+  }
   delete all[threadId];
   await session.set(THREAD_UNDO_KEY, all);
   await persistSnapshot();
@@ -1151,7 +1164,7 @@ async function handleThreadUndo(threadId) {
 // Before judging: give any open tab the worker never saw created a record (restored
 // from firstSeen when it can be), note every open address, and prune firstSeen to them.
 async function reconcileClocks(tabs, blocklist) {
-  const durable = await loadDurable();
+  const durable = await loadDurableFor(tabs.map((t) => t.url));
   const ctx = { firstSeen: await loadFirstSeen(), lastActiveAt: durable.lastActiveAt || {}, keyOf: cluster.originPathKey };
   const now = Date.now();
   const openUrls = tabs.map((t) => t.url);
@@ -1186,7 +1199,8 @@ async function runAutoSweep() {
   const urlById = new Map(tabs.map((t) => [t.id, t.url]));
   const touchOf = (id) => lastActiveAt[urlById.get(id)] || 0;
   const deps = await buildDeps();
-  let closed = 0;
+  let closed = 0;       // against SWEEP_CLOSE_CAP: a settled thread counts once
+  let tabsClosed = 0;   // for the badge: every tab that went
 
   // Threads first (spec §3.3): a cold thread settles as one set and counts as one close.
   const threadWindowMs = eagerness.toThreadWindowMs(await getEagerness());
@@ -1196,7 +1210,8 @@ async function runAutoSweep() {
     if (threads.anyActive(th, tabs)) continue;   // a member is on screen → the thread isn't done
     if (!threads.isCold(th, tstate, Date.now(), threadWindowMs, touchOf)) continue;
     th.memberIds.forEach((id) => settledIds.add(id));
-    if (await settleThread(th, { tabs, deps, staleWindowMs, threadWindowMs, touchOf })) { closed += 1; puff(); notifyBoard('let-go'); }
+    const n = await settleThread(th, { tabs, deps, staleWindowMs, threadWindowMs, touchOf, blocklist });
+    if (n) { closed += 1; tabsClosed += n; puff(); notifyBoard('let-go'); }
   }
 
   const candidates = tabstate.stalestFirst(tabs.filter((t) => t.id != null && !settledIds.has(t.id) &&
@@ -1211,14 +1226,14 @@ async function runAutoSweep() {
   for (const t of candidates) {
     if (closed >= SWEEP_CLOSE_CAP) break;
     try {
-      if (await autoCloseOne(t.id, deps, { siblings: sibsById.get(t.id), staleWindowMs })) { closed += 1; puff(); notifyBoard('let-go'); } // puff + board moment per close (U6)
+      if (await autoCloseOne(t.id, deps, { siblings: sibsById.get(t.id), staleWindowMs })) { closed += 1; tabsClosed += 1; puff(); notifyBoard('let-go'); } // puff + board moment per close (U6)
     } catch (e) { logErr(e); }
   }
 
   if (closed) {
     await persistSnapshot();
     await reconcileIfDiverged();
-    await bumpBadge(closed);
+    await bumpBadge(tabsClosed);
     maybePrune();
   }
 }
@@ -1352,14 +1367,15 @@ async function blocklistAdd(host) {
 
 async function listRecent(limit) {
   await sweepPendingForget(Date.now()); // keep shelf set-offers free of just-forgotten siblings
-  const recs = await store.listRecent(limit);
+  // Over-fetch: a settled thread collapses to one row, so take more before collapsing.
+  const recs = await store.listRecent(limit * 4);
   const items = recs.filter((r) => !r.snoozeState).map((r) => ({ // snoozed/back-now live in their own groups
     id: r.id, title: r.title, url: r.url, host: r.host,
     timestamp: r.timestamp, contentLess: r.contentLess, autoClosed: !!r.autoClosed,
     siblings: Array.isArray(r.siblings) ? r.siblings : [],
     threadId: r.threadId || null, threadLead: !!r.threadLead,
   }));
-  return { items: threads.collapse(items) };   // a settled thread is one row (spec §3.4)
+  return { items: threads.collapse(items).slice(0, limit) };   // a settled thread is one row (spec §3.4)
 }
 
 // The snooze groups (U4): every snoozed / back-now record, regardless of recency
@@ -1444,12 +1460,12 @@ async function bookmarkList() {
 }
 const forgetBookmarkMemo = () => { _bmMemo = { at: 0, list: null }; };
 
-async function bookmarkRows(q, existing) {
+async function bookmarkRows(q, existing, durable) {
   const list = await bookmarkList();
   if (!list.length) return [];
-  const lastActiveAt = (await loadDurable()).lastActiveAt || {};
+  const lastActiveAt = (durable && durable.lastActiveAt) || {};
   const taken = new Set((existing || []).map((r) => (r.url ? cluster.originPathKey(r.url) : '')).filter(Boolean));
-  return bookmarks.rank(bookmarks.search(list, q), lastActiveAt)
+  return bookmarks.dedupeByUrl(bookmarks.rank(bookmarks.search(list, q), lastActiveAt))
     .filter((b) => !taken.has(cluster.originPathKey(b.url)))
     .slice(0, 5)
     .map((b) => ({
@@ -1486,24 +1502,34 @@ async function letGoFolderId() {
   return (await chrome.bookmarks.create({ parentId: otherId, title: bookmarks.LET_GO_FOLDER })).id;
 }
 
+const BOOKMARK_UNDO_KEY = 'bookmarkUndo';
+
 async function letGoBookmarks(ids) {
   if (!(await hasBookmarkAccess())) return { ok: false, moves: [] };
   const want = new Set(ids || []);
+  forgetBookmarkMemo();   // positions must be current, or Undo would land in the wrong spot
   const chosen = (await bookmarkList()).filter((b) => want.has(b.id));
+  if (!chosen.length) return { ok: false, moves: [] };
   const folderId = await letGoFolderId();
-  if (!folderId || !chosen.length) return { ok: false, moves: [] };
+  if (!folderId) return { ok: false, moves: [] };
   const moves = bookmarks.planLetGo(chosen, folderId);
   const done = [];
   for (const m of moves) {
     try { await chrome.bookmarks.move(m.id, { parentId: m.to.parentId }); done.push(m); } catch (e) { logErr(e); }
   }
   forgetBookmarkMemo();
+  const prior = (await session.get(BOOKMARK_UNDO_KEY)) || [];
+  await session.set(BOOKMARK_UNDO_KEY, prior.concat(done));   // what Undo may reverse
   return { ok: done.length > 0, moves: done };
 }
 
 async function undoBookmarks(moves) {
   if (!(await hasBookmarkAccess())) return { ok: false };
-  for (const m of bookmarks.undoOrder(moves)) {
+  const recorded = (await session.get(BOOKMARK_UNDO_KEY)) || [];
+  const allowed = bookmarks.intersectMoves(moves, recorded);   // only what Kept itself let go
+  const done = new Set(allowed.map((m) => m.id));
+  await session.set(BOOKMARK_UNDO_KEY, recorded.filter((m) => !done.has(m.id)));
+  for (const m of bookmarks.undoOrder(allowed)) {
     try { await chrome.bookmarks.move(m.id, { parentId: m.from.parentId, index: m.from.index }); } catch (e) { logErr(e); }
   }
   forgetBookmarkMemo();
@@ -1539,7 +1565,7 @@ async function getRecallResults(q, opts = {}) {
     // semantic actually contributed candidates — the keyword-only path stays
     // byte-for-byte unchanged (it was never capped here; hits is already <=20).
     results = semanticRows.length ? filtered.slice(0, RECALL_RESULT_CAP) : filtered;
-    if (opts.oneBox) results = results.concat(await bookmarkRows(parsed.text, results).catch(() => []));
+    if (opts.oneBox && !parsed.withTerm && !parsed.timeRange) results = results.concat(await bookmarkRows(parsed.text, results, durable).catch(() => []));
   } else if (parsed.withTerm || parsed.timeRange) {
     // Pure-pivot query (no free text): narrow the recent archive by the pivot alone,
     // newest-first. Both let-go and snoozed records are eligible; live tabs aren't a
@@ -1641,11 +1667,14 @@ async function restoreSet(recordId, urls) {
 const RESUME_MAX_AGE_MS = 3 * 86400000;
 const RESUME_CAP = 5;
 async function resumeList() {
-  const picks = threads.recent(await store.listMetaRecent(), Date.now(), { maxAgeMs: RESUME_MAX_AGE_MS, cap: RESUME_CAP });
+  // A thread you've already brought back (its lead page is open) isn't waiting for you.
+  const openKeys = new Set((await chrome.tabs.query({}).catch(() => [])).map((t) => (t.url ? cluster.originPathKey(t.url) : '')).filter(Boolean));
+  const picks = threads.recent(await store.listMetaRecent(), Date.now(), { maxAgeMs: RESUME_MAX_AGE_MS, cap: RESUME_CAP * 3 });
   const items = [];
   for (const p of picks) {
+    if (items.length >= RESUME_CAP) break;
     const r = await store.get(p.id);
-    if (r) items.push({ id: r.id, title: r.title, url: r.url, host: r.host, size: p.size, newest: p.newest });
+    if (r && !(r.url && openKeys.has(cluster.originPathKey(r.url)))) items.push({ id: r.id, title: r.title, url: r.url, host: r.host, size: p.size, newest: p.newest });
   }
   return { items };
 }

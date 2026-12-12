@@ -191,7 +191,7 @@
       // Auto-closed items carry a quiet marker so the undo shelf doubles as a
       // discovery surface when the ambient indicator was missed (R13).
       const tags = it.threadSize
-        ? [`${it.threadSize} pages`, ago, it.autoClosed ? 'let go for you' : '']
+        ? [`${it.threadSize} page${it.threadSize === 1 ? '' : 's'}`, ago, it.autoClosed ? 'let go for you' : '']
         : [ago, it.autoClosed ? 'let go for you' : ''];
       const li = itemRow(it, tags);
       if (it.threadSize) {   // a settled thread: the row brings the whole thread back

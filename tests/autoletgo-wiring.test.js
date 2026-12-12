@@ -66,7 +66,7 @@ test('a settled thread gets one notification whose Undo restores every member th
   assert.match(bg, /'kept-undo-thread:'/);
   assert.match(bg, /const THREAD_UNDO_KEY = 'threadUndo';/);
   const undo = fnBody('handleThreadUndo');
-  assert.match(undo, /capture\.undo\(/);
+  assert.match(undo, /store\.remove\(id\)/);
   assert.match(undo, /recordIds/);
 });
 

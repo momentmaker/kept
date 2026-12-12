@@ -160,7 +160,8 @@ again. The system visibly gets smarter ("I'll keep GitHub PRs open for you").
   measured-use ranking; dead = 12 months, let go = move to "Let go (Kept)"), **Pick up
   where you left off** (settled threads, 3 days; in the default board for new installs),
   **Scratchpad** (local note). Header gains a **today** line (weather from a typed city
-  via Open-Meteo, disclosed; coming back today; let go this week). Spec:
+  via Open-Meteo, disclosed; coming back today — the week's let-go count stays in the
+  Recall digest, not repeated). Spec:
   `docs/superpowers/specs/2026-12-12-bookmarks-and-board-design.md`.
 
 ---
