@@ -25,6 +25,11 @@
     if (cls.kind !== 'extractable') return 'excluded';
     // Live never-touch signals (R5) — re-read immediately before close (R6).
     if (tab.audible || tab.pinned) return 'keep';
+    if (tab.active) return 'keep';   // the tab in front of a window is on screen, whatever its clock says
+    // A dirty report survives restart per address: an unloaded tab marked dirty may hold a
+    // draft the browser will restore on load (session PageState) — never "clean" (R7).
+    const unloaded = !!(tab.discarded || tab.status === 'unloaded');
+    if (unloaded && typeof deps.dirtyMarked === 'function' && deps.dirtyMarked(tab.url)) return 'keep';
     if (deps.tabstate.dirtyOf(deps.rec, tab) !== false) return 'keep';   // dirty / unknown / frozen → fail safe (R7)
     const isProtected = deps.isProtected || (() => false);
     if (isProtected(cls.host)) return 'keep';                             // learned protection (R14)
@@ -32,12 +37,13 @@
   }
 
   // Engagement buys time, not immunity: any engagement signal doubles the window.
-  // `activations` is URL-drift-robust (R4); revisits/dwell are the per-URL signal.
+  // `activations` is URL-drift-robust (R4); revisits/dwell are the per-URL signal. The
+  // signal counts EVERY foreground (the first view is 1), so "came back" means > 1.
   function windowFor(tab, deps) {
     const sig = deps.signal || {};
     const revisits = (sig.revisits && sig.revisits[tab.url]) || 0;
     const dwell = (sig.dwell && sig.dwell[tab.url]) || 0;
-    const engaged = deps.tabstate.isEngaged(deps.rec, deps.activationFloor) || revisits > 0 || dwell >= deps.dwellFloorMs;
+    const engaged = deps.tabstate.isEngaged(deps.rec, deps.activationFloor) || revisits > 1 || dwell >= deps.dwellFloorMs;
     return engaged ? 2 * deps.staleWindowMs : deps.staleWindowMs;
   }
 
@@ -45,7 +51,12 @@
     const hard = neverTouch(tab, deps);
     if (hard) return hard;
     if (!deps.rec) return 'keep';   // never observed at all → fail safe
-    if (!deps.tabstate.isStale(deps.rec, deps.now, windowFor(tab, deps))) return 'keep';
+    // Last touch = the tab's own clock OR the durable per-URL view time, whichever is
+    // newer: window focus updates only the latter (no tab switch fires).
+    const sig = deps.signal || {};
+    const viewed = (sig.lastActiveAt && sig.lastActiveAt[tab.url]) || 0;
+    const ref = Math.max(deps.tabstate.refTime(deps.rec) || 0, viewed);
+    if ((deps.now - ref) <= windowFor(tab, deps)) return 'keep';
     return 'zombie';
   }
 

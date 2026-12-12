@@ -18,7 +18,8 @@ const fnBody = (name) => {
 
 test('first-seen lives in local storage (survives restart), tabstate stays in session', () => {
   assert.match(bg, /const FIRST_SEEN_KEY = 'tabFirstSeen';/);
-  assert.match(bg, /local\.get\(FIRST_SEEN_KEY\)/);
+  assert.match(bg, /loadLocalMap\(FIRST_SEEN_KEY\)/);
+  assert.match(bg, /const loadLocalMap = async \(key\) => \(await local\.get\(key\)\)/);
 });
 
 test('restore inheritance happens only for restore-burst tabs, never for a normal new tab (Review Focus 3)', () => {
@@ -76,4 +77,41 @@ test('popup list and board browse collapse threads; restore-thread is routed', (
   assert.match(read('extension/lib/store.js'), /threadId: v\.threadId/);
   assert.match(read('extension/popup/popup.js'), /threadSize/);
   assert.match(read('extension/newtab/newtab.js'), /threadSize/);
+});
+
+test('C1: the sweep sees which tab is in front and when each was last viewed', () => {
+  assert.match(bg, /active: t\.active/);
+  const body = fnBody('runAutoSweep');
+  assert.match(body, /threads\.anyActive\(/);
+  assert.match(body, /lastActiveAt/);
+});
+
+test('I1: settling re-checks the remaining members are still cold before each close', () => {
+  const body = fnBody('settleThread');
+  assert.match(body, /loadTabstate\(\)/);
+  assert.match(body, /threads\.isCold\(/);
+  assert.match(body, /break;/);
+});
+
+test('I2: first-seen writes are gated, cleared on disable, purged on forget, pruned before the observation bar', () => {
+  const note = fnBody('noteSeen');
+  assert.match(note, /isAutoEnabled\(\)/);
+  assert.match(note, /extractable/);
+  assert.match(fnBody('autoDisable'), /FIRST_SEEN_KEY/);
+  assert.match(fnBody('purgeDomainStores'), /deleteKeysByDomain/);
+  const sweep = fnBody('runAutoSweep');
+  assert.ok(sweep.indexOf('reconcileClocks(') < sweep.indexOf('meetsObservationBar('), 'pruning does not wait for the observation bar');
+});
+
+test('I3: a dirty report is remembered per address across restarts and fed to the gate', () => {
+  assert.match(bg, /const DIRTY_MARKS_KEY = 'tabDirtyMarks';/);
+  assert.match(fnBody('writeDirty'), /DIRTY_MARKS_KEY/);
+  assert.match(bg, /dirtyMarked:/);
+});
+
+test('C2/I5: browse collapses threads before de-duplicating; restoreThread uses member records', () => {
+  assert.match(fnBody('getRecallResults'), /dedupeRecords\(threads\.collapse\(/);
+  const r = fnBody('restoreThread');
+  assert.match(r, /threads\.restoreUrls\(/);
+  assert.match(r, /threadId/);
 });

@@ -74,6 +74,9 @@
     const priors = await deps.store.getByDomain(record.host);
     for (const p of priors) {
       if (!p || p.id === record.id || !p.url || deps.canonicalKey(p.url) !== key) continue;
+      // Pages of one settled thread are different pages that may share a path
+      // (watch?v=…, item?id=…): never collapse a thread's members into each other.
+      if (record.threadId && p.threadId === record.threadId) continue;
       await deps.store.remove(p.id);
       deps.search.removeRecord(p.id);
     }

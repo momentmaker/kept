@@ -42,9 +42,9 @@ test('fewer than three tabs is not a thread', () => {
   assert.deepEqual(threads.group(tabs, s, { burstWindowMs: 1500 }), []);
 });
 
-test('a bulk burst opened together is a thread; a restored session is not', () => {
+test('I4: neither a bulk burst nor a restored session is a thread', () => {
   const bulk = world([{ id: 1, at: 100, burst: 'bulk' }, { id: 2, at: 200, burst: 'bulk' }, { id: 3, at: 300, burst: 'bulk' }]);
-  assert.deepEqual(ids(threads.group(bulk.tabs, bulk.s, { burstWindowMs: 1500 })), [[1, 2, 3]]);
+  assert.deepEqual(threads.group(bulk.tabs, bulk.s, { burstWindowMs: 1500 }), []);
   const rest = world([{ id: 1, at: 100, burst: 'restore' }, { id: 2, at: 200, burst: 'restore' }, { id: 3, at: 300, burst: 'restore' }]);
   assert.deepEqual(threads.group(rest.tabs, rest.s, { burstWindowMs: 1500 }), []);
 });
@@ -96,4 +96,27 @@ test('collapse keeps the thread row at its newest member\'s position', () => {
     { id: 'L', threadId: 'T', threadLead: true, timestamp: 1 },
   ]);
   assert.deepEqual(out.map((i) => i.id), ['L', 's']);
+});
+
+test('C1: a recent view from window focus keeps a thread warm', () => {
+  const { s, tabs } = world([{ id: 1, seen: 0 }, { id: 2, opener: 1 }, { id: 3, opener: 1 }]);
+  const [g] = threads.group(tabs, s, {});
+  assert.equal(threads.isCold(g, s, 5_000, 1_000), true);
+  assert.equal(threads.isCold(g, s, 5_000, 1_000, (id) => (id === 3 ? 4_500 : 0)), false);
+});
+
+test('C1: a thread with a tab in front of a window is not settled', () => {
+  assert.equal(threads.anyActive({ memberIds: [1, 2, 3] }, [{ id: 2, active: true }, { id: 1 }]), true);
+  assert.equal(threads.anyActive({ memberIds: [1, 3] }, [{ id: 2, active: true }, { id: 1 }]), false);
+});
+
+test('I5: restoreUrls gives full member addresses, lead first, skipping ones already open', () => {
+  const recs = [
+    { id: 'b', url: 'https://video.example/watch?v=b', timestamp: 2 },
+    { id: 'a', url: 'https://video.example/watch?v=a', threadLead: true, timestamp: 1 },
+    { id: 'c', url: 'https://video.example/watch?v=c', timestamp: 3 },
+    { id: 'c2', url: 'https://video.example/watch?v=c', timestamp: 4 },
+  ];
+  assert.deepEqual(threads.restoreUrls(recs, ['https://video.example/watch?v=b']),
+    ['https://video.example/watch?v=a', 'https://video.example/watch?v=c']);
 });

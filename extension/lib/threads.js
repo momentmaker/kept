@@ -1,12 +1,15 @@
 /*
  * Kept — research threads (tab sprawl / spec §3).
  * Pure: groups open tabs into threads — tabs in one window connected by Chrome's
- * opener links (transitively, and through a closed opener's surviving children) or
- * opened together in a 'bulk' burst — and decides when a whole thread has gone cold.
- * A cold thread settles as one set (background.js). Restored sessions are never a
- * thread by their burst flag; a tab with no record never joins one (fail safe).
- *   group(openTabs, state, { burstWindowMs }) -> [{ id, memberIds, leadId }]
- *   isCold(thread, state, now, windowMs) -> boolean
+ * opener links (transitively, and through a closed opener's surviving children) —
+ * and decides when a whole thread has gone cold. A cold thread settles as one set
+ * (background.js). Bursts never form a thread: an open-all burst can't be told apart
+ * from a crash-bubble restore, and a restored session is not a research thread. A tab
+ * with no record never joins one (fail safe).
+ *   group(openTabs, state) -> [{ id, memberIds, leadId }]
+ *   isCold(thread, state, now, windowMs, touchOf?) -> boolean
+ *   anyActive(thread, openTabs) -> boolean
+ *   restoreUrls(records, openUrls) -> string[]
  *   collapse(items) -> items   (one row per settled thread, with threadSize)
  */
 (function (root) {
@@ -14,7 +17,7 @@
 
   const MIN_SIZE = 3;
 
-  function group(openTabs, state, { burstWindowMs = 1500 } = {}) {
+  function group(openTabs, state) {
     const tabs = (openTabs || []).filter((t) => t && t.id != null && state[t.id]);
     const byId = new Map(tabs.map((t) => [t.id, t]));
     const parent = new Map(tabs.map((t) => [t.id, t.id]));
@@ -32,14 +35,6 @@
       const key = t.windowId + ':' + o;
       if (byOpener.has(key)) union(byOpener.get(key), t.id); else byOpener.set(key, t.id);
     }
-    // Bulk bursts: consecutive 'bulk' tabs in a window created within burstWindowMs.
-    const bulk = tabs.filter((t) => state[t.id].burst === 'bulk')
-      .sort((a, b) => (a.windowId - b.windowId) || (state[a.id].createdAt - state[b.id].createdAt));
-    for (let i = 1; i < bulk.length; i++) {
-      const a = bulk[i - 1], b = bulk[i];
-      if (a.windowId === b.windowId && state[b.id].createdAt - state[a.id].createdAt <= burstWindowMs) union(a.id, b.id);
-    }
-
     const sets = new Map();
     for (const t of tabs) { const r = find(t.id); if (!sets.has(r)) sets.set(r, []); sets.get(r).push(t.id); }
     const out = [];
@@ -55,14 +50,40 @@
     return out;
   }
 
-  function isCold(thread, state, now, windowMs) {
+  // `touchOf(id)` adds a view time the tab's own clock missed (window focus updates
+  // only the durable per-URL signal); the newer of the two counts.
+  function isCold(thread, state, now, windowMs, touchOf) {
     for (const id of thread.memberIds) {
       const t = state[id];
       if (!t) return false;
-      const ref = t.lastActivatedAt != null ? t.lastActivatedAt : t.createdAt;
-      if (ref == null || (now - ref) <= windowMs) return false;
+      const own = t.lastActivatedAt != null ? t.lastActivatedAt : t.createdAt;
+      if (own == null) return false;
+      const ref = Math.max(own, (touchOf && touchOf(id)) || 0);
+      if ((now - ref) <= windowMs) return false;
     }
     return true;
+  }
+
+  // A tab in front of any window is on screen: its thread is not done.
+  function anyActive(thread, openTabs) {
+    const ids = new Set(thread.memberIds);
+    return (openTabs || []).some((t) => t && t.active && ids.has(t.id));
+  }
+
+  // Bring a settled thread back from its own records (full addresses, not the
+  // query-stripped set): lead first, then oldest first; skip exact duplicates and
+  // pages already open.
+  function restoreUrls(records, openUrls) {
+    const open = new Set(openUrls || []);
+    const ordered = (records || []).filter((r) => r && r.url).slice()
+      .sort((a, b) => (Number(!!b.threadLead) - Number(!!a.threadLead)) || ((a.timestamp || 0) - (b.timestamp || 0)));
+    const out = [];
+    for (const r of ordered) {
+      if (open.has(r.url)) continue;
+      open.add(r.url);
+      out.push(r.url);
+    }
+    return out;
   }
 
   // One row per thread in a newest-first list. The row sits where the thread's newest
@@ -87,7 +108,7 @@
     return out;
   }
 
-  const api = { group, isCold, collapse, MIN_SIZE };
+  const api = { group, isCold, anyActive, restoreUrls, collapse, MIN_SIZE };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.kept = Object.assign(root.kept || {}, { threads: api });
 })(typeof self !== 'undefined' ? self : globalThis);

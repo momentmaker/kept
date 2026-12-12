@@ -60,7 +60,7 @@ test('P0 URL-drift: an engaged tab gets twice the window even with zero per-URL 
 });
 
 test('a revisit or dwell above the floor doubles the window instead of keeping forever', () => {
-  const revisited = D({ signal: { dwell: {}, revisits: { 'https://news.com/a': 1 } } });
+  const revisited = D({ signal: { dwell: {}, revisits: { 'https://news.com/a': 2 } } });
   const dwelled = D({ signal: { dwell: { 'https://news.com/a': 6_000 }, revisits: {} } });
   for (const d of [revisited, dwelled]) {
     assert.equal(eligibility.classify(TAB, { ...d, now: 1_500 }), 'keep');
@@ -112,4 +112,25 @@ test('windowFor doubles for any engagement signal', () => {
   assert.equal(eligibility.windowFor(TAB, D()), 1_000);
   assert.equal(eligibility.windowFor(TAB, D({ rec: zombieRec({ activations: 3 }) })), 2_000);
   assert.equal(eligibility.windowFor(TAB, D({ signal: { dwell: {}, revisits: { 'https://news.com/a': 2 } } })), 2_000);
+});
+
+test('C1: the tab in front of any window is never let go', () => {
+  assert.equal(eligibility.classify({ ...TAB, active: true }, D()), 'keep');
+});
+
+test('C1: a recent view from window focus (durable signal) keeps a tab fresh', () => {
+  const signal = { dwell: {}, revisits: {}, lastActiveAt: { 'https://news.com/a': 9_500 } };
+  assert.equal(eligibility.classify(TAB, D({ signal })), 'keep');
+});
+
+test('M1: a first view alone is not a revisit (the signal counts every foreground)', () => {
+  assert.equal(eligibility.windowFor(TAB, D({ signal: { dwell: {}, revisits: { 'https://news.com/a': 1 } } })), 1_000);
+  assert.equal(eligibility.windowFor(TAB, D({ signal: { dwell: {}, revisits: { 'https://news.com/a': 2 } } })), 2_000);
+});
+
+test('I3: an unloaded tab whose address was marked dirty before the restart stays', () => {
+  const rec = zombieRec({ dirty: 'unknown' });
+  const dirtyMarked = (u) => u === 'https://news.com/a';
+  assert.equal(eligibility.classify({ ...TAB, status: 'unloaded' }, D({ rec, dirtyMarked })), 'keep');
+  assert.equal(eligibility.classify({ ...TAB, discarded: true }, D({ rec, dirtyMarked })), 'keep');
 });

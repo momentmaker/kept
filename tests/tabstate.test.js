@@ -233,3 +233,10 @@ test('stalestFirst orders by oldest reference time; unknown last', () => {
   const out = tabstate.stalestFirst([{ id: 1 }, { id: 9 }, { id: 2 }, { id: 3 }], s).map((t) => t.id);
   assert.deepEqual(out, [2, 1, 3, 9]);
 });
+
+test('I2: deleteKeysByDomain drops a forgotten domain from an address-keyed map', () => {
+  const m = { 'https://a.com/x': 1, 'https://www.a.com/y': 2, 'https://b.com/z': 3 };
+  assert.equal(tabstate.deleteKeysByDomain(m, 'a.com'), true);
+  assert.deepEqual(m, { 'https://b.com/z': 3 });
+  assert.equal(tabstate.deleteKeysByDomain(m, 'a.com'), false);
+});

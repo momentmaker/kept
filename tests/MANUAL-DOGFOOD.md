@@ -793,3 +793,9 @@ Reload the extension **over a real v1.3.1 profile** (unpacked: same folder, so s
       as one popup row "5 pages · let go for you"; clicking it brings all 5 back.
 - [ ] Undo on the thread notification restores every tab that closed.
 - [ ] A pinned tab inside a thread stays open when the thread settles.
+- [ ] A single-tab window you only reach by switching windows (or an app window) is
+      never let go while it's the window's front tab.
+- [ ] A YouTube thread (⌘-click 4 videos from one page): it settles as one row, every
+      video is still its own record, and the row brings back all 4 distinct videos.
+- [ ] Restore a crashed session from Brave's bubble and leave it a day: tabs go one by
+      one under the single-tab rules (≤ 5 per sweep), never as one big "thread".

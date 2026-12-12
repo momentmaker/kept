@@ -100,6 +100,16 @@
     return removed;
   }
 
+  // Forget spans every store: drop a domain (and its subdomains) from an address-keyed map.
+  function deleteKeysByDomain(map, host) {
+    let removed = false;
+    for (const k of Object.keys(map)) {
+      const h = hostOf(k);
+      if (h === host || h.endsWith('.' + host)) { delete map[k]; removed = true; }
+    }
+    return removed;
+  }
+
   // Oldest effective reference time first; a tab with no record sorts last.
   function stalestFirst(tabs, state) {
     const ref = (t) => { const r = refTime(state[t.id]); return r == null ? Infinity : r; };
@@ -168,7 +178,7 @@
     emptyState, hostOf,
     recordCreated, recordActivated, setHost, setDirty, deleteByTabId, deleteByDomain,
     isStale, gracePassed, isEngaged, isBurst, dirtyOf,
-    refTime, stalestFirst, restoreFrom, noteFirstSeen, pruneFirstSeen, adopt,
+    refTime, stalestFirst, restoreFrom, noteFirstSeen, pruneFirstSeen, adopt, deleteKeysByDomain,
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
