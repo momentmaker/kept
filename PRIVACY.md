@@ -34,7 +34,7 @@ computer only:
 
 **Bookmarks (optional).** If you turn on bookmarks in recall or add the Bookmarks
 panel, Kept asks for permission to read your bookmarks. It uses them only on your
-device: to find them in recall, to rank them by how often you open them, and —
+device: to find them in recall, to rank them by how recently you've used them, and —
 only when you choose "Let go" — to move a bookmark into a folder named
 "Let go (Kept)". Kept never deletes, edits, or sends your bookmarks anywhere.
 Turn the setting off and Kept gives the permission back.
@@ -82,8 +82,8 @@ The **only** outbound requests come from **optional features you turn on**:
   your IP address, as any website would; no account, key, page content, or
   browsing data is involved. Clear the city to stop.
 
-These panels are opt-in, one per source, and each is disclosed in the panel
-footer (e.g. "fetches example.com · sees your IP + timing"). Kept grants the
+These are opt-in, and each is disclosed where you turn it on (the panel
+footer for feeds, Settings for weather) (e.g. "fetches example.com · sees your IP + timing"). Kept grants the
 host access for these **in the moment you add the panel**, and adds no tracking
 of its own — the request is an ordinary web fetch to the source you picked, the
 same as if you visited it in a tab. If you add no such panels, Kept makes no

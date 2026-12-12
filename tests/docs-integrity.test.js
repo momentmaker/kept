@@ -41,3 +41,22 @@ test('both copies of the privacy policy show the date of the latest change (book
   assert.match(read('PRIVACY.md'), /Effective date:\*\* 2026-12-12/);
   assert.match(read('site/privacy.html'), /Effective 2026-12-12/);
 });
+
+test('weather is disclosed as optional location sharing wherever data handling is listed', () => {
+  const store = read('docs/store/permissions-and-data.md');
+  assert.match(store, /\| Location \| Yes \(optional\) \|/);
+  assert.doesNotMatch(store, /transfers user data to \*no one\*/);
+  const site = read('site/privacy.html');
+  assert.match(site, /<td>Location<\/td><td>Yes \(optional\)<\/td>/);
+  assert.doesNotMatch(site, /health · location · communications/);
+});
+
+test('bookmark ranking is described as it works (most recent use), and disclosures point where they live', () => {
+  for (const f of ['CHANGELOG.md', 'PRIVACY.md', 'site/privacy.html']) assert.doesNotMatch(read(f), /how often you open them/);
+  assert.doesNotMatch(read('PRIVACY.md'), /each is disclosed in the panel\nfooter/);
+  const ctx = read('docs/CONTEXT.md');
+  const f5 = ctx.indexOf('### f. New-tab widget board'), s6 = ctx.indexOf('## 6.');
+  const bullet = ctx.indexOf('Panels added: **Bookmarks**');
+  const sep = ctx.lastIndexOf('\n---', s6);
+  assert.ok(bullet > f5 && bullet < sep, 'the v2.1.0 bullet sits inside §5f, before the section separator');
+});

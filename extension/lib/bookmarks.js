@@ -66,6 +66,20 @@
       (a.from.parentId < b.from.parentId ? -1 : a.from.parentId > b.from.parentId ? 1 : 0) || (a.from.index - b.from.index));
   }
 
+  // Anything inside "Let go (Kept)" — the folder itself or a subfolder — is already let go.
+  function inLetGo(b) {
+    return String(b.folderPath || '').split(' / ').includes(LET_GO_FOLDER);
+  }
+
+  // The panel's two lists: the ones you use (never dead, never already let go), and the
+  // dead ones (oldest first), never including what's already in the let-go folder.
+  function overview(list, lastActiveAt, now, topN = 8) {
+    const ranked = rank((list || []).filter((b) => !inLetGo(b)), lastActiveAt);
+    const dead = ranked.filter((b) => isDead(b, lastActiveAt, now));
+    const top = ranked.filter((b) => !isDead(b, lastActiveAt, now)).slice(0, topN);
+    return { top, dead: dead.reverse() };
+  }
+
   function findOtherFolder(tree) {
     const top = (tree && tree[0] && tree[0].children) || [];
     const typed = top.find((n) => n.folderType === 'other');
@@ -73,7 +87,7 @@
     return top[1] ? top[1].id : null;
   }
 
-  const api = { flatten, lastUsed, rank, isDead, search, planLetGo, undoOrder, findOtherFolder, YEAR_MS, LET_GO_FOLDER };
+  const api = { flatten, lastUsed, rank, isDead, search, planLetGo, undoOrder, findOtherFolder, inLetGo, overview, YEAR_MS, LET_GO_FOLDER };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.kept = Object.assign(root.kept || {}, { bookmarks: api });
 })(typeof self !== 'undefined' ? self : globalThis);

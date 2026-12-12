@@ -62,3 +62,25 @@ test('letting go offers an inline undo; Settings toggles recall access', () => {
   assert.match(nt, /function buildBookmarksGroup\(/);
   assert.match(nt, /chrome\.permissions\.remove\(\{ permissions: \['bookmarks'\] \}/);
 });
+
+test('SW overview uses the pure bookmarks.overview (top excludes dead + let-go)', () => {
+  assert.match(fnBody(bg, 'bookmarksOverview'), /bookmarks\.overview\(/);
+});
+
+test('I4: letting go keeps you in the dead list, one Undo covers every let-go, double-clicks are ignored', () => {
+  const at = nt.indexOf("registerPanelType('bookmarks'");
+  const panel = nt.slice(at, nt.indexOf('registerPanelType(', at + 10));
+  assert.match(panel, /pendingMoves = pendingMoves\.concat\(/);
+  assert.match(panel, /if \(letGoInflight\) return;/);
+  assert.match(panel, /renderDead\(o\.dead\)/);
+  assert.match(panel, /no sign of use in a year/);
+  assert.doesNotMatch(nt, /haven't been opened in a year/);
+});
+
+test('I5: the panel follows the permission live (granted or revoked while open)', () => {
+  const at = nt.indexOf("registerPanelType('bookmarks'");
+  const panel = nt.slice(at, nt.indexOf('registerPanelType(', at + 10));
+  assert.match(panel, /chrome\.permissions\.onAdded\.addListener\(onPerm\)/);
+  assert.match(panel, /chrome\.permissions\.onRemoved\.addListener\(onPerm\)/);
+  assert.match(panel, /chrome\.permissions\.onRemoved\.removeListener\(onPerm\)/);
+});

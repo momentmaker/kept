@@ -1464,11 +1464,9 @@ async function bookmarksOverview() {
   if (!granted) return { granted: false, top: [], dead: [] };
   const list = await bookmarkList();
   const lastActiveAt = (await loadDurable()).lastActiveAt || {};
-  const now = Date.now();
-  const ranked = bookmarks.rank(list, lastActiveAt);
   const pick = (b) => ({ id: b.id, title: b.title || b.url, url: b.url, folderPath: b.folderPath, lastUsed: bookmarks.lastUsed(b, lastActiveAt) });
-  const dead = ranked.filter((b) => bookmarks.isDead(b, lastActiveAt, now) && b.folderPath.split(' / ').pop() !== bookmarks.LET_GO_FOLDER);
-  return { granted: true, top: ranked.slice(0, 8).map(pick), dead: dead.reverse().map(pick) };
+  const o = bookmarks.overview(list, lastActiveAt, Date.now());
+  return { granted: true, top: o.top.map(pick), dead: o.dead.map(pick) };
 }
 
 async function openBookmark(url) {

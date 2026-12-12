@@ -955,10 +955,11 @@
       if (!city) {
         current = null;
         chrome.storage.local.remove([WEATHER_KEY, 'panel:weather']).then(() => { drawUnit(); msg.textContent = 'Weather off.'; renderToday(); });
+        chrome.permissions.remove({ origins: WEATHER_ORIGINS }, () => void chrome.runtime.lastError);   // give the access back
         return;
       }
       // Request first, synchronously in the click (gesture), then look the city up.
-      chrome.permissions.request({ origins: ['https://geocoding-api.open-meteo.com/*', 'https://api.open-meteo.com/*'] }, (granted) => {
+      chrome.permissions.request({ origins: WEATHER_ORIGINS }, (granted) => {
         if (chrome.runtime.lastError || !granted) { msg.textContent = 'Kept needs access to open-meteo.com to show weather.'; return; }
         msg.textContent = 'Looking up…';
         fetch(W.geocodeUrl(city), { credentials: 'omit', referrerPolicy: 'no-referrer' })
@@ -1059,11 +1060,14 @@
   // back today, what auto-let-go cleared this week — each part only when it has
   // something to say. Nothing to say → the line hides.
   const WEATHER_KEY = 'weather';
+  const WEATHER_ORIGINS = ['https://geocoding-api.open-meteo.com/*', 'https://api.open-meteo.com/*'];
   function weatherNow() {
-    return chrome.storage.local.get(WEATHER_KEY).then((o) => {
+    return chrome.storage.local.get(WEATHER_KEY).then(async (o) => {
       const w = o[WEATHER_KEY];
       if (!w || !Number.isFinite(w.lat)) return '';
       const W = window.kept.weather;
+      // Revoking open-meteo.com in Chrome's settings stops the requests, like every other source.
+      if (!(await panelHasAccess(W.forecastUrl(w)))) return '';
       return broker.load({ cacheKey: 'panel:weather', url: W.forecastUrl(w), ttlMs: 30 * 60 * 1000, parse: (txt) => W.parse(JSON.parse(txt)) })
         .then((r) => W.line(r && r.value, w.unit)).catch(() => '');
     }).catch(() => '');
@@ -2857,21 +2861,42 @@
         if (extra) a.appendChild(extra);
         return a;
       };
-      const showUndo = (moves) => {
+      // One pending Undo covers every let-go in this session of the dead list; each new
+      // let-go restarts its 10 s window. The line is redrawn after every render.
+      let pendingMoves = [];
+      let letGoInflight = false;
+      const drawUndo = () => {
+        const old = body.querySelector('.bm-undo');
+        if (old) old.remove();
+        if (!pendingMoves.length) return;
         const line = document.createElement('p');
         line.className = 'muted bm-undo';
-        line.textContent = `Let go of ${moves.length} · `;
+        line.textContent = `Let go of ${pendingMoves.length} · `;
         line.appendChild(link('Undo', () => {
+          const moves = pendingMoves;
+          pendingMoves = [];
           clearTimeout(undoTimer);
-          send('bookmarks-undo', { moves }).then(() => { if (alive) render(); }).catch(() => {});
+          send('bookmarks-undo', { moves }).then(() => { if (alive) renderTop(); }).catch(() => {});
         }));
         body.prepend(line);
-        undoTimer = setTimeout(() => line.remove(), 10000);
       };
-      const letGo = (ids) => send('bookmarks-let-go', { ids }).then((r) => {
-        if (!alive) return;
-        renderTop().then(() => { if (r && r.moves && r.moves.length) showUndo(r.moves); });
-      }).catch(() => {});
+      const armUndo = () => {
+        clearTimeout(undoTimer);
+        undoTimer = setTimeout(() => { pendingMoves = []; drawUndo(); }, 10000);
+      };
+      // Stay in the dead list while dead bookmarks remain; ignore a second click mid-flight.
+      const letGo = (ids) => {
+        if (letGoInflight) return;
+        letGoInflight = true;
+        send('bookmarks-let-go', { ids }).then((r) => {
+          if (r && r.moves && r.moves.length) { pendingMoves = pendingMoves.concat(r.moves); armUndo(); }
+          return send('bookmarks-overview');
+        }).then((o) => {
+          if (!alive) return null;
+          if (o && o.granted && o.dead.length) { renderDead(o.dead); return null; }
+          return renderTop();
+        }).catch(() => {}).then(() => { letGoInflight = false; });
+      };
 
       function renderDead(dead) {
         body.textContent = '';
@@ -2880,7 +2905,7 @@
         for (const b of dead) {
           const meta = document.createElement('span');
           meta.className = 'muted bm-meta';
-          meta.textContent = `${b.folderPath ? b.folderPath + ' · ' : ''}last opened ${ago(b.lastUsed)}`;
+          meta.textContent = `${b.folderPath ? b.folderPath + ' · ' : ''}last used ${ago(b.lastUsed)}`;
           const r = bmRow(b, meta);
           const go = link('Let go', (e) => { e.preventDefault(); e.stopPropagation(); letGo([b.id]); });
           go.classList.add('bm-letgo');
@@ -2891,6 +2916,7 @@
         actions.className = 'bm-actions';
         actions.append(link(`Let go of all ${dead.length}`, () => letGo(dead.map((b) => b.id))), link('Back', () => renderTop()));
         body.append(list, actions);
+        drawUndo();
       }
 
       function renderTop() {
@@ -2903,9 +2929,10 @@
             body.append(p, link('Grant access', () => grantPermissionThenAdd('bookmarks', (ok) => { if (ok && alive) renderTop(); })));
             return;
           }
-          if (!o.top.length) {
+          if (!o.top.length && !o.dead.length) {
             const p = document.createElement('p'); p.className = 'muted'; p.textContent = 'No bookmarks yet.';
             body.appendChild(p);
+            drawUndo();
             return;
           }
           const list = document.createElement('div');
@@ -2913,15 +2940,27 @@
           for (const b of o.top) list.appendChild(bmRow(b));
           body.appendChild(list);
           if (o.dead.length) {
-            const foot = link(`${o.dead.length} haven't been opened in a year`, () => renderDead(o.dead));
+            // Kept can only vouch for what it saw (its signal keeps 180 days) plus Chrome's own
+            // bookmark-click record — so the copy claims "no sign of use", not "never opened".
+            const foot = link(`${o.dead.length} with no sign of use in a year`, () => renderDead(o.dead));
             foot.classList.add('bm-foot');
             body.appendChild(foot);
           }
+          drawUndo();
         }).catch(() => { if (alive) body.textContent = 'Bookmarks couldn’t load.'; });
       }
-      const render = renderTop;
-      render();
-      return () => { alive = false; clearTimeout(undoTimer); };
+      // The permission can change while the panel is open (Settings toggle, Chrome's
+      // extension page): follow it live, so a revoked panel never shows dead rows.
+      const onPerm = (p) => { if (alive && p && (p.permissions || []).includes('bookmarks')) renderTop(); };
+      chrome.permissions.onAdded.addListener(onPerm);
+      chrome.permissions.onRemoved.addListener(onPerm);
+      renderTop();
+      return () => {
+        alive = false;
+        clearTimeout(undoTimer);
+        chrome.permissions.onAdded.removeListener(onPerm);
+        chrome.permissions.onRemoved.removeListener(onPerm);
+      };
     },
   });
 
@@ -3085,9 +3124,10 @@
       body.append(ta, status);
       let timer = null, fade = null, alive = true;
       chrome.storage.local.get(SCRATCH_KEY).then((o) => {
-        if (alive && o[SCRATCH_KEY] && typeof o[SCRATCH_KEY].text === 'string') ta.value = o[SCRATCH_KEY].text;
+        if (alive && !timer && o[SCRATCH_KEY] && typeof o[SCRATCH_KEY].text === 'string') ta.value = o[SCRATCH_KEY].text;
       }).catch(() => {});
       const save = () => {
+        timer = null;
         chrome.storage.local.set({ [SCRATCH_KEY]: { text: ta.value, savedAt: Date.now() } }).then(() => {
           if (!alive) return;
           status.textContent = 'saved';
@@ -3095,7 +3135,23 @@
         }).catch(() => {});
       };
       ta.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(save, 600); });
-      return () => { alive = false; clearTimeout(timer); clearTimeout(fade); };
+      // Never drop a note: a pending save runs at once when the tab hides or closes, or the
+      // panel is torn down. Another board tab's newer note is followed while this one idles.
+      const flush = () => { if (timer) { clearTimeout(timer); save(); } };
+      const onHide = () => { if (document.hidden) flush(); };
+      const onStore = (changes, area) => {
+        if (area !== 'local' || !changes[SCRATCH_KEY] || timer || document.activeElement === ta) return;
+        const next = changes[SCRATCH_KEY].newValue;
+        if (next && typeof next.text === 'string' && next.text !== ta.value) ta.value = next.text;
+      };
+      window.addEventListener('pagehide', flush);
+      document.addEventListener('visibilitychange', onHide);
+      chrome.storage.onChanged.addListener(onStore);
+      return () => { flush(); alive = false; clearTimeout(fade);
+        window.removeEventListener('pagehide', flush);
+        document.removeEventListener('visibilitychange', onHide);
+        chrome.storage.onChanged.removeListener(onStore);
+      };
     },
   });
 

@@ -45,3 +45,20 @@ test('weather setting asks for the two Open-Meteo hosts in-gesture and discloses
   assert.match(nt, /https:\/\/api\.open-meteo\.com\/\*/);
   assert.match(nt, /fetches open-meteo\.com · sees your IP \+ the city’s rough location/);
 });
+
+test('I2: weather stops when host access is revoked; clearing the city gives the access back', () => {
+  const at = nt.indexOf('function weatherNow(');
+  const body = nt.slice(at, nt.indexOf('function renderToday(', at));
+  assert.ok(body.indexOf('panelHasAccess(') >= 0 && body.indexOf('panelHasAccess(') < body.indexOf('broker.load('), 'access is checked before any fetch');
+  assert.match(nt, /chrome\.permissions\.remove\(\{ origins: WEATHER_ORIGINS \}/);
+});
+
+test('I3: the scratchpad never drops a note — flush on close/hide/teardown, follow other tabs when idle', () => {
+  const at = nt.indexOf("registerPanelType('scratchpad'");
+  const body = nt.slice(at, nt.indexOf('registerPanelType(', at + 10));
+  assert.match(body, /const flush = \(\) =>/);
+  assert.match(body, /addEventListener\('pagehide', flush\)/);
+  assert.match(body, /chrome\.storage\.onChanged\.addListener\(onStore\)/);
+  assert.match(body, /chrome\.storage\.onChanged\.removeListener\(onStore\)/);
+  assert.match(body, /return \(\) => \{ flush\(\);/);
+});

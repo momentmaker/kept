@@ -70,7 +70,7 @@
     <h3>Bookmarks (optional)</h3>
     <p>If you turn on bookmarks in recall or add the Bookmarks panel, Kept asks for permission
       to read your bookmarks. It uses them only on your device: to find them in recall, to rank
-      them by how often you open them, and — only when you choose “Let go” — to move a bookmark
+      them by how recently you’ve used them, and — only when you choose “Let go” — to move a bookmark
       into a folder named “Let go (Kept)”. Kept never deletes, edits, or sends your bookmarks
       anywhere. Turn the setting off and Kept gives the permission back.</p>
     <p>Uninstalling Kept deletes all of it.</p>
@@ -120,9 +120,11 @@
       <tr><td>Web history</td><td>Yes</td><td>Stored locally only; never transmitted.</td></tr>
       <tr><td>Website content</td><td>Yes</td><td>Readable text, extracted + stored on-device only.</td></tr>
       <tr><td>User activity</td><td>Yes</td><td>Dwell time + revisit counts, locally only. No keystroke/click logging.</td></tr>
-      <tr><td>PII · financial · auth · health · location · communications</td><td>No</td><td>Not collected; sensitive sites excluded by default.</td></tr>
+      <tr><td>Location</td><td>Yes (optional)</td><td>Only if you set a weather city: the city and rough (~1&nbsp;km) coordinates are sent to Open-Meteo for the weather, and kept on your device. Off by default.</td></tr>
+      <tr><td>PII · financial · auth · health · communications</td><td>No</td><td>Not collected; sensitive sites excluded by default.</td></tr>
     </table>
-    <p class="muted">Kept does not sell or transfer user data to anyone, does not use it
+    <p class="muted">Kept does not sell or transfer user data to anyone (the only thing that
+      leaves your device is the weather city you choose to share with Open-Meteo), does not use it
       for purposes unrelated to recalling your tabs, and does not use it for
       creditworthiness or lending.</p>
 

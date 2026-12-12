@@ -92,13 +92,13 @@ policy is provided because Kept handles web history and website content (locally
 
 | Data type | Handled? | How |
 |---|---|---|
-| **Web history** (pages let go / recalled) | Yes | Stored **locally only**; never transmitted. Serves the single purpose. |
+| **Web history** (pages let go / recalled; bookmarks, if the user turns them on) | Yes | Stored **locally only**; never transmitted. Serves the single purpose. |
 | **Website content** (readable page text) | Yes | Extracted **on-device** (Readability), stored **locally only**; never transmitted. Sensitive domains excluded; form inputs never captured. |
 | Personally identifiable info (name, email, address, ID) | No | Not collected. |
 | Authentication info / passwords | No | Excluded by default (password-manager domains blocklisted); form inputs never read. |
 | Financial / payment info | No | Banking domains excluded by default. |
 | Personal communications | No | Not collected. |
-| Location | No | Not collected. |
+| Location | Yes (optional) | Only if the user types a city for the new tab's weather: the city name (once) and coordinates rounded to ~1 km are sent to Open-Meteo to show the current weather, and kept locally. Off by default; clearing the city stops it. |
 | Health info | No | Health domains excluded by default. |
 | **User activity** | Yes | Kept records *dwell time* + *revisit counts* per address (which tabs you keep active, to rank what to archive) — stored **locally only**. It does **not** log keystrokes, clicks, mouse movement, or interaction content. |
 | Web browsing — general | See web history | As above: local-only index. |
@@ -106,13 +106,16 @@ policy is provided because Kept handles web history and website content (locally
 ### The three required certifications (all true for Kept)
 
 - ✅ **I do not sell or transfer user data to third parties**, apart from the
-  approved use cases. — Kept transfers user data to *no one*; everything is
-  local.
+  approved use cases. — Everything is local, with one opt-in exception: if the
+  user sets a weather city, that city and rough coordinates go to Open-Meteo to
+  show the weather they asked for (a user-facing feature, disclosed where it's
+  turned on). Nothing is sold or shared with anyone else.
 - ✅ **I do not use or transfer user data for purposes unrelated to my item's
   single purpose.** — The local index exists solely to recall your tabs.
 - ✅ **I do not use or transfer user data to determine creditworthiness or for
   lending purposes.**
 
-**Net:** Kept collects no data *off the device*. Its strongest selling point —
+**Net:** Kept collects no data *off the device*, except the optional weather
+location the user chooses to share with Open-Meteo. Its strongest selling point —
 "nothing ever leaves your machine" — is also the cleanest possible answer to
 every data-handling question on the form.

@@ -18,7 +18,7 @@ All notable changes to Kept are documented here. The format follows
   each other goes quiet (a day on Balanced), it's let go as one set: one undo, one row
   in recall, and one click brings the whole thread back.
 - **Bookmarks in recall (optional).** Find bookmarks alongside everything else, ranked by
-  how often you open them; a Bookmarks panel shows the ones you use and gently offers to
+  how recently you've used them; a Bookmarks panel shows the ones you use and gently offers to
   let go of the ones untouched for a year (moved to a "Let go (Kept)" folder — never deleted).
 - **Pick up where you left off.** A board panel with the research threads Kept let go of
   in the last 3 days — one click brings a whole thread back.

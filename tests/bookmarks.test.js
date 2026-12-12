@@ -77,3 +77,16 @@ test('findOtherFolder uses folderType, else the root\'s second child', () => {
   const legacy = [{ id: '0', children: [{ id: '1', children: [] }, { id: '2', children: [] }] }];
   assert.equal(B.findOtherFolder(legacy), '2');
 });
+
+test('overview: top skips dead and let-go bookmarks; dead skips anything inside the let-go folder (incl. subfolders)', () => {
+  const now = 10 * B.YEAR_MS;
+  const list = [
+    { id: 'fresh', url: 'https://a.example/', folderPath: 'Bookmarks bar', dateAdded: now - 1000, dateLastUsed: 0, title: 'A' },
+    { id: 'old', url: 'https://b.example/', folderPath: 'Other bookmarks', dateAdded: 1, dateLastUsed: 0, title: 'B' },
+    { id: 'gone', url: 'https://c.example/', folderPath: 'Other bookmarks / Let go (Kept)', dateAdded: 1, dateLastUsed: 0, title: 'C' },
+    { id: 'gone2', url: 'https://d.example/', folderPath: 'Other bookmarks / Let go (Kept) / Sub', dateAdded: now, dateLastUsed: 0, title: 'D' },
+  ];
+  const o = B.overview(list, {}, now);
+  assert.deepEqual(o.top.map((b) => b.id), ['fresh']);
+  assert.deepEqual(o.dead.map((b) => b.id), ['old']);
+});
