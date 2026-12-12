@@ -1,5 +1,5 @@
 /*
- * ypuf — one-box recall assembler (Recall v2 / U3, pure seam).
+ * Kept — one-box recall assembler (Recall v2 / U3, pure seam).
  *
  * The decidable core of getRecallResults, kept free of chrome.* so it is
  * unit-testable: the SW gathers the inputs (text-search hits + their records,

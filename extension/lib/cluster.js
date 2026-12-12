@@ -1,5 +1,5 @@
 /*
- * ypuf — working-set clustering (slice 4 / flow F1).
+ * Kept — working-set clustering (slice 4 / flow F1).
  *
  * Pure function: given the let-go tab (the anchor) and the LIVE open tabs at
  * that moment, returns the working set it was open with — the sibling pages to

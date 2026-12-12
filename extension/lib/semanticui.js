@@ -1,5 +1,5 @@
 /*
- * ypuf — "Recall by meaning" settings-UI state resolver (U6).
+ * Kept — "Recall by meaning" settings-UI state resolver (U6).
  *
  * Pure: maps the SW's semantic state `{ enabled, ready, cached }` plus the page's
  * transient session `phase` to the ONE settings-group state the view renders. The
@@ -40,7 +40,7 @@
   // The exact committed disclosure copy (U6). Single source so the view + a test
   // assert the same string — no drift.
   const DISCLOSURE_COPY =
-    "Recall by meaning downloads a ~30MB model once from ypuf's GitHub — nothing "
+    "Recall by meaning downloads a ~30MB model once from Kept's GitHub — nothing "
     + 'from your pages or searches ever leaves your device. Keyword recall keeps '
     + 'working while it loads.';
 

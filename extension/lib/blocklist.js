@@ -1,5 +1,5 @@
 /*
- * ypuf — cross-store privacy operations (U8).
+ * Kept — cross-store privacy operations (U8).
  *
  * The "what's indexed" view, forget, and blocklist management are user-facing;
  * this module is the load-bearing part: every forget / blocklist-purge spans

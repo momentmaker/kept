@@ -1,5 +1,5 @@
 /*
- * ypuf — host↔sandbox channel kernel (slice 5 / U4, R9/R13).
+ * Kept — host↔sandbox channel kernel (slice 5 / U4, R9/R13).
  *
  * The PURE half of the board↔sandbox protocol. Building/validating the envelope
  * and resolving a panel-supplied intent against the host's own state are the

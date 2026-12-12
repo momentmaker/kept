@@ -1,5 +1,5 @@
 /*
- * ypuf — source-URL validation (slice 5 / U4, R12).
+ * Kept — source-URL validation (slice 5 / U4, R12).
  *
  * A pure security control: a panel may only fetch a source URL that passes here.
  * https-only (blocks javascript:/data:/file:/http:), and blocks hostnames that

@@ -1,7 +1,7 @@
 /*
- * ypuf — host-rendered shelf helpers (slice 5 / U3, R13).
+ * Kept — host-rendered shelf helpers (slice 5 / U3, R13).
  *
- * The ypuf panel renders inside the PRIVILEGED board host page (extension origin,
+ * The Recall panel renders inside the PRIVILEGED board host page (extension origin,
  * full chrome.*). Recall titles/URLs are page-derived (background.js builds records
  * from document.title), so they are attacker-INFLUENCED — a page can set its title
  * to `<img onerror=…>`. An innerHTML path here would be full-extension XSS.

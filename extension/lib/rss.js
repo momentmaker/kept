@@ -1,5 +1,5 @@
 /*
- * ypuf — RSS 2.0 / Atom parser (slice 5 / U5, R13).
+ * Kept — RSS 2.0 / Atom parser (slice 5 / U5, R13).
  *
  * Every field is extracted as text and decoded to a literal string — a <title>
  * carrying markup (CDATA `<img onerror=…>` or escaped `&lt;script&gt;`) comes out

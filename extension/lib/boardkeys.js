@@ -1,5 +1,5 @@
 /*
- * ypuf — board normal-mode key logic (keyboard layer / U8, R9/R12).
+ * Kept — board normal-mode key logic (keyboard layer / U8, R9/R12).
  *
  * The decidable core of the board's vim layer, kept pure so the host glue in
  * newtab.js stays thin (pattern 18). Two pure functions:

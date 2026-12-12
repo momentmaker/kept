@@ -1,5 +1,5 @@
 /*
- * ypuf — theme-mode core (theming / U3, R2).
+ * Kept — theme-mode core (theming / U3, R2).
  *
  * The decidable core of the light/dark/star theme, kept pure so the host glue
  * (chrome.storage, the <html> data-theme attribute, the pre-paint bootstrap) stays

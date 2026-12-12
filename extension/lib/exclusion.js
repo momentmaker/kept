@@ -1,5 +1,5 @@
 /*
- * ypuf — privacy exclusion gate (U2).
+ * Kept — privacy exclusion gate (U2).
  *
  * The single entry point that enforces gate-then-extract. Pure function:
  * the service worker reads the user blocklist from chrome.storage and passes

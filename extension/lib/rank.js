@@ -1,5 +1,5 @@
 /*
- * ypuf — recall ranking blend (Recall v2 / U1).
+ * Kept — recall ranking blend (Recall v2 / U1).
  *
  * Pure, tested core that folds the engine's intent signal (revisit frequency,
  * foreground dwell, recency) into MiniSearch's text relevance — so the page the

@@ -1,5 +1,5 @@
 /*
- * ypuf — starfield generation (theming / U8, R4).
+ * Kept — starfield generation (theming / U8, R4).
  *
  * The pure, deterministic core of the star-mode starfield: given a count, a viewport, and
  * a seed, produce star positions. Pure + node-tested (tests/starfield.test.js); the canvas

@@ -1,5 +1,5 @@
 /*
- * ypuf — the living-puff one-shot "moments" (slice 2): the transient particle for
+ * Kept — the living-puff one-shot "moments" (slice 2): the transient particle for
  * the arrival (a snoozed tab comes home) and the let-go (the auto-sweep clears a tab).
  *
  * Pure. Each function maps a one-shot's progress (0→1) to a single transient

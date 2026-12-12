@@ -1,5 +1,5 @@
 /*
- * ypuf — recall-shelf time grouping (panel redesign).
+ * Kept — recall-shelf time grouping (panel redesign).
  *
  * Pure: bucket timestamped items into calm, ordered time groups (Today / Yesterday /
  * Earlier this week / Earlier) so a long recall list reads as a few scannable

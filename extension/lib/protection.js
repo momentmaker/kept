@@ -1,7 +1,7 @@
 /*
- * ypuf — reopen-protection (U7 / R14, flow F2).
+ * Kept — reopen-protection (U7 / R14, flow F2).
  *
- * The one thing ypuf learns in v1: if it auto-let-go a tab and you reopened it,
+ * The one thing Kept learns in v1: if it auto-let-go a tab and you reopened it,
  * that domain mattered — protect it from future auto-close. CONTEXT §4 calls a
  * reopen "the strongest signal there is."
  *

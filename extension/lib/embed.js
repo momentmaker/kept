@@ -1,5 +1,5 @@
 /*
- * ypuf — static-embedding core (Model2Vec / potion-base-8M).
+ * Kept — static-embedding core (Model2Vec / potion-base-8M).
  *
  * Pure-JS static embeddings: tokenize -> token-vector lookup -> mean-pool ->
  * L2-normalize. NO neural forward pass, NO WASM, NO build step — the model is

@@ -1,5 +1,5 @@
 /*
- * ypuf — sandboxed panel render surface (slice 5 / U1, R9/R13).
+ * Kept — sandboxed panel render surface (slice 5 / U1, R9/R13).
  *
  * This runs in a sandboxed iframe (manifest `sandbox`): allow-scripts but NO
  * allow-same-origin, so it is a null origin with no `chrome.*`, no extension

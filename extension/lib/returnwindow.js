@@ -1,5 +1,5 @@
 /*
- * ypuf — snooze return-window grouping (Snooze panel).
+ * Kept — snooze return-window grouping (Snooze panel).
  *
  * Pure: bucket pending snooze records into the forward "coming back" timeline —
  * Later today / This evening / Tomorrow / Later this week / This weekend /

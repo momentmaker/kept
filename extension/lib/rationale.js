@@ -1,5 +1,5 @@
 /*
- * ypuf — recall "why this" rationale (Recall v2 / U10).
+ * Kept — recall "why this" rationale (Recall v2 / U10).
  *
  * Pure: name the ONE quiet signal that makes a recall row worth a glance — or '' to
  * suppress it. The panel renders this as a small inline meta icon (with the phrase as

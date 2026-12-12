@@ -1,5 +1,5 @@
 /*
- * ypuf — "your week, unburdened" digest (board soul / U7, R8).
+ * Kept — "your week, unburdened" digest (board soul / U7, R8).
  *
  * Pure: counts what auto-let-go did this week — let go, recalled, (never) lost — for the
  * calm relief line. Counts ONLY auto-closed records (so manual let-gos and snooze-wakes

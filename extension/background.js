@@ -1,5 +1,5 @@
 /*
- * ypuf — service worker (classic worker; no `type: module`).
+ * Kept — service worker (classic worker; no `type: module`).
  *
  * Loading model: deps are pulled in via importScripts() and attach to the
  * single `self.kept` namespace. Listeners that must wake a terminated worker
@@ -1408,9 +1408,9 @@ async function reopenRecord(recordId) {
       if (fresh) { await store.put(snooze.mark(fresh, null), { onEvict: dropEvictedVectors }); await persistSnapshot(); }
     });
   }
-  // The v1 learning (R14/F2): reopening a tab ypuf auto-let-go is the strongest
+  // The v1 learning (R14/F2): reopening a tab that Kept auto-let-go is the strongest
   // "I wanted that" signal — protect its domain. Only auto-closed records count
-  // (a manual let-go the user reopens is not a correction of ypuf).
+  // (a manual let-go the user reopens is not a correction of Kept).
   if (rec.autoClosed && rec.host) {
     const ps = await loadProtection();
     protection.protect(ps, rec.host);

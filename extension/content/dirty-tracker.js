@@ -1,5 +1,5 @@
 /*
- * ypuf — unsaved-input dirty tracker (U3 / R5, R7).
+ * Kept — unsaved-input dirty tracker (U3 / R5, R7).
  *
  * Runs in the page's isolated world. Reports ONLY a boolean — never any page
  * content — so the SW can know, at auto-close time, whether a tab had unsaved

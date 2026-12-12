@@ -1,5 +1,5 @@
 /*
- * ypuf — episodic recall query parser (Recall v2 / U5).
+ * Kept — episodic recall query parser (Recall v2 / U5).
  *
  * Pure: split a recall query into free text + the engine's own grouping pivots —
  * a `with: <session>` operator and a relative time phrase — so recall can narrow

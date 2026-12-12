@@ -1,9 +1,9 @@
 /*
- * ypuf — semantic-recall model-asset lifecycle (U4).
+ * Kept — semantic-recall model-asset lifecycle (U4).
  *
  * The download-once-on-opt-in shell around the pure embedding core (lib/embed.js):
  * fetch the static-embedding asset (model.safetensors + tokenizer.json) from a
- * pinned ypuf GitHub-Release URL, SHA-256-verify the weights against a PINNED hex
+ * pinned Kept GitHub-Release URL, SHA-256-verify the weights against a PINNED hex
  * constant ON DOWNLOAD and AGAIN ON EVERY COLD-START CACHE READ (re-verify guards
  * cache tampering), cache both blobs in Cache Storage, and purge cleanly on opt-out.
  *

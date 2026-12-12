@@ -1,5 +1,5 @@
 /*
- * ypuf — IndexedDB content store + retention (U3).
+ * Kept — IndexedDB content store + retention (U3).
  *
  * Source of truth for archived pages (the MiniSearch index in U4 is a
  * rehydratable view over this). Local-only; nothing is ever transmitted.

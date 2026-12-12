@@ -1,5 +1,5 @@
 /*
- * ypuf — lane placement (board redesign).
+ * Kept — lane placement (board redesign).
  *
  * Pure: the Trello-style drag-placement math, extracted from newtab.js so it can be
  * unit-tested without chrome.* or the DOM. The host keeps the orchestration (the

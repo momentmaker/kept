@@ -1,5 +1,5 @@
 /*
- * ypuf — crypto price provider (slice 5 / U6, R6/R11).
+ * Kept — crypto price provider (slice 5 / U6, R6/R11).
  *
  * A SWAPPABLE provider adapter behind a small contract — { label, origin,
  * buildUrl(tokens), parse(text, tokens) }. The provider is DefiLlama's coins API

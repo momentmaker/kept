@@ -1,5 +1,5 @@
 /*
- * ypuf — zombie eligibility classifier (U4 / R2, R4, R5, R6, R7, R10, R11).
+ * Kept — zombie eligibility classifier (U4 / R2, R4, R5, R6, R7, R10, R11).
  *
  * The single, load-bearing safety gate: decides whether an open tab is an
  * auto-close zombie. Pure — every input (the per-tab record, the dwell/revisit

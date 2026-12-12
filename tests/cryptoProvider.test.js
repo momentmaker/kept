@@ -38,7 +38,7 @@ test('buildUrl drops anything that is not id-shaped — a token cannot inject a 
     `https://coins.llama.fi/chart/coingecko:bitcoin,coingecko:usd-coin?span=2&period=1d&end=${MINUTE_S}`);
 });
 
-// `at` is when the provider observed the latest price (ms) — not when ypuf fetched it.
+// `at` is when the provider observed the latest price (ms) — not when Kept fetched it.
 const AT = 87400 * 1000;
 
 test('parse takes the latest point as the price and the change against the point a day earlier', () => {

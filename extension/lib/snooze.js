@@ -1,5 +1,5 @@
 /*
- * ypuf — snooze scheduling logic (U1 / R4, R6, R8, R9).
+ * Kept — snooze scheduling logic (U1 / R4, R6, R8, R9).
  *
  * Pure: turn a preset into a return schedule, decide what is due, and own the
  * snooze state transitions — all from an injected `now`, no chrome. The service

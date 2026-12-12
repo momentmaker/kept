@@ -1,5 +1,5 @@
 /*
- * ypuf — recall search index (U4).
+ * Kept — recall search index (U4).
  *
  * A MiniSearch inverted index over the store (U3), which stays the source of
  * truth. This module is a rehydratable VIEW: it is snapshotted to storage and

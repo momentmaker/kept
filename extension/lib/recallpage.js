@@ -1,5 +1,5 @@
 /*
- * ypuf — recall panel paging selector (pure core, pattern 18).
+ * Kept — recall panel paging selector (pure core, pattern 18).
  *
  * Decides which record ids belong on a given page of the let-go archive. The SW
  * builds `archive` (a deduped, reverse-chronological list of lightweight metas) and

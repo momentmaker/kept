@@ -1,5 +1,5 @@
 /*
- * ypuf — recall command bar overlay (U6 / flow F2).
+ * Kept — recall command bar overlay (U6 / flow F2).
  *
  * Injected programmatically into the active page by the service worker on the
  * recall hotkey (so it needs no web_accessible_resources). It is
@@ -118,12 +118,12 @@
   style.textContent = STYLES;
   const backdrop = document.createElement('div'); backdrop.className = 'backdrop';
   const panel = document.createElement('div'); panel.className = 'panel';
-  panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-modal', 'true'); panel.setAttribute('aria-label', 'ypuf recall');
+  panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-modal', 'true'); panel.setAttribute('aria-label', 'Kept recall');
 
   const head = document.createElement('div'); head.className = 'head';
   head.append(puffMark(), (() => {
     const brand = document.createElement('span'); brand.className = 'brand';
-    const brandName = document.createElement('b'); brandName.textContent = 'ypuf';
+    const brandName = document.createElement('b'); brandName.textContent = 'Kept';
     brand.append(brandName, document.createTextNode(' · recall'));
     return brand;
   })());

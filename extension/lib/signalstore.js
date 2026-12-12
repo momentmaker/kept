@@ -1,5 +1,5 @@
 /*
- * ypuf — per-URL persistence for the dwell/revisit signal (lib/signal.js).
+ * Kept — per-URL persistence for the dwell/revisit signal (lib/signal.js).
  *
  * The signal used to live in ONE chrome.storage.local blob that every tab switch,
  * in-tab navigation and window focus change read, rewrote whole, and broadcast to

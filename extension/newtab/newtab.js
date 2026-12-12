@@ -1,5 +1,5 @@
 /*
- * ypuf — new-tab panel board host (slice 5).
+ * Kept — new-tab panel board host (slice 5).
  *
  * The board host is the one privileged context (extension origin, holds host
  * grants). It renders the grid, brokers network panels (validate → fetch →
@@ -9,7 +9,7 @@
  * no storage, and no network egress (sandbox CSP). See the plan's KTD.
  *
  * Layers: U1 shell + host↔sandbox channel; U2 boardConfig + edit mode + add flow;
- * the ypuf panel (U3), broker (U4), RSS (U5) and crypto (U6) panel TYPES register
+ * the Recall panel (U3), broker (U4), RSS (U5) and crypto (U6) panel TYPES register
  * into PANEL_TYPES below. The snooze panel — a forward "coming back" timeline —
  * registers there too (the mirror of recall).
  */
@@ -216,7 +216,7 @@
   }
 
   // --- living-puff favicon (slice 1) ---------------------------------------
-  // The tab's favicon as a calm barometer of the snooze queue: the ypuf puff,
+  // The tab's favicon as a calm barometer of the snooze queue: the Kept puff,
   // drawn to a tiny canvas and swapped into the <link rel=icon>, breathing (motion
   // welcome + tab focused only), tinted by the live theme/mood palette, with a
   // moon glow at night and a particle configuration from lib/barometer.js. Pure
@@ -353,7 +353,7 @@
 
   // The arrival's title whisper: a brief welcome-back caption, restored to the mood line.
   function whisperTitle() {
-    document.title = 'ypuf · welcome back';
+    document.title = 'Kept · welcome back';
     if (favWhisperTimer) clearTimeout(favWhisperTimer);
     favWhisperTimer = setTimeout(() => { favWhisperTimer = null; renderMasthead(); }, FAV_MOMENT.arrival.ms);
   }
@@ -955,7 +955,7 @@
   function renderMasthead() {
     const m = moodNow();
     docBody.dataset.mood = m.key;
-    const title = `ypuf · ${m.line}`;   // the tab's calm caption — mood line only, no count, no date (R8/R9)
+    const title = `Kept · ${m.line}`;   // the tab's calm caption — mood line only, no count, no date (R8/R9)
     if (document.title !== title) document.title = title;
     if (!boardSub) return;
     let date = '';
@@ -1108,7 +1108,7 @@
 
   const broker = { load: brokerLoad };
 
-  // --- panel type registry (ypuf U3, rss U5, crypto U6) -------------------
+  // --- panel type registry (Recall U3, rss U5, crypto U6) -------------------
   // A type def: { label, addable, network, buildForm(formEl)->readConfig(),
   //               originOf(cfg)->'https://host', mount(spec, ctx)->{destroy} }
 
@@ -2014,7 +2014,7 @@
     board: { registerPanelType, mountSandbox, send, broker },
   });
 
-  // --- ypuf panel (U3): recall/shelf/back-now, host-rendered ---------------
+  // --- Recall panel (U3): recall/shelf/back-now, host-rendered ---------------
   // Reuses the shipped SW messages (zero new SW data work) and lib/shelf-render.js
   // for the text-only row builders. Page-influenced titles → textContent is
   // load-bearing here, not cosmetic (see shelf-render.js / KTD).
@@ -2594,7 +2594,7 @@
         if (!alive) return;   // torn down before access resolved → no post-teardown feed fetch
         if (!ok) {
           // Grant absent (never granted, or revoked after add) → calm "needs access" (R2).
-          panel.render({ lines: [{ text: 'ypuf needs access to load this feed.' }], foot });
+          panel.render({ lines: [{ text: 'Kept needs access to load this feed.' }], foot });
           addGrantAffordance(ctx);
           return;
         }
@@ -2647,13 +2647,13 @@
         return tokens.length ? { tokens } : null;
       };
     },
-    originOf() { return window.kept.cryptoProvider.origin; }, // ypuf-chosen infra, not a user source
+    originOf() { return window.kept.cryptoProvider.origin; }, // Kept-chosen infra, not a user source
     mount(ctx) {
       const cfg = ctx.spec.config || {};
       const tokens = Array.isArray(cfg.tokens) ? cfg.tokens : [];
       const CP = window.kept.cryptoProvider;
       setPanelLabel(ctx, tokens.length ? tokens.join(' · ') : 'Crypto');
-      const foot = `via ${CP.label} (ypuf-chosen) · sees your IP + timing`;
+      const foot = `via ${CP.label} (Kept-chosen) · sees your IP + timing`;
       const panel = ctx.mountSandbox(ctx.body, () => {}); // glance only — no intents
 
       const source = {
@@ -2675,7 +2675,7 @@
         return { text, tail: `${up ? '▲' : '▼'} ${Math.abs(p.change24h).toFixed(2)}%`, tone: up ? 'pos' : 'neg' };
       };
       // Stamp with when the prices were TRUE (the provider's own observation time); fall
-      // back to when ypuf fetched them only for a value cached before prices carried it.
+      // back to when Kept fetched them only for a value cached before prices carried it.
       const draw = (prices, fetchedAt) => {
         const lines = (prices || []).map(lineOf);
         const ts = CP.observedAt(prices) || fetchedAt;
@@ -2696,7 +2696,7 @@
       panelHasAccess(CP.origin).then((ok) => {
         if (!alive) return;   // torn down before access resolved → install nothing (no leaked interval/fetch)
         if (!ok) {
-          panel.render({ lines: [{ text: 'ypuf needs access to fetch prices.' }], foot });
+          panel.render({ lines: [{ text: 'Kept needs access to fetch prices.' }], foot });
           addGrantAffordance(ctx);
           return;
         }
@@ -2728,7 +2728,7 @@
   // --- Top sites panel ------------------------------------------------------
   // Most-visited sites via chrome.topSites — local, never transmitted. On-brand:
   // *measured* importance (most-visited), not *declared* organization (§9). Host-
-  // rendered (first-party, like the ypuf panel); only http(s) sites are openable.
+  // rendered (first-party, like the Recall panel); only http(s) sites are openable.
 
   registerPanelType('topsites', {
     label: 'Top sites',

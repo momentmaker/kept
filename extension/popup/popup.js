@@ -1,5 +1,5 @@
 /*
- * ypuf — popup shell (U1).
+ * Kept — popup shell (U1).
  *
  * The shelf list (U7), the let-go button wiring (U5), and the privacy
  * controls / what's-indexed view (U8) attach to these elements as they land.
@@ -406,7 +406,7 @@
   function enableAuto() {
     chrome.permissions.request({ origins: ['<all_urls>'] }, (granted) => {
       if (chrome.runtime.lastError || !granted) {
-        setNote('ypuf needs access to your pages to let tabs go for you.');
+        setNote('Kept needs access to your pages to let tabs go for you.');
         return;
       }
       chrome.runtime.sendMessage({ type: 'auto-enable' }, (resp) => {
@@ -496,7 +496,7 @@
   document.getElementById('open-indexed')?.addEventListener('click', showIndexed);
   document.getElementById('indexed-back')?.addEventListener('click', () => { panel.hidden = true; shelf.hidden = false; });
 
-  // Protected-sites view (U8/R14): what ypuf has learned to keep, correctable.
+  // Protected-sites view (U8/R14): what Kept has learned to keep, correctable.
   const protectedPanel = document.getElementById('protected-panel');
   const protectedListEl = document.getElementById('protected-list');
   const protectedEmpty = document.getElementById('protected-empty');

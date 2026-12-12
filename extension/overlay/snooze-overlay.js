@@ -1,5 +1,5 @@
 /*
- * ypuf — in-page snooze overlay.
+ * Kept — in-page snooze overlay.
  *
  * Injected programmatically into the active page by the service worker on the
  * snooze hotkey (so it needs no web_accessible_resources). It mirrors the recall

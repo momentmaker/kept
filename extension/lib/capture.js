@@ -1,5 +1,5 @@
 /*
- * ypuf — let-go (manual archive) pipeline (U5 / flow F1).
+ * Kept — let-go (manual archive) pipeline (U5 / flow F1).
  *
  * Orchestration only. Every chrome.* touch (inject, close, session storage)
  * is injected via `deps`, so the gate-routing, fallback chain, in-flight

@@ -1,5 +1,5 @@
 /*
- * ypuf — the snooze "barometer": snooze-queue counts → an abstract favicon state.
+ * Kept — the snooze "barometer": snooze-queue counts → an abstract favicon state.
  *
  * Pure. Maps the snooze queue ({ back, snoozed } counts) to the three calm
  * configurations the living-puff favicon renders: clear (puff at rest), scheduled

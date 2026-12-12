@@ -1,5 +1,5 @@
 /*
- * ypuf — proactive "reaching for these" ranker (Recall v2 / U9).
+ * Kept — proactive "reaching for these" ranker (Recall v2 / U9).
  *
  * Pure: before the user types anything, order the recent let-go records by how
  * likely they want each one RIGHT NOW — recency of last foreground activity

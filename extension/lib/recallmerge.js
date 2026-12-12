@@ -1,5 +1,5 @@
 /*
- * ypuf — one-box cross-state merge (Recall v2 / U2).
+ * Kept — one-box cross-state merge (Recall v2 / U2).
  *
  * Unifies the three recall states into one deduped result set: the let-go
  * archive, snoozed pages (both index-backed, carrying content), and currently

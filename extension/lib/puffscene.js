@@ -1,5 +1,5 @@
 /*
- * ypuf — the living-puff favicon scene: a barometer state + a breath phase →
+ * Kept — the living-puff favicon scene: a barometer state + a breath phase →
  * a flat list of drawable primitives the host paints to a canvas.
  *
  * Pure. No canvas, no color: each primitive carries a `role` (core | particle |
@@ -9,7 +9,7 @@
  * favicon canvas. `breath ∈ [0,1]` modulates the core's gentle scale/opacity and
  * the particle drift — a fixed breath gives the reduced-motion still frame, which
  * still carries the state by configuration (particles present + dot), not motion.
- * The geometry is the ypuf puff mark (the four drifting circles) scaled into BOX.
+ * The geometry is the Kept puff mark (the four drifting circles) scaled into BOX.
  */
 (function (root) {
   'use strict';

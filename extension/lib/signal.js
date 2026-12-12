@@ -1,5 +1,5 @@
 /*
- * ypuf — passive dwell/revisit signal collector (U9 / R19).
+ * Kept — passive dwell/revisit signal collector (U9 / R19).
  *
  * Banks data for slice 2's auto-let-go; CONSUMED BY NOTHING in slice 1.
  *

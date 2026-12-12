@@ -1,5 +1,5 @@
 /*
- * ypuf — network-panel retry backoff (pure).
+ * Kept — network-panel retry backoff (pure).
  *
  * A failing panel host must not be retried on every tick and every new-tab open:
  * keyless providers (CoinGecko) rate-limit per IP and count failed requests too, so
