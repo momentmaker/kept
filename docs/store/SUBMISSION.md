@@ -19,10 +19,8 @@ Chrome Web Store developer docs (2026). Companion files: `listing.md` (copy),
 - [x] **Version** — `manifest.json` bumped to **`1.0.0`** for the public launch
       (increment on every resubmission). Dashboard **release notes** come from the
       `[1.0.0]` section of `../../CHANGELOG.md`.
-- [ ] **Name** — manifest `name` is `Kept` (limit is 75 chars). The store
-      listing *title* can be the longer `Kept — close tabs, find them by content`
-      without touching the manifest. Decide if you want the long form in the
-      toolbar too (then expand the manifest `name`).
+- [ ] **Name** — manifest `name` is `Kept — a calm new tab that tidies itself`
+      (limit 75 chars; the Web Store uses it as the listing title) and `short_name` is `Kept`.
 - [x] **Store icon** — `icons/icon128.png` regenerated with the puff mark
       centered in a **96×96** area on a 128px transparent canvas (**16px pad**),
       so it no longer hugs the corner. ✓

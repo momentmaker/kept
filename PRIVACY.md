@@ -1,6 +1,6 @@
 # Kept — Privacy Policy
 
-**Effective date:** 2026-06-18
+**Effective date:** 2026-12-11
 **Applies to:** the Kept Chrome extension ("Kept", "the extension").
 
 ## The one-sentence version

@@ -100,7 +100,7 @@ reaches the search box. See origin: `docs/brainstorms/2026-06-22-kept-recall-sup
 - `extension/lib/highlight.js` — `segments(text, query) -> [{text, hl}]`, literal lowercased
   `indexOf` matching, rendered text-only.
 - `extension/lib/shelf-render.js` — `itemRow` + `toDom` (textContent/setAttribute only; never
-  innerHTML). `extension/newtab/newtab.js` — `registerPanelType` (Recall = `'Kept'`),
+  innerHTML). `extension/newtab/newtab.js` — `registerPanelType` (Recall = `LEGACY_RECALL_PANEL_TYPE`),
   `row(it, tags, action)`, `renderList`, `applyQuery` (180ms debounce → `send('recall-search')`,
   guarded by a `seq` token), the blank-q `list-recent` render (guarded only by `if (destroyed)`),
   `panelEmpty`, `reduceMotion()`, the `boardkeys`-driven keyboard cursor, `clearKbdCursor`.

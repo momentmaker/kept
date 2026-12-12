@@ -321,7 +321,7 @@ a live open-tabs array, with no `chrome.*` access.
   tier, then `tabstate[id].lastActivatedAt` desc, then tab id) before the cap so the
   same window yields the same set across runs; cap to `maxSize` (drop lowest-signal
   first: same-window-only before spawn-tree); return `[]` when no confident sibling.
-- Follow the UMD-ish interop wrapper; export `{ computeSet }` on `self.Kept.cluster`.
+- Follow the UMD-ish interop wrapper; export `{ computeSet }` on `self.kept.cluster`.
 
 **Execution note:** Implement test-first — this is the pure core and the privacy
 gate's first line.

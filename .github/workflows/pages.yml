@@ -2,7 +2,8 @@ name: Deploy kept.orchurate.com
 
 # Publishes the static site/ folder to GitHub Pages.
 # One-time setup: repo Settings → Pages → Source = "GitHub Actions".
-# Custom domain kept.orchurate.com is carried by site/CNAME; point DNS at GitHub Pages.
+# The custom domain is set in the Pages settings (API: PUT repos/OWNER/REPO/pages cname=…):
+# a workflow-built Pages site ignores site/CNAME, which only documents the intended domain.
 
 on:
   push:

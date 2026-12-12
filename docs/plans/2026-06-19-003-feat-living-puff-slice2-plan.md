@@ -200,7 +200,7 @@ for both the arrival and let-go moments.
   Expose `BOX` (or reuse puffscene's) so the host scales consistently.
 
 **Patterns to follow:**
-- `extension/lib/puffscene.js` and `extension/lib/returnwindow.js` (pure, injected inputs, clamp, UMD/`self.Kept` wrapper).
+- `extension/lib/puffscene.js` and `extension/lib/returnwindow.js` (pure, injected inputs, clamp, UMD/`self.kept` wrapper).
 
 **Test scenarios:**
 - Happy path: `arrival(0)` is above the cluster (small `y`) at low opacity; `arrival(1)` is at the cluster base

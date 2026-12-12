@@ -123,7 +123,7 @@ back" windows, soonest first.
 **Requirements:** F1 (glance at what's coming back), AE1, AE4.
 **Dependencies:** none.
 **Files:** create `extension/lib/returnwindow.js`; create `tests/returnwindow.test.js`.
-**Approach:** Mirror `lib/timegroup.js` shape (UMD/DI wrapper exporting `self.Kept` +
+**Approach:** Mirror `lib/timegroup.js` shape (UMD/DI wrapper exporting `self.kept` +
 `module.exports`; injected `now`; empty groups dropped). Export
 `windows(records, now) -> [{ key, label, items }]`, ordered soonest-first, with
 `untilStartup` records last. Buckets computed from each record's `returnAt`

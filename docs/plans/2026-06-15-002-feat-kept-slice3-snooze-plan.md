@@ -272,7 +272,7 @@ is due, and owns the snooze state transitions — unit-testable with an injected
 - `mark(record, state)` → returns the record with `snoozeState` set
   (`'snoozed'|'back-now'|null`); null also clears `returnAt`/`untilStartup`
   (reopen → normal tab).
-- UMD wrapper + `module.exports`/`self.Kept.snooze`, mirroring `signal.js`.
+- UMD wrapper + `module.exports`/`self.kept.snooze`, mirroring `signal.js`.
 
 **Execution note:** Test-first for the preset/overdue/state math.
 

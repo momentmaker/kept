@@ -246,7 +246,7 @@ present, up) vs. clear (bare puff) vs. back-now (dot) — they just lose the bre
 - Fail safe: non-numeric / undefined / malformed input → `clear`, never throws (mirrors `returnwindow`/`timegroup`).
 
 **Patterns to follow:**
-- `extension/lib/returnwindow.js` and `extension/lib/timegroup.js` (pure, injected inputs, fail-safe, UMD/`self.Kept` wrapper).
+- `extension/lib/returnwindow.js` and `extension/lib/timegroup.js` (pure, injected inputs, fail-safe, UMD/`self.kept` wrapper).
 
 **Test scenarios:**
 - Happy path: empty queue (0, 0) → `clear` (0 particles, no dot). Covers AE1.

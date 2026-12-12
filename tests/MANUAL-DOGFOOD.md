@@ -104,7 +104,7 @@ math) is covered by `node --test`. The behavior below depends on real
 
 ## Passive dwell/revisit signal (U9 — invisible)
 
-No UI in slice 1. In the SW DevTools → **Application → IndexedDB → Kept → signal**
+No UI in slice 1. In the SW DevTools → **Application → IndexedDB → ypuf → signal**
 (one row per URL), after browsing a few normal pages:
 
 - [ ] Rows show accumulating `dwell` (ms), `revisits` (count) and `lastActiveAt`.
@@ -362,7 +362,7 @@ boundary, and the host-permission grants — is verified by hand.
       `new Image().src='https://example.com/x.png'` are **blocked by CSP** (no
       network request leaves — check the Network tab). This is the egress wall.
 - [ ] **Forged-intent drop:** from the page console, post a message as if from a
-      stray frame — `window.postMessage({Kept:'panel',v:1,kind:'intent',intent:'open',index:0},'*')`
+      stray frame — `window.postMessage({kept:'panel',v:1,kind:'intent',intent:'open',index:0},'*')`
       — and confirm the host does **not** act on it (the live `event.source` check
       rejects any source that is not the panel's own `contentWindow`).
 
@@ -639,6 +639,9 @@ boundary, and the host-permission grants — is verified by hand.
       stays cool with the starfield off. Resizing the window re-fits the field.
 
 # Puff logo, polish & quick-open unify — slice 3 (U9 / U10 / U11)
+
+> **Superseded in v2.0.0:** the puff mark checks below describe the retired logo — walk the
+> "v2.0.0 — Kept rename" section for the current mark. Keep the non-mark checks.
 
 ## The puff mark (U9)
 

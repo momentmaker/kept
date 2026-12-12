@@ -17,12 +17,13 @@ const ALLOWED = {
   'tests/modelasset-cache.test.js': 1,
   'tests/boardclean.test.js': 3,           // v1 board fixtures
   'tests/brand.test.js': 1,                // asserts the old mark file is gone
-  'tests/MANUAL-DOGFOOD.md': 2,            // the real Cache Storage bucket name testers see
+  'tests/MANUAL-DOGFOOD.md': 3,            // the real Cache Storage bucket + archive DB names testers see
   'CHANGELOG.md': 1,                       // "… is now Kept"
   'CLAUDE.md': 2,                          // rename note + legacy storage pointer
   'docs/CONTEXT.md': 1,                    // rename history
+  'docs/superpowers/specs/2026-12-11-rename-to-kept-design.md': 28,   // the rename's own spec
+  'docs/superpowers/plans/2026-12-11-rename-to-kept.md': 86,          // and its plan
 };
-const ALLOWED_DIRS = ['docs/superpowers/'];   // the rename's own spec and plan
 
 function mentions() {
   let out = '';
@@ -43,7 +44,7 @@ function mentions() {
 }
 
 test('the old name appears only in allowlisted files', () => {
-  const stray = Object.keys(mentions()).filter((f) => !(f in ALLOWED) && !ALLOWED_DIRS.some((d) => f.startsWith(d)));
+  const stray = Object.keys(mentions()).filter((f) => !(f in ALLOWED));
   assert.deepEqual(stray, [], `remove the old name from: ${stray.join(', ')}`);
 });
 

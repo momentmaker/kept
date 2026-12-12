@@ -158,7 +158,7 @@ Create `extension/lib/recallpage.js`:
   const api = { pageIds };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.Kept = Object.assign(root.Kept || {}, { recallpage: api });
+  root.kept = Object.assign(root.kept || {}, { recallpage: api });
 })(typeof self !== 'undefined' ? self : globalThis);
 ```
 
@@ -180,7 +180,7 @@ In `extension/background.js`, add the import after line 30 (`'lib/proactive.js',
 Then add `recallpage` to the destructure on line 42:
 
 ```js
-const { store, vectorstore, embed, modelasset, search, capture, cluster, exclusion, signal, tabstate, eligibility, protection, eagerness, digest, snooze, privacy, titles, recallrank, recallmerge, recallquery, proactive, recallpage, rationale } = self.Kept;
+const { store, vectorstore, embed, modelasset, search, capture, cluster, exclusion, signal, tabstate, eligibility, protection, eagerness, digest, snooze, privacy, titles, recallrank, recallmerge, recallquery, proactive, recallpage, rationale } = self.kept;
 ```
 
 - [ ] **Step 6: Run the full suite to confirm no regressions**

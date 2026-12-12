@@ -101,7 +101,7 @@ the product is meant to cure (§9: "calm comes from panel **design**, not minima
   renderer is host glue (`lib/moonrender.js`). `lib/starfield.js` adapts (does not copy)
   `../pilgrim-podcast/js/universe.js`, reduced to a calm, perf-cheap subset.
 - **Panel theming extends the pattern-16 channel, it doesn't pierce the sandbox.** Add a
-  `kind:'theme'` envelope (`{ Kept:'panel', v:1, kind:'theme', mode }`) to `lib/channel.js`;
+  `kind:'theme'` envelope (`{ kept:'panel', v:1, kind:'theme', mode }`) to `lib/channel.js`;
   `panels/sandbox.js` applies `data-theme`/star to its own `<html>` and carries a per-mode
   token block in `panels/sandbox.html`. The host posts the current mode on mount and re-posts
   on every theme change. The payload is a single enum string — not page content — so the
@@ -302,7 +302,7 @@ an allow-list**, then set `data-theme`/star on its `<html>`), `extension/panels/
 (per-mode token block + tokenized styles), `extension/newtab/newtab.js` (a module-level
 live-frame registry + a `postTheme` on `mountSandbox`; post the current mode on mount and
 re-post to all live frames on theme change). Test `tests/MANUAL-DOGFOOD.md`.
-**Approach:** Extend the pattern-16 protocol with `{ Kept:'panel', v:1, kind:'theme', mode }`.
+**Approach:** Extend the pattern-16 protocol with `{ kept:'panel', v:1, kind:'theme', mode }`.
 **Live-frame registry:** today `mounted[]` only holds teardown fns and each panel's frame
 handle is a local closure — so add a module-level `panelFrames` set; each `mountSandbox`
 registers `{ frame, postTheme }` (where `postTheme` posts the theme, queued until `ready`

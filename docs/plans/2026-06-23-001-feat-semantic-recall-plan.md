@@ -170,7 +170,7 @@ tokenize via the pure-JS WordPiece (over potion's flat vocab); sum token rows / 
 cosine. Pure — no `chrome.*`, no network. Smoke-test the tokenizer against potion's real
 `tokenizer.json`.
 **Patterns to follow:** `extension/lib/rank.js`, `extension/lib/recallmerge.js` (IIFE +
-`module.exports` + `root.Kept`, dep resolution `self.Kept.X || require`); Pattern 18.
+`module.exports` + `root.kept`, dep resolution `self.kept.X || require`); Pattern 18.
 **Test scenarios:**
 - Known text + tiny fixture matrix → expected pooled, unit-length vector (happy path).
 - Empty / whitespace-only text → a safe zero/neutral vector, no NaN.

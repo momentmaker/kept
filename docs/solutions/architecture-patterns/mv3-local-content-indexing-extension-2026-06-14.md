@@ -835,7 +835,7 @@ does," and Recall v2 answered it for six surfaces at once.
 - **Reconcile:** `extension/lib/search.js` `reconcile()` (rebuild on divergence)
   with `extension/lib/store.js` as source of truth.
 - **No-build interop:** the wrapper at the bottom of every `extension/lib/*.js`
-  (`module.exports` + `self.Kept`); tests under `tests/*.test.js`.
+  (`module.exports` + `self.kept`); tests under `tests/*.test.js`.
 - **Serialized writes (7):** `extension/background.js` `mutateTabstate` (one
   `_tabstateChain` behind every per-tab write).
 - **Offscreen audio (8):** `extension/background.js` `ensureOffscreen`/`puff` and

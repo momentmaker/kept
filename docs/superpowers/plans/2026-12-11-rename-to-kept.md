@@ -1475,14 +1475,20 @@ EOF
 
 ---
 
-## Release runbook (after PRs 1–4 merge)
+## Release runbook
 
-Not code tasks — follow in order (spec §6). Steps marked **owner** need you.
+Not code tasks — follow in order (spec §6). Steps marked **owner** need you. Revised after
+the PR 4 review: a workflow-built Pages site ignores `site/CNAME`, so the domain is set by
+API, and ypuf.com must keep serving the privacy page until the store listing moves.
 
-- [ ] **R1 (owner + Claude):** dogfood a few days in Brave, reloading from this folder; walk the `## v2.0.0` section of `tests/MANUAL-DOGFOOD.md`.
-- [ ] **R2 (owner):** DNS — CNAME `kept` → `momentmaker.github.io` on orchurate.com; create the `kept@orchurate.com` inbox. Merge PR 4 only after the record resolves (`dig +short kept.orchurate.com`).
-- [ ] **R3 (Claude, with OK):** `gh repo rename kept --repo momentmaker/ypuf --yes`; `gh repo edit momentmaker/kept --homepage https://kept.orchurate.com`; `git remote set-url origin git@github.com:momentmaker/kept.git`; confirm Pages shows custom domain `kept.orchurate.com` with HTTPS enforced; confirm `curl -sI https://github.com/momentmaker/kept/releases/download/semantic-model-v1/model.safetensors` returns a 302.
-- [ ] **R4 (Claude):** `scripts/release.sh 2.0.0 --push`; watch the run with `gh run watch` and **confirm it is green** (v1.2.0's run failed — never assume).
-- [ ] **R5 (owner, Claude prepares):** re-shoot the six screenshots from the dogfood profile (`docs/store/assets/screenshot-1-recall.png` … `screenshot-6-livingmark.png`, 1280×800) and remake both promo tiles (`promo-small-440x280.png`, `promo-marquee-1400x560.png`) with the mark + "Kept"; in the Web Store dashboard update description, screenshots, tiles, privacy URL `https://kept.orchurate.com/privacy`, homepage, support email; submit.
-- [ ] **R6 (owner):** after v2.0.0 is live, retire ypuf.com.
+- [ ] **R1 (owner):** dogfood a few days in Brave — `git -C ~/GitHub/momentmaker/ypuf fetch && git -C ~/GitHub/momentmaker/ypuf switch rename/site-docs-guard`, reload the extension, walk the `## v2.0.0` section of `tests/MANUAL-DOGFOOD.md`. (Model re-downloads 404 until R3; a cached model keeps working.) Switch back to `main` afterwards.
+- [ ] **R2 (owner):** DNS — CNAME `kept` → `momentmaker.github.io` on orchurate.com; create the `kept@orchurate.com` inbox. Check `dig +short kept.orchurate.com`.
+- [ ] **R3 (owner merges, then Claude immediately, with OK):** merge #42 → #43 → #44 → PR 4 in order. Then, back to back:
+  1. `gh repo rename kept --repo momentmaker/ypuf --yes`; `gh repo edit momentmaker/kept --homepage https://kept.orchurate.com`; `git remote set-url origin git@github.com:momentmaker/kept.git`.
+  2. `gh api -X PUT repos/momentmaker/kept/pages -f cname=kept.orchurate.com`; wait for the certificate, then `gh api -X PUT repos/momentmaker/kept/pages -F https_enforced=true`.
+  3. **Same moment as step 2:** a Cloudflare redirect rule on ypuf.com: `ypuf.com/*` → `https://kept.orchurate.com/$1` (301), so the live listing's `https://ypuf.com/privacy` keeps resolving. (Pages serves one domain and does not redirect the old one.)
+  4. Verify: `curl -sI https://ypuf.com/privacy` → 301 to kept.orchurate.com; `curl -sI https://kept.orchurate.com/privacy` → 200; `curl -sI https://github.com/momentmaker/kept/releases/download/semantic-model-v1/model.safetensors` → 302.
+- [ ] **R4 (Claude):** `scripts/release.sh 2.0.0 --push`; watch with `gh run watch` and **confirm it is green** (v1.2.0's run failed — never assume).
+- [ ] **R5 (owner, Claude prepares):** re-shoot the six screenshots (`docs/store/assets/screenshot-1-recall.png` … `screenshot-6-livingmark.png`, 1280×800) and both promo tiles; in the Web Store dashboard update description, screenshots, tiles, privacy URL `https://kept.orchurate.com/privacy`, homepage, support email; submit.
+- [ ] **R6 (owner):** after v2.0.0 is live with the new privacy URL: remove the ypuf.com redirect and retire the domain.
 - [ ] **R7 (Claude):** update project memory (`rename-to-kept.md`, store pipeline note) and delete `IMPLEMENTATION_PLAN.md`.

@@ -14,9 +14,8 @@ Alternatives:
 - `Kept — close tabs, find them by content`
 - `Kept` (bare — relies on the summary for discovery)
 
-> The manifest `name` is currently `Kept`. The store listing title can be the
-> longer form above without changing the manifest. (If you'd rather the longer
-> name show in the toolbar/extension list too, expand the manifest `name`.)
+> The Web Store takes the listing title from the manifest `name`, which is
+> `Kept — a calm new tab that tidies itself` since v2.0.0 (`short_name` is `Kept`).
 
 ## Summary (short description, one line)
 

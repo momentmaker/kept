@@ -195,19 +195,20 @@ project memory is also keyed to this path.
 3. **Visible rebrand** — §5 (text, mark, favicon + moments, store assets).
 4. **Site + docs + guard** — §6 (guard lands last, once everything is clean).
 
-**Outside steps (order is load-bearing):**
+**Outside steps (order is load-bearing; revised after the PR 4 review):**
 
 | # | Step | Owner |
 |---|---|---|
-| 1 | Merge PRs 1–4; dogfood a few days in Brave (reload from this folder) | owner + Claude |
+| 1 | Dogfood the top of the PR stack in Brave (check it out in this folder, reload) | owner |
 | 2 | DNS: `kept` CNAME → `momentmaker.github.io` on orchurate.com; create `kept@orchurate.com` | owner |
-| 3 | Rename GitHub repo → `kept`; homepage `https://kept.orchurate.com`; update local remote; verify Pages custom domain + HTTPS | Claude (`gh`), with OK |
+| 3 | Merge PRs 1–4 in order, then immediately: rename repo → `kept` (homepage, local remote); set the Pages custom domain **by API** (`site/CNAME` is ignored for workflow-built Pages) + HTTPS; **at the same moment** add a ypuf.com → kept.orchurate.com 301 redirect | owner + Claude |
 | 4 | `scripts/release.sh 2.0.0 --push`; **confirm the publish run is green** | Claude |
 | 5 | CWS dashboard: description, screenshots, promo tiles, privacy URL `https://kept.orchurate.com/privacy`, homepage, support email; submit | owner (Claude prepares assets + copy) |
-| 6 | After v2.0.0 is live: retire ypuf.com | owner |
+| 6 | After v2.0.0 is live with the new privacy URL: remove the redirect, retire ypuf.com | owner |
 
-Step 3 must precede 4 (the model URL points at `momentmaker/kept`). Step 6 must
-follow 5 (the live listing's privacy URL is on ypuf.com).
+Step 3's rename must precede 4 (the model URL points at `momentmaker/kept`). The
+redirect in step 3 keeps the live listing's `ypuf.com/privacy` resolving until step 5
+replaces it — a dead privacy link can get a listing pulled.
 
 ## 7. Testing
 
