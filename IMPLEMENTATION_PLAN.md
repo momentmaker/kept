@@ -24,4 +24,22 @@ Detailed tasks: `docs/superpowers/plans/2026-12-11-rename-to-kept.md` · Spec: `
 **Goal**: Site on kept.orchurate.com; all docs say Kept; guard test; v2.0.0 shipped.
 **Success Criteria**: Guard passes; publish run green; store listing updated; old domain retired last.
 **Tests**: `tests/legacy-name.test.js`, `npm test`.
-**Status**: In Progress — PR #45 open; release runbook (plan) pending
+**Status**: Complete except the last step — v2.0.0 shipped; listing update in review; delete the old-domain redirect once it's live
+
+---
+
+# Tab sprawl — stages
+
+Detailed tasks: `docs/superpowers/plans/2026-12-12-tab-sprawl.md` · Spec: `docs/superpowers/specs/2026-12-12-tab-sprawl-design.md`
+
+## Stage 5: Engagement buys time (PR 1, Tasks 1–4)
+**Goal**: Engagement doubles the window instead of immunity; restored/never-viewed tabs wait; clocks survive restarts; ≤ 5 closes per sweep.
+**Success Criteria**: Owner's Brave tab bar thins on its own; no mass close after update.
+**Tests**: `tests/tabstate.test.js`, `tests/eligibility.test.js`, `tests/capture.test.js`, `tests/autoletgo-wiring.test.js`, `npm test`.
+**Status**: Not Started
+
+## Stage 6: Threads settle (PR 2, Tasks 5–8)
+**Goal**: Cold research threads settle as one set — one undo, one row, one click back.
+**Success Criteria**: A day-old search burst becomes one "N pages" row that restores everything.
+**Tests**: `tests/threads.test.js`, `tests/eagerness.test.js`, `tests/autoletgo-wiring.test.js`, `npm test`, manual dogfood.
+**Status**: Not Started
