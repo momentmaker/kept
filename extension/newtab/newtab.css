@@ -1,5 +1,5 @@
 /*
- * ypuf — new-tab panel board (slice 5).
+ * Kept — new-tab panel board (slice 5).
  *
  * Reuses the warm-paper :root tokens from ../style.css (loaded first). The board
  * is calm by design: no animation, no auto-play, quiet chrome. Panels flow
@@ -49,7 +49,7 @@ html:not([data-theme="dark"]):not([data-theme="star"]) body[data-mood="night"] {
   margin-bottom: 28px;
 }
 .board-brand { display: flex; flex-direction: column; gap: 7px; }
-.board-head .puff-mark { width: 22px; height: 22px; }   /* a touch larger beside the 27px wordmark */
+.board-head .kept-mark { width: 22px; height: 22px; }   /* a touch larger beside the 27px wordmark */
 .board-head .wordmark {
   font-family: var(--font-display);
   font-size: 27px;
@@ -286,6 +286,7 @@ html:not([data-theme="dark"]):not([data-theme="star"]) body[data-mood="night"] {
   position: relative; top: -1px;
   background: var(--warm-gray);
 }
+/* data-type "ypuf" = LEGACY_RECALL_PANEL_TYPE (lib/legacynames.js) */
 .panel[data-type="ypuf"]     .panel-title::before { background: var(--accent-amber); }
 .panel[data-type="rss"]      .panel-title::before { background: var(--accent-slate); }
 .panel[data-type="topsites"] .panel-title::before { background: var(--accent-rose); }
@@ -383,7 +384,7 @@ html:not([data-theme="dark"]):not([data-theme="star"]) body[data-mood="night"] {
 .btn-primary:hover { filter: brightness(0.95); }
 .add-error { color: var(--accent-rose); font-size: 12px; margin: 0; }
 
-/* ypuf panel (U3) — recall search + shelf, host-rendered. */
+/* Recall panel (U3) — recall search + shelf, host-rendered. */
 .recall-search {
   font: inherit; font-size: 13px; width: 100%;
   padding: 6px 9px; margin-bottom: 8px;
@@ -567,7 +568,7 @@ html:not([data-theme="dark"]):not([data-theme="star"]) body[data-mood="night"] {
 
 /* Panel empty states (Recall + Snooze, U6): a centered visual over a teaching line + a
    quieter second line, with a time-of-day mood glow — each panel's promise, made visible.
-   Snooze's chip drifts away and floats back; Recall's puff scatters and reforms. */
+   Snooze's chip drifts away and floats back; Recall's dot lifts into the back tab and drops home. */
 .panel-empty { display: flex; flex-direction: column; align-items: center; gap: 13px; padding: 26px 12px 22px; text-align: center; }
 .panel-empty p { font-size: 12.5px; max-width: 30ch; line-height: 1.5; margin: 0; }
 .panel-empty .empty-sub { font-size: 11.5px; opacity: 0.72; }
@@ -587,16 +588,17 @@ body[data-mood="night"] .panel-empty { --empty-glow: rgba(150, 135, 190, 0.20); 
 .panel .recent-item:focus-within .snooze-controls { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .panel .recent-item .snooze-controls { transition: none; } }
 
-/* Recall puff: the mark scatters up-and-right and fades (a tab let go), then reforms (recalled). */
-.panel-empty .recall-puff { width: 30px; height: 30px; color: var(--accent-amber); display: block; }
+/* Recall empty state: the dot lifts into the back tab (a tab let go, kept), rests, then
+   drops back into the front tab (recalled). */
+.panel-empty .recall-mark { width: 30px; height: 30px; color: var(--accent-amber); display: block; }
+.panel-empty .recall-mark .mark-dot { transform-box: fill-box; transform-origin: center; }
 @media (prefers-reduced-motion: no-preference) {
-  .panel-empty .recall-puff { animation: puff-recall 4.8s ease-in-out infinite; transform-origin: 50% 58%; }
-  @keyframes puff-recall {
-    0%   { transform: translate(0, 0) scale(1); opacity: 1; filter: blur(0); }
-    28%  { transform: translate(5px, -6px) scale(1.25); opacity: 0; filter: blur(3px); }  /* puff away, up-right */
-    48%  { transform: translate(5px, -6px) scale(1.25); opacity: 0; filter: blur(3px); }  /* gone — the calm beat */
-    74%  { transform: translate(-1px, 1px) scale(1.04); opacity: 1; filter: blur(0); }    /* reforms, a soft overshoot */
-    88%, 100% { transform: translate(0, 0) scale(1); opacity: 1; filter: blur(0); }       /* settles, then rests */
+  .panel-empty .recall-mark .mark-dot { animation: mark-recall 4.8s ease-in-out infinite; }
+  @keyframes mark-recall {
+    0%, 12%   { transform: translate(0, 0) scale(1); opacity: 1; }
+    34%, 56%  { transform: translate(4.5px, -6.5px) scale(0.5); opacity: 0.45; }  /* settled in the back tab */
+    80%       { transform: translate(0, 0.6px) scale(1.04); opacity: 1; }         /* drops home, soft overshoot */
+    90%, 100% { transform: translate(0, 0) scale(1); opacity: 1; }
   }
 }
 

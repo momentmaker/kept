@@ -4,7 +4,8 @@
  *
  * Pure. No canvas, no color: each primitive carries a `role` and the host maps it to
  * a palette fill and draws in array order (back→front: back tab, front tab, core dot,
- * particles, signal dot). Coordinates are in a BOX-unit square (the 16px mark × 2).
+ * particles, signal dot). Coordinates are in a BOX-unit square (the 16px
+ * mark, inset to clear the tile border).
  * `breath ∈ [0,1]` modulates the core dot's scale/opacity and the particle drift; a
  * fixed breath gives the reduced-motion still frame, which still carries the state by
  * configuration (particles present + dot), not motion.
@@ -17,9 +18,9 @@
   'use strict';
 
   const BOX = 32;
-  const BACK = Object.freeze({ x: 8.4, y: 2.8, w: 21.6, h: 19.6, r: 4.4, sw: 3.2, op: 0.3 });
-  const FRONT = Object.freeze({ x: 2, y: 10, w: 23.6, h: 20, r: 4.8, sw: 4.0, op: 0.6 });
-  const DOT = Object.freeze({ x: 13.8, y: 21.2, r: 5.6 });
+  const BACK = Object.freeze({ x: 10, y: 5, w: 17.6, h: 16, r: 3.8, sw: 2.6, op: 0.32 });
+  const FRONT = Object.freeze({ x: 5, y: 11.4, w: 19.4, h: 16.6, r: 4, sw: 3.2, op: 0.62 });
+  const DOT = Object.freeze({ x: 13.2, y: 20.6, r: 4.6 });
 
   const BREATH_SCALE = 0.08; // ±4% core scale across the breath
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -44,8 +45,8 @@
     const out = [];
     for (let i = 0; i < n; i++) {
       out.push({
-        x: clamp(19 + i * 2.6, BACK.x + 2, BACK.x + BACK.w - 2),
-        y: clamp(7 + (i % 2) * 1.2 - breath * 1.5, BACK.y + 2, FRONT.y - 1.5),
+        x: clamp(17.5 + i * 2.4, BACK.x + 2, BACK.x + BACK.w - 2),
+        y: clamp(8.6 + (i % 2) * 0.8 - breath * 1.5, BACK.y + 2, FRONT.y - 1.5),
         r: 1.3,
         opacity: clamp(0.5 - i * 0.06, 0.15, 1),
         role: 'particle',
@@ -59,8 +60,8 @@
     const out = [];
     for (let i = 0; i < n; i++) {
       out.push({
-        x: clamp(6 + i * 3, FRONT.x + 2, FRONT.x + FRONT.w - 2),
-        y: clamp(27 + (i % 2) * 0.8 + breath * 0.6, FRONT.y + 2, FRONT.y + FRONT.h - 1.6),
+        x: clamp(8 + i * 2.8, FRONT.x + 2, FRONT.x + FRONT.w - 2),
+        y: clamp(25.4 + (i % 2) * 0.6 + breath * 0.6, FRONT.y + 2, FRONT.y + FRONT.h - 1.4),
         r: 1.4,
         opacity: 0.55,
         role: 'particle',

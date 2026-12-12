@@ -21,8 +21,8 @@
   function arrival(progress) {
     const e = easeOut(clamp01(progress));
     return {
-      x: 13.8,
-      y: lerp(1, 18, e),
+      x: 13.2,
+      y: lerp(1, 18.4, e),
       r: 1.4,
       opacity: clamp01(0.05 + 0.8 * e),
     };
@@ -31,8 +31,8 @@
   function letGo(progress) {
     const e = easeOut(clamp01(progress));
     return {
-      x: lerp(13.8, 24, e),
-      y: lerp(21.2, 6.4, e),
+      x: lerp(13.2, 23.4, e),
+      y: lerp(20.6, 8, e),
       r: lerp(1.6, 1.2, e),
       opacity: lerp(0.75, 0.3, e),
     };
