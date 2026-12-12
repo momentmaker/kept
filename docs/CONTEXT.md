@@ -207,6 +207,10 @@ user reads) to a promise that's true and defensible:
   managers) that users can extend; **never capture input/field values.**
 - **Legibility = trust:** a visible "what's indexed" view + one-click "forget
   this page / this domain."
+- *(v2.1.0, 2026-12-12)* **Backups** are user-created local files (optional password →
+  AES-GCM, PBKDF2 310k); restore merges and never deletes; permissions and the
+  auto-let-go / meaning switches are never carried. Spec:
+  `docs/superpowers/specs/2026-12-12-backup-restore-design.md`.
 
 ---
 

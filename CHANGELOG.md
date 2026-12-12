@@ -25,6 +25,9 @@ All notable changes to Kept are documented here. The format follows
 - **Scratchpad.** One quick note on the board, saved on your device as you type.
 - **A "today" line.** Under the date: the weather for a city you choose and what's
   coming back today — each only when there's something to say.
+- **Backup & restore.** Save everything Kept knows to one file (optionally
+  password-protected) and restore it into any other copy of Kept — a new computer, the
+  store version, or after moving the folder. Restoring merges; it never deletes.
 
 ### Fixed
 - **Your board layout can no longer be reset by a hiccup.** If the new tab couldn't read
