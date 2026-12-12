@@ -1,5 +1,5 @@
 /*
- * ypuf — theme-mode core (theming / U3, R2).
+ * Kept — theme-mode core (theming / U3, R2).
  *
  * The decidable core of the light/dark/star theme, kept pure so the host glue
  * (chrome.storage, the <html> data-theme attribute, the pre-paint bootstrap) stays
@@ -32,5 +32,5 @@
 
   const api = { MODES, next, normalize, resolveInitial };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { theme: api });
+  root.kept = Object.assign(root.kept || {}, { theme: api });
 })(typeof self !== 'undefined' ? self : globalThis);

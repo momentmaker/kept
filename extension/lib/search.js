@@ -1,5 +1,5 @@
 /*
- * ypuf — recall search index (U4).
+ * Kept — recall search index (U4).
  *
  * A MiniSearch inverted index over the store (U3), which stays the source of
  * truth. This module is a rehydratable VIEW: it is snapshotted to storage and
@@ -142,5 +142,5 @@
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { search: api });
+  root.kept = Object.assign(root.kept || {}, { search: api });
 })(typeof self !== 'undefined' ? self : globalThis);

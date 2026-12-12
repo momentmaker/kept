@@ -1,5 +1,5 @@
 /*
- * ypuf — one-box cross-state merge (Recall v2 / U2).
+ * Kept — one-box cross-state merge (Recall v2 / U2).
  *
  * Unifies the three recall states into one deduped result set: the let-go
  * archive, snoozed pages (both index-backed, carrying content), and currently
@@ -20,7 +20,7 @@
   'use strict';
 
   const cluster =
-    (typeof self !== 'undefined' && self.ypuf && self.ypuf.cluster) ? self.ypuf.cluster :
+    (typeof self !== 'undefined' && self.kept && self.kept.cluster) ? self.kept.cluster :
     (typeof require !== 'undefined' ? require('./cluster.js') : null);
 
   const PRECEDENCE = { open: 3, snoozed: 2, 'let-go': 1 };
@@ -87,5 +87,5 @@
   const api = { merge, keyOf, dedupeRecords };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { recallmerge: api });
+  root.kept = Object.assign(root.kept || {}, { recallmerge: api });
 })(typeof self !== 'undefined' ? self : globalThis);

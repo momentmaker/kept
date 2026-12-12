@@ -1,5 +1,5 @@
 /*
- * ypuf — IndexedDB content store + retention (U3).
+ * Kept — IndexedDB content store + retention (U3).
  *
  * Source of truth for archived pages (the MiniSearch index in U4 is a
  * rehydratable view over this). Local-only; nothing is ever transmitted.
@@ -29,7 +29,10 @@
 (function (root) {
   'use strict';
 
-  const DB_NAME = 'ypuf';
+  const legacyNames = (root.kept && root.kept.legacyNames)
+    || (typeof require !== 'undefined' ? require('./legacynames.js') : null);
+
+  const DB_NAME = legacyNames.LEGACY_DB_NAME;
   const STORE = 'entries';
   const VECTOR_STORE = 'vectors';
   const SIGNAL_STORE = 'signal';
@@ -376,9 +379,9 @@
     remove, deleteByDomain, touch, allIds, totalBytes, prune, quotaPrune, shouldPrune,
     withQuotaRetry, count, scrubSibling, scrubSiblings, backfillCanonicalKeys,
     withVectorStore, withSignalStore, reqToPromise, canonicalKeyOf,
-    STORE, VECTOR_STORE, SIGNAL_STORE, VERSION,
+    DB_NAME, STORE, VECTOR_STORE, SIGNAL_STORE, VERSION,
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { store: api });
+  root.kept = Object.assign(root.kept || {}, { store: api });
 })(typeof self !== 'undefined' ? self : globalThis);

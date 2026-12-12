@@ -1,5 +1,5 @@
 /*
- * ypuf — snooze scheduling logic (U1 / R4, R6, R8, R9).
+ * Kept — snooze scheduling logic (U1 / R4, R6, R8, R9).
  *
  * Pure: turn a preset into a return schedule, decide what is due, and own the
  * snooze state transitions — all from an injected `now`, no chrome. The service
@@ -103,5 +103,5 @@
   const api = { resolve, dueSnoozes, pendingClock, pendingStartup, splitDue, mark };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { snooze: api });
+  root.kept = Object.assign(root.kept || {}, { snooze: api });
 })(typeof self !== 'undefined' ? self : globalThis);

@@ -1,5 +1,5 @@
 /*
- * ypuf — lunar-phase core (theming / U4, R15).
+ * Kept — lunar-phase core (theming / U4, R15).
  *
  * The pure data source for the moon-phase toggle: tonight's phase from a date, on-device,
  * no network. Ported from ../pilgrim-podcast/js/moon.js (the synodic-month math); the
@@ -36,5 +36,5 @@
 
   const api = { phase, phaseName, SYNODIC_MONTH };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { moonphase: api });
+  root.kept = Object.assign(root.kept || {}, { moonphase: api });
 })(typeof self !== 'undefined' ? self : globalThis);

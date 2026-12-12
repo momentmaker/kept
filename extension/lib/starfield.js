@@ -1,5 +1,5 @@
 /*
- * ypuf — starfield generation (theming / U8, R4).
+ * Kept — starfield generation (theming / U8, R4).
  *
  * The pure, deterministic core of the star-mode starfield: given a count, a viewport, and
  * a seed, produce star positions. Pure + node-tested (tests/starfield.test.js); the canvas
@@ -49,5 +49,5 @@
 
   const api = { generate, ALPHA_CAP };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { starfield: api });
+  root.kept = Object.assign(root.kept || {}, { starfield: api });
 })(typeof self !== 'undefined' ? self : globalThis);

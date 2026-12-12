@@ -1,5 +1,5 @@
 /*
- * ypuf — lane placement (board redesign).
+ * Kept — lane placement (board redesign).
  *
  * Pure: the Trello-style drag-placement math, extracted from newtab.js so it can be
  * unit-tested without chrome.* or the DOM. The host keeps the orchestration (the
@@ -80,5 +80,5 @@
 
   const api = { colOf, reorderInto, moveToLane, moveAcross, moveWithinLane, migrateCols };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { lanes: api });
+  root.kept = Object.assign(root.kept || {}, { lanes: api });
 })(typeof self !== 'undefined' ? self : globalThis);

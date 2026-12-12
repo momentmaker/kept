@@ -1,5 +1,5 @@
 /*
- * ypuf — host↔sandbox channel kernel (slice 5 / U4, R9/R13).
+ * Kept — host↔sandbox channel kernel (slice 5 / U4, R9/R13).
  *
  * The PURE half of the board↔sandbox protocol. Building/validating the envelope
  * and resolving a panel-supplied intent against the host's own state are the
@@ -13,8 +13,8 @@
  * NOT proof that the real frame boundary holds.
  *
  * Protocol:
- *   host → sandbox:  { ypuf:'panel', v:1, kind:'render', body:{ lines, note, foot } }
- *   sandbox → host:  { ypuf:'panel', v:1, kind:'intent', intent:'open', index:N }
+ *   host → sandbox:  { kept:'panel', v:1, kind:'render', body:{ lines, note, foot } }
+ *   sandbox → host:  { kept:'panel', v:1, kind:'intent', intent:'open', index:N }
  */
 (function (root) {
   'use strict';
@@ -25,14 +25,14 @@
   // loads in the SW (where theme.js doesn't) and the sandbox is a separate origin. Keep in sync.
   const THEME_MODES = ['light', 'dark', 'star'];
 
-  const isEnvelope = (msg) => !!msg && msg.ypuf === PROTO && msg.v === VERSION;
+  const isEnvelope = (msg) => !!msg && msg.kept === PROTO && msg.v === VERSION;
 
   // Build a host→sandbox theme envelope (U7). Only a known mode crosses the boundary —
   // an unknown value yields null (the host won't post it), and the sandbox re-validates
   // on receipt. The payload is a single enum string, never page content.
   function themeEnvelope(mode) {
     if (THEME_MODES.indexOf(mode) < 0) return null;
-    return { ypuf: PROTO, v: VERSION, kind: 'theme', mode };
+    return { kept: PROTO, v: VERSION, kind: 'theme', mode };
   }
 
   // Build a render envelope. `lines` are reduced to sanitized fields ONLY — text
@@ -40,7 +40,7 @@
   // an attacker-influenced parse might carry can never reach the sandbox.
   function renderEnvelope(body) {
     return {
-      ypuf: PROTO,
+      kept: PROTO,
       v: VERSION,
       kind: 'render',
       body: {
@@ -85,5 +85,5 @@
 
   const api = { renderEnvelope, themeEnvelope, sanitizeLines, parseIntent, resolveOpen, PROTO, VERSION, THEME_MODES };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { channel: api });
+  root.kept = Object.assign(root.kept || {}, { channel: api });
 })(typeof self !== 'undefined' ? self : globalThis);

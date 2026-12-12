@@ -1,5 +1,5 @@
 /*
- * ypuf — snooze return-window grouping (Snooze panel).
+ * Kept — snooze return-window grouping (Snooze panel).
  *
  * Pure: bucket pending snooze records into the forward "coming back" timeline —
  * Later today / This evening / Tomorrow / Later this week / This weekend /
@@ -56,5 +56,5 @@
   const api = { windows };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { returnwindow: api });
+  root.kept = Object.assign(root.kept || {}, { returnwindow: api });
 })(typeof self !== 'undefined' ? self : globalThis);

@@ -1,5 +1,5 @@
 /*
- * ypuf — one-box recall assembler (Recall v2 / U3, pure seam).
+ * Kept — one-box recall assembler (Recall v2 / U3, pure seam).
  *
  * The decidable core of getRecallResults, kept free of chrome.* so it is
  * unit-testable: the SW gathers the inputs (text-search hits + their records,
@@ -21,7 +21,7 @@
   'use strict';
 
   const resolve = (name, path) =>
-    (typeof self !== 'undefined' && self.ypuf && self.ypuf[name]) ? self.ypuf[name] :
+    (typeof self !== 'undefined' && self.kept && self.kept[name]) ? self.kept[name] :
     (typeof require !== 'undefined' ? require(path) : null);
   const rank = resolve('rank', './rank.js');
   const recallmerge = resolve('recallmerge', './recallmerge.js');
@@ -208,5 +208,5 @@
   const api = { assemble, filterPivots, aggregateSignal, ageMsOf, openRow, indexRow, semanticRow };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { recallrank: api });
+  root.kept = Object.assign(root.kept || {}, { recallrank: api });
 })(typeof self !== 'undefined' ? self : globalThis);

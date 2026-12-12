@@ -1,5 +1,5 @@
 /*
- * ypuf — f-hint label logic (keyboard layer / U9, R10).
+ * Kept — f-hint label logic (keyboard layer / U9, R10).
  *
  * The decidable core of `f` link-hints, kept pure so the host glue in newtab.js stays
  * thin (pattern 18). Two pure functions:
@@ -37,5 +37,5 @@
 
   const api = { assign, match };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { hints: api });
+  root.kept = Object.assign(root.kept || {}, { hints: api });
 })(typeof self !== 'undefined' ? self : globalThis);

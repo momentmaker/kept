@@ -83,14 +83,14 @@ test('the pinned hash is a 64-char lowercase hex constant', () => {
   assert.match(modelasset.PINNED_SAFETENSORS_SHA256, /^[0-9a-f]{64}$/);
 });
 
-test('the asset URLs point at the pinned ypuf release', () => {
-  assert.match(modelasset.SAFETENSORS_URL, /^https:\/\/github\.com\/momentmaker\/ypuf\/releases\/download\/.+\/model\.safetensors$/);
-  assert.match(modelasset.TOKENIZER_URL, /^https:\/\/github\.com\/momentmaker\/ypuf\/releases\/download\/.+\/tokenizer\.json$/);
+test('the asset URLs point at the pinned Kept release', () => {
+  assert.match(modelasset.SAFETENSORS_URL, /^https:\/\/github\.com\/momentmaker\/kept\/releases\/download\/.+\/model\.safetensors$/);
+  assert.match(modelasset.TOKENIZER_URL, /^https:\/\/github\.com\/momentmaker\/kept\/releases\/download\/.+\/tokenizer\.json$/);
 });
 
 test('the narrow host permission covers the release host AND the redirect target, never <all_urls>', () => {
   const origins = modelasset.HOST_PERMISSION.origins;
-  assert.ok(origins.includes('https://github.com/momentmaker/ypuf/releases/*'));
+  assert.ok(origins.includes('https://github.com/momentmaker/kept/releases/*'));
   assert.ok(origins.includes('https://objects.githubusercontent.com/*'));
   assert.ok(!origins.includes('<all_urls>')); // revoking the model grant must not touch auto-let-go
 });

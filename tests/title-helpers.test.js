@@ -32,7 +32,7 @@ test('stripTitleNoise removes notification counts and emails', () => {
 
 test('smartTitle derives a readable title for known URL shapes', () => {
   assert.equal(smartTitle('https://x.com/jack/status/123', 'https://x.com/jack/status/123'), 'Post by @jack');
-  assert.equal(smartTitle('github.com', 'https://github.com/momentmaker/ypuf'), 'momentmaker/ypuf');
+  assert.equal(smartTitle('github.com', 'https://github.com/momentmaker/kept'), 'momentmaker/kept');
 });
 
 test('timeAgo buckets relative time', () => {

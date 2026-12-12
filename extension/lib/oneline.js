@@ -1,5 +1,5 @@
 /*
- * ypuf — one-line parser (board redesign / U6, R15).
+ * Kept — one-line parser (board redesign / U6, R15).
  *
  * Pure: takes the markdown of um.fz.ax/self/one-line.md (a `# one line` heading + a
  * blockquote preamble + one aphorism per line) and returns the aphorism lines as
@@ -29,5 +29,5 @@
 
   const api = { parse };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { oneline: api });
+  root.kept = Object.assign(root.kept || {}, { oneline: api });
 })(typeof self !== 'undefined' ? self : globalThis);

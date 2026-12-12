@@ -1,5 +1,5 @@
 /*
- * ypuf — privacy exclusion gate (U2).
+ * Kept — privacy exclusion gate (U2).
  *
  * The single entry point that enforces gate-then-extract. Pure function:
  * the service worker reads the user blocklist from chrome.storage and passes
@@ -107,5 +107,5 @@
   const api = { classify, stripQuery, hostMatches, isInjectable, isWebUrl, DEFAULT_BLOCKLIST, RESTRICTED_SCHEMES };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { exclusion: api });
+  root.kept = Object.assign(root.kept || {}, { exclusion: api });
 })(typeof self !== 'undefined' ? self : globalThis);

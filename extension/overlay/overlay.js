@@ -1,5 +1,5 @@
 /*
- * ypuf — recall command bar overlay (U6 / flow F2).
+ * Kept — recall command bar overlay (U6 / flow F2).
  *
  * Injected programmatically into the active page by the service worker on the
  * recall hotkey (so it needs no web_accessible_resources). It is
@@ -12,7 +12,7 @@
 (function () {
   'use strict';
 
-  const HOST_ID = 'ypuf-overlay-host';
+  const HOST_ID = 'kept-overlay-host';
   const existing = document.getElementById(HOST_ID);
   if (existing) { existing.remove(); return; } // re-press closes
 
@@ -83,13 +83,13 @@
     .group:first-child { padding-top: 2px; }
     .freq { color: var(--accent); }
     @media (prefers-reduced-motion: no-preference) {
-      .panel { animation: ypuf-bar-in 150ms cubic-bezier(0.2, 0.7, 0.3, 1) both; }
-      .backdrop { animation: ypuf-fade-in 150ms ease both; }
-      @keyframes ypuf-bar-in {
+      .panel { animation: kept-bar-in 150ms cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+      .backdrop { animation: kept-fade-in 150ms ease both; }
+      @keyframes kept-bar-in {
         from { opacity: 0; transform: translateX(-50%) translateY(-8px) scale(0.985); }
         to   { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
       }
-      @keyframes ypuf-fade-in { from { opacity: 0; } to { opacity: 1; } }
+      @keyframes kept-fade-in { from { opacity: 0; } to { opacity: 1; } }
     }
   `;
 
@@ -118,12 +118,12 @@
   style.textContent = STYLES;
   const backdrop = document.createElement('div'); backdrop.className = 'backdrop';
   const panel = document.createElement('div'); panel.className = 'panel';
-  panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-modal', 'true'); panel.setAttribute('aria-label', 'ypuf recall');
+  panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-modal', 'true'); panel.setAttribute('aria-label', 'Kept recall');
 
   const head = document.createElement('div'); head.className = 'head';
   head.append(puffMark(), (() => {
     const brand = document.createElement('span'); brand.className = 'brand';
-    const brandName = document.createElement('b'); brandName.textContent = 'ypuf';
+    const brandName = document.createElement('b'); brandName.textContent = 'Kept';
     brand.append(brandName, document.createTextNode(' · recall'));
     return brand;
   })());
@@ -151,9 +151,10 @@
   (document.documentElement || document.body).appendChild(host);
 
   try {
-    chrome.storage.local.get('ypuf-theme', (o) => {
+    const THEME_KEY = window.kept.legacyNames.LEGACY_THEME_KEY;
+    chrome.storage.local.get(THEME_KEY, (o) => {
       if (closed || chrome.runtime.lastError) return;   // a fast close before the async read returns
-      const t = o && o['ypuf-theme'];
+      const t = o && o[THEME_KEY];
       if (t === 'light' || t === 'dark' || t === 'star') applyTheme(t);
     });
   } catch { /* storage unavailable on this host — keep the prefers-color-scheme guess */ }
@@ -192,7 +193,7 @@
   // pattern 18; injected alongside this file). The host stays a thin textContent-only renderer —
   // page-derived titles/snippets never touch innerHTML (privacy/XSS). HL is guarded so a missing
   // injection degrades to plain text rather than throwing.
-  const HL = (typeof self !== 'undefined' && self.ypuf && self.ypuf.highlight) || null;
+  const HL = (typeof self !== 'undefined' && self.kept && self.kept.highlight) || null;
   function fillHighlighted(el, text, q) {
     el.textContent = '';
     const segs = HL ? HL.segments(text, q) : (text ? [{ text, hl: false }] : []);

@@ -1,5 +1,5 @@
 /*
- * ypuf — source-URL validation (slice 5 / U4, R12).
+ * Kept — source-URL validation (slice 5 / U4, R12).
  *
  * A pure security control: a panel may only fetch a source URL that passes here.
  * https-only (blocks javascript:/data:/file:/http:), and blocks hostnames that
@@ -50,5 +50,5 @@
 
   const api = { validate };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { sourceurl: api });
+  root.kept = Object.assign(root.kept || {}, { sourceurl: api });
 })(typeof self !== 'undefined' ? self : globalThis);

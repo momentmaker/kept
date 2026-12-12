@@ -1,5 +1,5 @@
 /*
- * ypuf — in-page snooze overlay.
+ * Kept — in-page snooze overlay.
  *
  * Injected programmatically into the active page by the service worker on the
  * snooze hotkey (so it needs no web_accessible_resources). It mirrors the recall
@@ -12,7 +12,7 @@
 (function () {
   'use strict';
 
-  const HOST_ID = 'ypuf-snooze-host';
+  const HOST_ID = 'kept-snooze-host';
   const existing = document.getElementById(HOST_ID);
   if (existing) { existing.remove(); return; } // re-press closes
 
@@ -100,9 +100,10 @@
   (document.documentElement || document.body).appendChild(host);
 
   try {
-    chrome.storage.local.get('ypuf-theme', (o) => {
+    const THEME_KEY = window.kept.legacyNames.LEGACY_THEME_KEY;
+    chrome.storage.local.get(THEME_KEY, (o) => {
       if (closed || chrome.runtime.lastError) return;
-      const t = o && o['ypuf-theme'];
+      const t = o && o[THEME_KEY];
       if (t === 'light' || t === 'dark' || t === 'star') applyTheme(t);
     });
   } catch { /* storage unavailable on this host — keep the prefers-color-scheme guess */ }

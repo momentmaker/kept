@@ -1,5 +1,5 @@
 /*
- * ypuf — working-set clustering (slice 4 / flow F1).
+ * Kept — working-set clustering (slice 4 / flow F1).
  *
  * Pure function: given the let-go tab (the anchor) and the LIVE open tabs at
  * that moment, returns the working set it was open with — the sibling pages to
@@ -104,5 +104,5 @@
   const api = { computeSet, restorePlan, originPathKey };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { cluster: api });
+  root.kept = Object.assign(root.kept || {}, { cluster: api });
 })(typeof self !== 'undefined' ? self : globalThis);

@@ -1,5 +1,6 @@
 /*
- * ypuf — pre-paint theme bootstrap (theming / U5+U6, R2/R9).
+ * Kept — pre-paint theme bootstrap (theming / U5+U6, R2/R9).
+ * The localStorage key is the LEGACY_THEME_KEY literal (lib/legacynames.js) — it can't import.
  *
  * Loaded SYNCHRONOUSLY in <head> (before the stylesheet paints) on both the board and
  * the popup, so the chosen theme is on <html> before first paint — no flash of light on

@@ -1,5 +1,5 @@
 /*
- * ypuf — moon-phase / star toggle glyph (theming / U5, R15).
+ * Kept — moon-phase / star toggle glyph (theming / U5, R15).
  *
  * DOM helper (renders into an injected container), so — like lib/shelf-render.js's toDom —
  * it lives in lib/ for cross-surface loading but is NOT node-unit-tested; the decidable
@@ -75,5 +75,5 @@
 
   const api = { render, geometry, spinToggle };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { moonrender: api });
+  root.kept = Object.assign(root.kept || {}, { moonrender: api });
 })(typeof self !== 'undefined' ? self : globalThis);

@@ -1,5 +1,5 @@
 /*
- * ypuf — offscreen audio host (U6 / R12).
+ * Kept — offscreen audio host (U6 / R12).
  *
  * A service worker has no Web Audio, so the "puff" — the sound of a tab being
  * let go — plays here. A single offscreen document is reused (Chrome allows

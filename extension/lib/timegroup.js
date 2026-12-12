@@ -1,5 +1,5 @@
 /*
- * ypuf — recall-shelf time grouping (panel redesign).
+ * Kept — recall-shelf time grouping (panel redesign).
  *
  * Pure: bucket timestamped items into calm, ordered time groups (Today / Yesterday /
  * Earlier this week / Earlier) so a long recall list reads as a few scannable
@@ -47,5 +47,5 @@
   const api = { bucketByTime, split };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { timegroup: api });
+  root.kept = Object.assign(root.kept || {}, { timegroup: api });
 })(typeof self !== 'undefined' ? self : globalThis);

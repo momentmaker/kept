@@ -1,5 +1,5 @@
 /*
- * ypuf — sandboxed panel render surface (slice 5 / U1, R9/R13).
+ * Kept — sandboxed panel render surface (slice 5 / U1, R9/R13).
  *
  * This runs in a sandboxed iframe (manifest `sandbox`): allow-scripts but NO
  * allow-same-origin, so it is a null origin with no `chrome.*`, no extension
@@ -9,8 +9,8 @@
  * validated intents (e.g. "open headline N"). It is render-only by construction.
  *
  * Protocol (host ⇄ sandbox), mirrored by lib/channel.js on the host side:
- *   host → sandbox:  { ypuf:'panel', v:1, kind:'render', body:{ lines, note, foot } }
- *   sandbox → host:  { ypuf:'panel', v:1, kind:'intent', intent:'open', index:N }
+ *   host → sandbox:  { kept:'panel', v:1, kind:'render', body:{ lines, note, foot } }
+ *   sandbox → host:  { kept:'panel', v:1, kind:'intent', intent:'open', index:N }
  *
  * Every string is written via textContent — never innerHTML. A feed/price byte
  * that contains markup renders as inert text.
@@ -27,7 +27,7 @@
     // Null-origin sandbox → the parent's origin is "null", so targetOrigin must be
     // '*'. We carry no secret outbound (just an intent index the host re-validates),
     // and the host validates event.source before acting, so '*' is safe here.
-    window.parent.postMessage({ ypuf: PROTO, v: VERSION, kind: 'intent', intent, index }, '*');
+    window.parent.postMessage({ kept: PROTO, v: VERSION, kind: 'intent', intent, index }, '*');
   }
 
   function fillLine(el, line) {
@@ -81,13 +81,13 @@
   // Report content height so the host can size the iframe to fit — no dead space.
   function postHeight() {
     const h = Math.ceil(document.documentElement.scrollHeight);
-    window.parent.postMessage({ ypuf: PROTO, v: VERSION, kind: 'resize', height: h }, '*');
+    window.parent.postMessage({ kept: PROTO, v: VERSION, kind: 'resize', height: h }, '*');
   }
 
   window.addEventListener('message', (event) => {
     if (event.source !== window.parent) return;   // only the embedding board host
     const msg = event.data;
-    if (!msg || msg.ypuf !== PROTO || msg.v !== VERSION) return;
+    if (!msg || msg.kept !== PROTO || msg.v !== VERSION) return;
     if (msg.kind === 'render') render(msg.body);
     // Theme (U7): apply only a known mode to our <html> — a crafted value is ignored.
     if (msg.kind === 'theme' && THEME_MODES.indexOf(msg.mode) >= 0) {
@@ -96,5 +96,5 @@
   });
 
   // Announce readiness so the host knows the frame is listening before it posts.
-  window.parent.postMessage({ ypuf: PROTO, v: VERSION, kind: 'ready' }, '*');
+  window.parent.postMessage({ kept: PROTO, v: VERSION, kind: 'ready' }, '*');
 })();

@@ -1,5 +1,5 @@
 /*
- * ypuf — proactive "reaching for these" ranker (Recall v2 / U9).
+ * Kept — proactive "reaching for these" ranker (Recall v2 / U9).
  *
  * Pure: before the user types anything, order the recent let-go records by how
  * likely they want each one RIGHT NOW — recency of last foreground activity
@@ -42,5 +42,5 @@
   const api = { rank, scoreOf, DEFAULT_CAP };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { proactive: api });
+  root.kept = Object.assign(root.kept || {}, { proactive: api });
 })(typeof self !== 'undefined' ? self : globalThis);

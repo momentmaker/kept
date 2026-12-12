@@ -1,16 +1,16 @@
 /*
- * ypuf — title & domain display helpers
+ * Kept — title & domain display helpers
  *
  * Derived from tab-out (https://github.com/zarazhangrui/tab-out)
  *   Copyright (c) Zara Zhang — MIT License
  * Modifications and additions:
- *   Copyright (c) momentmaker (ypuf) — MIT License
+ *   Copyright (c) momentmaker (Kept) — MIT License
  *
  * Lifted: friendlyDomain / FRIENDLY_DOMAINS / capitalize, cleanTitle /
  * smartTitle / stripTitleNoise, timeAgo, ICONS. See NOTICE.md.
  *
  * No build step: this file is loaded via importScripts() in the service
- * worker (attaching to the `ypuf` global) and via require() in node tests.
+ * worker (attaching to the `kept` global) and via require() in node tests.
  */
 (function (root) {
   'use strict';
@@ -146,5 +146,5 @@
   const api = { FRIENDLY_DOMAINS, capitalize, friendlyDomain, stripTitleNoise, cleanTitle, smartTitle, timeAgo, ICONS };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { titles: api });
+  root.kept = Object.assign(root.kept || {}, { titles: api });
 })(typeof self !== 'undefined' ? self : globalThis);

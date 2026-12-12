@@ -1,5 +1,5 @@
 /*
- * ypuf — let-go (manual archive) pipeline (U5 / flow F1).
+ * Kept — let-go (manual archive) pipeline (U5 / flow F1).
  *
  * Orchestration only. Every chrome.* touch (inject, close, session storage)
  * is injected via `deps`, so the gate-routing, fallback chain, in-flight
@@ -139,5 +139,5 @@
   const api = { letGo, undo, buildRecord, buildFloorRecord, expirePending, readPending, UNDO_MS, PENDING_KEY };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { capture: api });
+  root.kept = Object.assign(root.kept || {}, { capture: api });
 })(typeof self !== 'undefined' ? self : globalThis);

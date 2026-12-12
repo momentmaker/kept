@@ -1,5 +1,5 @@
 /*
- * ypuf — per-page embedding vector store (semantic recall U3).
+ * Kept — per-page embedding vector store (semantic recall U3).
  *
  * One model-version-tagged vector per CANONICAL page (origin+pathname), stored
  * in the v2 `vectors` IndexedDB object store beside the content index. This lib
@@ -191,5 +191,5 @@
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { vectorstore: api });
+  root.kept = Object.assign(root.kept || {}, { vectorstore: api });
 })(typeof self !== 'undefined' ? self : globalThis);

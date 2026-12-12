@@ -107,7 +107,7 @@ test('toggleLocked: only the in-flight download/load states lock the switch', ()
 test('DISCLOSURE_COPY is the committed string (no drift)', () => {
   assert.equal(
     semanticui.DISCLOSURE_COPY,
-    "Recall by meaning downloads a ~30MB model once from ypuf's GitHub — nothing "
+    "Recall by meaning downloads a ~30MB model once from Kept's GitHub — nothing "
     + 'from your pages or searches ever leaves your device. Keyword recall keeps '
     + 'working while it loads.',
   );

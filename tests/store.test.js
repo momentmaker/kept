@@ -164,7 +164,7 @@ test('listMetaRecent returns lightweight, reverse-chronological projections (no 
 // A real v2 database, built the way v2 shipped — so the v3 upgrade runs over it.
 async function seedV2Database() {
   const db = await new Promise((resolve, reject) => {
-    const req = indexedDB.open('ypuf', 2);
+    const req = indexedDB.open(store.DB_NAME, 2);
     req.onupgradeneeded = () => {
       const entries = req.result.createObjectStore(store.STORE, { keyPath: 'id' });
       for (const ix of ['host', 'lastAccessed', 'byteSize', 'timestamp', 'canonicalKey']) entries.createIndex(ix, ix, { unique: false });

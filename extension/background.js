@@ -1,8 +1,8 @@
 /*
- * ypuf — service worker (classic worker; no `type: module`).
+ * Kept — service worker (classic worker; no `type: module`).
  *
  * Loading model: deps are pulled in via importScripts() and attach to the
- * single `self.ypuf` namespace. Listeners that must wake a terminated worker
+ * single `self.kept` namespace. Listeners that must wake a terminated worker
  * are registered SYNCHRONOUSLY at top level, in the first turn of evaluation
  * (the #1 MV3 footgun is registering them inside an await/.then).
  *
@@ -15,6 +15,7 @@
 importScripts(
   'vendor/minisearch.min.js',
   'lib/attribution.js',
+  'lib/legacynames.js',
   'lib/exclusion.js',
   'lib/store.js',
   'lib/vectorstore.js',
@@ -41,9 +42,9 @@ importScripts(
   'lib/blocklist.js',
 );
 
-const { store, vectorstore, embed, modelasset, search, capture, cluster, exclusion, signal, signalstore, tabstate, eligibility, protection, eagerness, digest, snooze, privacy, titles, recallrank, recallmerge, recallquery, proactive, recallpage, rationale } = self.ypuf;
+const { legacyNames, store, vectorstore, embed, modelasset, search, capture, cluster, exclusion, signal, signalstore, tabstate, eligibility, protection, eagerness, digest, snooze, privacy, titles, recallrank, recallmerge, recallquery, proactive, recallpage, rationale } = self.kept;
 
-const logErr = (e) => console.error('[ypuf]', e);
+const logErr = (e) => console.error('[kept]', e);
 
 const SNAPSHOT_KEY = 'searchSnapshot';
 const BLOCKLIST_KEY = 'userBlocklist';
@@ -264,7 +265,7 @@ async function openSnoozePicker() {
   // pages we can't inject into (chrome://, the board, the Web Store).
   if (tab && tab.url && exclusion.isInjectable(tab.url)) {
     try {
-      await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['overlay/snooze-overlay.js'] });
+      await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['lib/legacynames.js', 'overlay/snooze-overlay.js'] });
       return;
     } catch { /* fall through to popup fallback */ }
   }
@@ -680,7 +681,7 @@ async function maybePrune() {
 
 function showUndoNotification(record) {
   const title = titles.cleanTitle(record.title || record.url || 'page', record.host || '');
-  chrome.notifications.create('ypuf-undo:' + record.id, {
+  chrome.notifications.create('kept-undo:' + record.id, {
     type: 'basic',
     iconUrl: 'icons/icon48.png',
     title: 'Let go',
@@ -1407,9 +1408,9 @@ async function reopenRecord(recordId) {
       if (fresh) { await store.put(snooze.mark(fresh, null), { onEvict: dropEvictedVectors }); await persistSnapshot(); }
     });
   }
-  // The v1 learning (R14/F2): reopening a tab ypuf auto-let-go is the strongest
+  // The v1 learning (R14/F2): reopening a tab that Kept auto-let-go is the strongest
   // "I wanted that" signal — protect its domain. Only auto-closed records count
-  // (a manual let-go the user reopens is not a correction of ypuf).
+  // (a manual let-go the user reopens is not a correction of Kept).
   if (rec.autoClosed && rec.host) {
     const ps = await loadProtection();
     protection.protect(ps, rec.host);
@@ -1485,7 +1486,7 @@ async function handleRecall() {
   const tab = await getActiveTab();
   if (tab && tab.url && exclusion.isInjectable(tab.url)) {
     try {
-      await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['lib/highlight.js', 'overlay/overlay.js'] });
+      await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['lib/legacynames.js', 'lib/highlight.js', 'overlay/overlay.js'] });
       return;
     } catch { /* fall through to popup fallback */ }
   }
@@ -1523,7 +1524,7 @@ chrome.commands.onCommand.addListener((command) => {
 // chain, so two open board tabs can't interleave or clobber each other (pattern 7).
 
 const BOARD_CONFIG_KEY = 'boardConfig';
-const DEFAULT_BOARD = { panels: [{ id: 'ypuf-1', type: 'ypuf' }, { id: 'snooze-1', type: 'snooze', col: 1 }], minimalMode: false };
+const DEFAULT_BOARD = { panels: [{ id: legacyNames.LEGACY_RECALL_PANEL_ID, type: legacyNames.LEGACY_RECALL_PANEL_TYPE }, { id: 'snooze-1', type: 'snooze', col: 1 }], minimalMode: false };
 
 const boardGetConfig = async () => (await local.get(BOARD_CONFIG_KEY)) || DEFAULT_BOARD;
 
@@ -1599,8 +1600,8 @@ chrome.alarms.onAlarm.addListener((alarm) => {
 });
 
 chrome.notifications.onButtonClicked.addListener((notifId, btnIndex) => {
-  if (notifId.startsWith('ypuf-undo:') && btnIndex === 0) {
-    handleUndo(notifId.slice('ypuf-undo:'.length)).catch(logErr);
+  if (notifId.startsWith('kept-undo:') && btnIndex === 0) {
+    handleUndo(notifId.slice('kept-undo:'.length)).catch(logErr);
     chrome.notifications.clear(notifId);
   }
 });

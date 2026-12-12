@@ -42,7 +42,7 @@ perl -0777 -i -pe 's/("version"\s*:\s*")[^"]*"/${1}'"$ver"'"/' package.json
 info "CHANGELOG: [Unreleased] → [$ver] $em $today"
 perl -0777 -i -pe 's/^## \[Unreleased\]\n/## [Unreleased]\n\n## ['"$ver"'] '"$em"' '"$today"'\n/m' CHANGELOG.md
 if [ -n "$prev" ]; then
-  perl -0777 -i -pe 's{^\[Unreleased\]:.*$}{[Unreleased]: https://github.com/momentmaker/ypuf/compare/'"$tag"'...HEAD\n['"$ver"']: https://github.com/momentmaker/ypuf/releases/tag/'"$tag"'}m' CHANGELOG.md
+  perl -0777 -i -pe 's{^\[Unreleased\]:.*$}{[Unreleased]: https://github.com/momentmaker/kept/compare/'"$tag"'...HEAD\n['"$ver"']: https://github.com/momentmaker/kept/releases/tag/'"$tag"'}m' CHANGELOG.md
 fi
 
 info "running the test gate"
@@ -53,7 +53,7 @@ node --test tests/*.test.js >/dev/null 2>&1 || die "tests failed — fix before 
 info "commit + tag $tag"
 git add extension/manifest.json package.json CHANGELOG.md
 git commit -q -m "chore(release): $tag"
-git tag -a "$tag" -m "ypuf $tag"
+git tag -a "$tag" -m "Kept $tag"
 
 if [ "$mode" = "--push" ]; then
   info "pushing $branch + $tag → the Release workflow takes it from here"

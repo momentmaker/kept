@@ -1,5 +1,5 @@
 /*
- * ypuf — cross-store privacy operations (U8).
+ * Kept — cross-store privacy operations (U8).
  *
  * The "what's indexed" view, forget, and blocklist management are user-facing;
  * this module is the load-bearing part: every forget / blocklist-purge spans
@@ -108,5 +108,5 @@
   const api = { downgrade, retroactivePurge, forgetPage, restorePage, forgetDomain };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { privacy: api });
+  root.kept = Object.assign(root.kept || {}, { privacy: api });
 })(typeof self !== 'undefined' ? self : globalThis);

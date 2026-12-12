@@ -1,5 +1,5 @@
 /*
- * ypuf — per-tab state store (U1 / R1, R3, R4).
+ * Kept — per-tab state store (U1 / R1, R3, R4).
  *
  * Slice 1's signal is keyed by URL; auto-let-go also needs per-TAB facts that
  * URL-keyed dwell can't carry: when a tab opened, when it was last the active
@@ -115,5 +115,5 @@
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { tabstate: api });
+  root.kept = Object.assign(root.kept || {}, { tabstate: api });
 })(typeof self !== 'undefined' ? self : globalThis);

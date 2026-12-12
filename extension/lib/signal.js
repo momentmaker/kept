@@ -1,5 +1,5 @@
 /*
- * ypuf — passive dwell/revisit signal collector (U9 / R19).
+ * Kept — passive dwell/revisit signal collector (U9 / R19).
  *
  * Banks data for slice 2's auto-let-go; CONSUMED BY NOTHING in slice 1.
  *
@@ -75,5 +75,5 @@
   const api = { emptyState, trackable, flush, activate, blur, deleteByUrl, deleteByDomain, hostOf };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { signal: api });
+  root.kept = Object.assign(root.kept || {}, { signal: api });
 })(typeof self !== 'undefined' ? self : globalThis);

@@ -1,5 +1,5 @@
 /*
- * ypuf — static-embedding core (Model2Vec / potion-base-8M).
+ * Kept — static-embedding core (Model2Vec / potion-base-8M).
  *
  * Pure-JS static embeddings: tokenize -> token-vector lookup -> mean-pool ->
  * L2-normalize. NO neural forward pass, NO WASM, NO build step — the model is
@@ -141,5 +141,5 @@
   const api = { parseSafetensors, makeTokenizer, embed, cosine };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { embed: api });
+  root.kept = Object.assign(root.kept || {}, { embed: api });
 })(typeof self !== 'undefined' ? self : globalThis);

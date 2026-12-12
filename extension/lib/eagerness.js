@@ -1,5 +1,5 @@
 /*
- * ypuf — auto-let-go eagerness (board settings / U3, R3).
+ * Kept — auto-let-go eagerness (board settings / U3, R3).
  *
  * Pure: maps a calm eagerness label (timid / balanced / bold) to the staleness window
  * the auto-let-go sweep uses. §5a's "start timid, earn the right to be bolder", as a
@@ -27,5 +27,5 @@
 
   const api = { LEVELS, DEFAULT, toWindowMs };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { eagerness: api });
+  root.kept = Object.assign(root.kept || {}, { eagerness: api });
 })(typeof self !== 'undefined' ? self : globalThis);

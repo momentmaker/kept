@@ -1,5 +1,5 @@
 /*
- * ypuf — episodic recall query parser (Recall v2 / U5).
+ * Kept — episodic recall query parser (Recall v2 / U5).
  *
  * Pure: split a recall query into free text + the engine's own grouping pivots —
  * a `with: <session>` operator and a relative time phrase — so recall can narrow
@@ -93,5 +93,5 @@
   const api = { parse };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { recallquery: api });
+  root.kept = Object.assign(root.kept || {}, { recallquery: api });
 })(typeof self !== 'undefined' ? self : globalThis);

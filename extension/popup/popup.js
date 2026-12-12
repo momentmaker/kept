@@ -1,5 +1,5 @@
 /*
- * ypuf — popup shell (U1).
+ * Kept — popup shell (U1).
  *
  * The shelf list (U7), the let-go button wiring (U5), and the privacy
  * controls / what's-indexed view (U8) attach to these elements as they land.
@@ -14,11 +14,11 @@
   // Theme (U6): mirrors the board controller — applied pre-paint by lib/theme-preinit.js;
   // this wires the cycling moon/star toggle, persists to localStorage (shared across
   // extension pages, local-only), and converges via the storage event.
-  const theme = window.ypuf.theme;
-  const moonphase = window.ypuf.moonphase;
-  const moonrender = window.ypuf.moonrender;
+  const theme = window.kept.theme;
+  const moonphase = window.kept.moonphase;
+  const moonrender = window.kept.moonrender;
   const themeToggle = document.getElementById('theme-toggle');
-  const THEME_KEY = 'ypuf-theme';
+  const THEME_KEY = window.kept.legacyNames.LEGACY_THEME_KEY;
   const currentTheme = () => theme.normalize(document.documentElement.getAttribute('data-theme'));
   function renderThemeToggle() {
     if (!themeToggle) return;
@@ -36,7 +36,7 @@
     renderThemeToggle();
   }
   function setTheme(m) {
-    try { localStorage.setItem(THEME_KEY, m); } catch (e) { console.warn('[ypuf] theme mirror write failed', e); }
+    try { localStorage.setItem(THEME_KEY, m); } catch (e) { console.warn('[kept] theme mirror write failed', e); }
     try { chrome.storage.local.set({ [THEME_KEY]: m }); } catch (e) { /* durable write best-effort */ }
     applyTheme(m);
   }
@@ -97,7 +97,7 @@
 
   // Shelf list (U7): the SW owns the store; the popup renders what it returns.
   // Every page-derived string goes through textContent — never innerHTML.
-  const T = (window.ypuf && window.ypuf.titles) || {};
+  const T = (window.kept && window.kept.titles) || {};
   const titleOf = (it) => (T.cleanTitle ? T.cleanTitle(it.title || it.url || '', it.host || '') : it.title) || it.url || '(untitled)';
 
   // The empty state shows only when both the let-go list and the snooze groups
@@ -212,8 +212,8 @@
   // f-hints (U11): press f to badge every recall row with a letter label; typing it opens
   // that page — the same vim layer the board uses (lib/boardkeys.js + lib/hints.js). The
   // readable 1–9 numbers stay alongside for now; a dogfood decides their fate later.
-  const boardkeys = window.ypuf.boardkeys;
-  const hints = window.ypuf.hints;
+  const boardkeys = window.kept.boardkeys;
+  const hints = window.kept.hints;
   let hintsActive = false, hintBuf = '', hintLabels = [], hintTargets = [];
 
   function enterHints() {
@@ -406,7 +406,7 @@
   function enableAuto() {
     chrome.permissions.request({ origins: ['<all_urls>'] }, (granted) => {
       if (chrome.runtime.lastError || !granted) {
-        setNote('ypuf needs access to your pages to let tabs go for you.');
+        setNote('Kept needs access to your pages to let tabs go for you.');
         return;
       }
       chrome.runtime.sendMessage({ type: 'auto-enable' }, (resp) => {
@@ -496,7 +496,7 @@
   document.getElementById('open-indexed')?.addEventListener('click', showIndexed);
   document.getElementById('indexed-back')?.addEventListener('click', () => { panel.hidden = true; shelf.hidden = false; });
 
-  // Protected-sites view (U8/R14): what ypuf has learned to keep, correctable.
+  // Protected-sites view (U8/R14): what Kept has learned to keep, correctable.
   const protectedPanel = document.getElementById('protected-panel');
   const protectedListEl = document.getElementById('protected-list');
   const protectedEmpty = document.getElementById('protected-empty');

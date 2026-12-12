@@ -1,9 +1,9 @@
 /*
- * ypuf — semantic-recall model-asset lifecycle (U4).
+ * Kept — semantic-recall model-asset lifecycle (U4).
  *
  * The download-once-on-opt-in shell around the pure embedding core (lib/embed.js):
  * fetch the static-embedding asset (model.safetensors + tokenizer.json) from a
- * pinned ypuf GitHub-Release URL, SHA-256-verify the weights against a PINNED hex
+ * pinned Kept GitHub-Release URL, SHA-256-verify the weights against a PINNED hex
  * constant ON DOWNLOAD and AGAIN ON EVERY COLD-START CACHE READ (re-verify guards
  * cache tampering), cache both blobs in Cache Storage, and purge cleanly on opt-out.
  *
@@ -32,7 +32,9 @@
   // embed.js does the safetensors parse + tokenizer build; this module only
   // fetches/verifies/caches the bytes and hands them over. Resolve it the same
   // way the SW libs do: prefer the attached namespace, fall back to require.
-  const embed = (root.ypuf && root.ypuf.embed)
+  const legacyNames = (root.kept && root.kept.legacyNames)
+    || (typeof require !== 'undefined' ? require('./legacynames.js') : null);
+  const embed = (root.kept && root.kept.embed)
     || (typeof require !== 'undefined' ? require('./embed.js') : null);
 
   // --- pinned asset (rotated atomically per model release; see U7 checklist) ---
@@ -50,13 +52,16 @@
     'f65d0f325faadc1e121c319e2faa41170d3fa07d8c89abd48ca5358d9a223de2';
 
   const RELEASE_BASE =
-    'https://github.com/momentmaker/ypuf/releases/download/semantic-model-v1';
+    'https://github.com/momentmaker/kept/releases/download/semantic-model-v1';
   const SAFETENSORS_URL = RELEASE_BASE + '/model.safetensors';
   const TOKENIZER_URL = RELEASE_BASE + '/tokenizer.json';
 
   // Cache Storage bucket holding both blobs. Versioned so a future asset shape
   // change can ship a fresh bucket and purge the old one.
-  const CACHE_NAME = 'ypuf-semantic-v1';
+  const CACHE_NAME = legacyNames.LEGACY_MODEL_CACHE;
+  // Entry keys inside the bucket — the v1 download URLs, not the current ones (see
+  // lib/legacynames.js), so a model cached before the rename is still found.
+  const CACHE_KEYS = legacyNames.LEGACY_MODEL_CACHE_KEYS;
 
   // The NARROW optional host permission opt-in requests in-gesture (U6 calls
   // requestHostPermission inside the user click) and opt-out revokes. NEVER
@@ -65,7 +70,7 @@
   // target (GitHub redirects /releases/download/* to objects.githubusercontent.com).
   const HOST_PERMISSION = {
     origins: [
-      'https://github.com/momentmaker/ypuf/releases/*',
+      'https://github.com/momentmaker/kept/releases/*',
       'https://objects.githubusercontent.com/*',
     ],
   };
@@ -174,8 +179,8 @@
   async function isCached() {
     try {
       const cache = await openCache();
-      const a = await cache.match(SAFETENSORS_URL);
-      const b = await cache.match(TOKENIZER_URL);
+      const a = await cache.match(CACHE_KEYS.safetensors);
+      const b = await cache.match(CACHE_KEYS.tokenizer);
       return !!(a && b);
     } catch { return false; }
   }
@@ -187,8 +192,8 @@
   async function loadFromCache() {
     let cache;
     try { cache = await openCache(); } catch { return null; }
-    const safRes = await cache.match(SAFETENSORS_URL).catch(() => null);
-    const tokRes = await cache.match(TOKENIZER_URL).catch(() => null);
+    const safRes = await cache.match(CACHE_KEYS.safetensors).catch(() => null);
+    const tokRes = await cache.match(CACHE_KEYS.tokenizer).catch(() => null);
     if (!safRes || !tokRes) return null;
 
     const safetensorsBuf = await safRes.arrayBuffer();
@@ -226,8 +231,8 @@
 
     // Cache only AFTER verify passes (a tampered download is never persisted).
     const cache = await openCache();
-    await cache.put(SAFETENSORS_URL, new Response(safetensorsBuf));
-    await cache.put(TOKENIZER_URL, new Response(tokenizerBuf));
+    await cache.put(CACHE_KEYS.safetensors, new Response(safetensorsBuf));
+    await cache.put(CACHE_KEYS.tokenizer, new Response(tokenizerBuf));
 
     return buildModel(safetensorsBuf, tokenizerBuf, modelVersion);
   }
@@ -291,9 +296,10 @@
     SAFETENSORS_URL,
     TOKENIZER_URL,
     CACHE_NAME,
+    CACHE_KEYS,
     HOST_PERMISSION,
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { modelasset: api });
+  root.kept = Object.assign(root.kept || {}, { modelasset: api });
 })(typeof self !== 'undefined' ? self : globalThis);

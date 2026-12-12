@@ -1,5 +1,5 @@
 /*
- * ypuf — recall command-bar text helpers (pure core, pattern 18).
+ * Kept — recall command-bar text helpers (pure core, pattern 18).
  *
  * The overlay (extension/overlay/overlay.js) is a browser-only closed-shadow-DOM surface
  * that node tests can't execute, so its decidable bits live here where they ARE node-tested:
@@ -44,5 +44,5 @@
 
   const api = { segments, groupLabel };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { highlight: api });
+  root.kept = Object.assign(root.kept || {}, { highlight: api });
 })(typeof self !== 'undefined' ? self : globalThis);
