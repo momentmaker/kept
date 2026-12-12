@@ -16,11 +16,13 @@ test('legacy names keep the exact pre-rename storage values', () => {
     LEGACY_RECALL_PANEL_TYPE: 'ypuf',
     LEGACY_RECALL_PANEL_ID: 'ypuf-1',
     LEGACY_MODEL_CACHE: 'ypuf-semantic-v1',
+    LEGACY_MODEL_CACHE_KEYS: LN.LEGACY_MODEL_CACHE_KEYS,   // exact strings pinned in tests/modelasset-cache.test.js
   });
 });
 
 test('legacy names are frozen', () => {
   assert.ok(Object.isFrozen(LN));
+  assert.ok(Object.isFrozen(LN.LEGACY_MODEL_CACHE_KEYS));
 });
 
 test('the archive database and model cache are opened under the legacy names', () => {

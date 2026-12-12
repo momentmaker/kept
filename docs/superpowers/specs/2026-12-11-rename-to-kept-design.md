@@ -51,6 +51,7 @@ before the rename; changing one requires a data migration.*
 | `LEGACY_RECALL_PANEL_TYPE` | `'ypuf'` | board panel type (`registerPanelType`, `DEFAULT_BOARD`, `.panel[data-type=…]` CSS) |
 | `LEGACY_RECALL_PANEL_ID` | `'ypuf-1'` | `DEFAULT_BOARD` |
 | `LEGACY_MODEL_CACHE` | `'ypuf-semantic-v1'` | `lib/modelasset.js` (Cache Storage) |
+| `LEGACY_MODEL_CACHE_KEYS` | the two v1 `…/momentmaker/ypuf/releases/download/semantic-model-v1/…` URLs | `lib/modelasset.js` (entry keys inside the bucket) |
 
 `theme-preinit.js` runs before other scripts and can't depend on the namespace:
 it inlines the literal with a comment pointing at `legacynames.js`, and a test
@@ -60,8 +61,9 @@ likewise keeps the literal (CSS can't import); it is covered by the allowlist.
 **Model download URL** changes regardless of the above, because it follows the
 GitHub repo: `RELEASE_BASE` → `https://github.com/momentmaker/kept/releases/…`,
 and `optional_host_permissions` swaps the ypuf release pattern for the kept one.
-Users with the model already cached are unaffected (the cache name is unchanged).
-A user mid-opt-in is re-prompted once.
+Cache Storage keys entries by request URL, so the cached entries keep their v1 keys
+(`LEGACY_MODEL_CACHE_KEYS` in `legacynames.js`) while downloads use the new URL —
+users with the model already cached are unaffected. A user mid-opt-in is re-prompted once.
 
 ## 3. Everything else renamed (no persistence → no risk)
 

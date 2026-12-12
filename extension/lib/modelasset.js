@@ -59,6 +59,9 @@
   // Cache Storage bucket holding both blobs. Versioned so a future asset shape
   // change can ship a fresh bucket and purge the old one.
   const CACHE_NAME = legacyNames.LEGACY_MODEL_CACHE;
+  // Entry keys inside the bucket — the v1 download URLs, not the current ones (see
+  // lib/legacynames.js), so a model cached before the rename is still found.
+  const CACHE_KEYS = legacyNames.LEGACY_MODEL_CACHE_KEYS;
 
   // The NARROW optional host permission opt-in requests in-gesture (U6 calls
   // requestHostPermission inside the user click) and opt-out revokes. NEVER
@@ -176,8 +179,8 @@
   async function isCached() {
     try {
       const cache = await openCache();
-      const a = await cache.match(SAFETENSORS_URL);
-      const b = await cache.match(TOKENIZER_URL);
+      const a = await cache.match(CACHE_KEYS.safetensors);
+      const b = await cache.match(CACHE_KEYS.tokenizer);
       return !!(a && b);
     } catch { return false; }
   }
@@ -189,8 +192,8 @@
   async function loadFromCache() {
     let cache;
     try { cache = await openCache(); } catch { return null; }
-    const safRes = await cache.match(SAFETENSORS_URL).catch(() => null);
-    const tokRes = await cache.match(TOKENIZER_URL).catch(() => null);
+    const safRes = await cache.match(CACHE_KEYS.safetensors).catch(() => null);
+    const tokRes = await cache.match(CACHE_KEYS.tokenizer).catch(() => null);
     if (!safRes || !tokRes) return null;
 
     const safetensorsBuf = await safRes.arrayBuffer();
@@ -228,8 +231,8 @@
 
     // Cache only AFTER verify passes (a tampered download is never persisted).
     const cache = await openCache();
-    await cache.put(SAFETENSORS_URL, new Response(safetensorsBuf));
-    await cache.put(TOKENIZER_URL, new Response(tokenizerBuf));
+    await cache.put(CACHE_KEYS.safetensors, new Response(safetensorsBuf));
+    await cache.put(CACHE_KEYS.tokenizer, new Response(tokenizerBuf));
 
     return buildModel(safetensorsBuf, tokenizerBuf, modelVersion);
   }
@@ -293,6 +296,7 @@
     SAFETENSORS_URL,
     TOKENIZER_URL,
     CACHE_NAME,
+    CACHE_KEYS,
     HOST_PERMISSION,
   };
 
