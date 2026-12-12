@@ -32,6 +32,8 @@
   // embed.js does the safetensors parse + tokenizer build; this module only
   // fetches/verifies/caches the bytes and hands them over. Resolve it the same
   // way the SW libs do: prefer the attached namespace, fall back to require.
+  const legacyNames = (root.kept && root.kept.legacyNames)
+    || (typeof require !== 'undefined' ? require('./legacynames.js') : null);
   const embed = (root.kept && root.kept.embed)
     || (typeof require !== 'undefined' ? require('./embed.js') : null);
 
@@ -56,7 +58,7 @@
 
   // Cache Storage bucket holding both blobs. Versioned so a future asset shape
   // change can ship a fresh bucket and purge the old one.
-  const CACHE_NAME = 'ypuf-semantic-v1';
+  const CACHE_NAME = legacyNames.LEGACY_MODEL_CACHE;
 
   // The NARROW optional host permission opt-in requests in-gesture (U6 calls
   // requestHostPermission inside the user click) and opt-out revokes. NEVER

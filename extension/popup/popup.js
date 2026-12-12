@@ -18,7 +18,7 @@
   const moonphase = window.kept.moonphase;
   const moonrender = window.kept.moonrender;
   const themeToggle = document.getElementById('theme-toggle');
-  const THEME_KEY = 'ypuf-theme';
+  const THEME_KEY = window.kept.legacyNames.LEGACY_THEME_KEY;
   const currentTheme = () => theme.normalize(document.documentElement.getAttribute('data-theme'));
   function renderThemeToggle() {
     if (!themeToggle) return;

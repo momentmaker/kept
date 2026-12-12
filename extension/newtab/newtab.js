@@ -18,6 +18,7 @@
 (function () {
   const { PROTO, VERSION } = window.kept.channel; // single source of the protocol id/version
   const lanes = window.kept.lanes;                // pure lane-placement math (tested in lib/lanes.js)
+  const LEGACY = window.kept.legacyNames;          // pre-rename storage names (lib/legacynames.js)
   const boardkeys = window.kept.boardkeys;        // pure cursor + key→intent (tested in lib/boardkeys.js)
   const hints = window.kept.hints;                // pure f-hint label assign/match (tested in lib/hints.js)
   const returnwindow = window.kept.returnwindow;  // pure snooze return-window bucketing (tested in lib/returnwindow.js)
@@ -46,7 +47,7 @@
   // pages, local-only), and converges other open surfaces via the `storage` event.
   // chrome.storage.local is the durable source of truth; localStorage is a synchronous
   // mirror the pre-paint bootstrap reads (FOUC-free). Both are local-only, never transmitted.
-  const THEME_KEY = 'ypuf-theme';
+  const THEME_KEY = LEGACY.LEGACY_THEME_KEY;
   const currentTheme = () => theme.normalize(document.documentElement.getAttribute('data-theme'));
 
   function renderThemeToggle() {
@@ -2018,7 +2019,7 @@
   // for the text-only row builders. Page-influenced titles → textContent is
   // load-bearing here, not cosmetic (see shelf-render.js / KTD).
 
-  registerPanelType('ypuf', {
+  registerPanelType(LEGACY.LEGACY_RECALL_PANEL_TYPE, {
     label: 'Recall',
     addable: false,          // present by default (R3); not added via the picker
     network: false,

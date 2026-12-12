@@ -151,9 +151,10 @@
   (document.documentElement || document.body).appendChild(host);
 
   try {
-    chrome.storage.local.get('ypuf-theme', (o) => {
+    const THEME_KEY = window.kept.legacyNames.LEGACY_THEME_KEY;
+    chrome.storage.local.get(THEME_KEY, (o) => {
       if (closed || chrome.runtime.lastError) return;   // a fast close before the async read returns
-      const t = o && o['ypuf-theme'];
+      const t = o && o[THEME_KEY];
       if (t === 'light' || t === 'dark' || t === 'star') applyTheme(t);
     });
   } catch { /* storage unavailable on this host — keep the prefers-color-scheme guess */ }

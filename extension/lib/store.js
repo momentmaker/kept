@@ -29,7 +29,10 @@
 (function (root) {
   'use strict';
 
-  const DB_NAME = 'ypuf';
+  const legacyNames = (root.kept && root.kept.legacyNames)
+    || (typeof require !== 'undefined' ? require('./legacynames.js') : null);
+
+  const DB_NAME = legacyNames.LEGACY_DB_NAME;
   const STORE = 'entries';
   const VECTOR_STORE = 'vectors';
   const SIGNAL_STORE = 'signal';
@@ -376,7 +379,7 @@
     remove, deleteByDomain, touch, allIds, totalBytes, prune, quotaPrune, shouldPrune,
     withQuotaRetry, count, scrubSibling, scrubSiblings, backfillCanonicalKeys,
     withVectorStore, withSignalStore, reqToPromise, canonicalKeyOf,
-    STORE, VECTOR_STORE, SIGNAL_STORE, VERSION,
+    DB_NAME, STORE, VECTOR_STORE, SIGNAL_STORE, VERSION,
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

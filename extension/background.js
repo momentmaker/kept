@@ -15,6 +15,7 @@
 importScripts(
   'vendor/minisearch.min.js',
   'lib/attribution.js',
+  'lib/legacynames.js',
   'lib/exclusion.js',
   'lib/store.js',
   'lib/vectorstore.js',
@@ -41,7 +42,7 @@ importScripts(
   'lib/blocklist.js',
 );
 
-const { store, vectorstore, embed, modelasset, search, capture, cluster, exclusion, signal, signalstore, tabstate, eligibility, protection, eagerness, digest, snooze, privacy, titles, recallrank, recallmerge, recallquery, proactive, recallpage, rationale } = self.kept;
+const { legacyNames, store, vectorstore, embed, modelasset, search, capture, cluster, exclusion, signal, signalstore, tabstate, eligibility, protection, eagerness, digest, snooze, privacy, titles, recallrank, recallmerge, recallquery, proactive, recallpage, rationale } = self.kept;
 
 const logErr = (e) => console.error('[kept]', e);
 
@@ -264,7 +265,7 @@ async function openSnoozePicker() {
   // pages we can't inject into (chrome://, the board, the Web Store).
   if (tab && tab.url && exclusion.isInjectable(tab.url)) {
     try {
-      await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['overlay/snooze-overlay.js'] });
+      await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['lib/legacynames.js', 'overlay/snooze-overlay.js'] });
       return;
     } catch { /* fall through to popup fallback */ }
   }
@@ -1485,7 +1486,7 @@ async function handleRecall() {
   const tab = await getActiveTab();
   if (tab && tab.url && exclusion.isInjectable(tab.url)) {
     try {
-      await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['lib/highlight.js', 'overlay/overlay.js'] });
+      await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['lib/legacynames.js', 'lib/highlight.js', 'overlay/overlay.js'] });
       return;
     } catch { /* fall through to popup fallback */ }
   }
@@ -1523,7 +1524,7 @@ chrome.commands.onCommand.addListener((command) => {
 // chain, so two open board tabs can't interleave or clobber each other (pattern 7).
 
 const BOARD_CONFIG_KEY = 'boardConfig';
-const DEFAULT_BOARD = { panels: [{ id: 'ypuf-1', type: 'ypuf' }, { id: 'snooze-1', type: 'snooze', col: 1 }], minimalMode: false };
+const DEFAULT_BOARD = { panels: [{ id: legacyNames.LEGACY_RECALL_PANEL_ID, type: legacyNames.LEGACY_RECALL_PANEL_TYPE }, { id: 'snooze-1', type: 'snooze', col: 1 }], minimalMode: false };
 
 const boardGetConfig = async () => (await local.get(BOARD_CONFIG_KEY)) || DEFAULT_BOARD;
 
