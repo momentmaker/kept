@@ -1,6 +1,6 @@
 # Kept — Privacy Policy
 
-**Effective date:** 2026-12-11
+**Effective date:** 2026-12-12
 **Applies to:** the Kept Chrome extension ("Kept", "the extension").
 
 ## The one-sentence version
@@ -27,7 +27,17 @@ computer only:
   Kept can tell a tab you care about from a forgotten one. Counts and durations,
   keyed by address.
 - **Your settings** — the panels on your new-tab board, your theme, your
-  protected sites, snooze schedules, and which feeds/sources you added.
+  protected sites, snooze schedules, which feeds/sources you added, and the city
+  you chose for weather (with its rough coordinates), if you set one.
+- **Your scratchpad note**, if you use the Scratchpad panel — stored only on your
+  device; never synced, sent, or searched.
+
+**Bookmarks (optional).** If you turn on bookmarks in recall or add the Bookmarks
+panel, Kept asks for permission to read your bookmarks. It uses them only on your
+device: to find them in recall, to rank them by how often you open them, and —
+only when you choose "Let go" — to move a bookmark into a folder named
+"Let go (Kept)". Kept never deletes, edits, or sends your bookmarks anywhere.
+Turn the setting off and Kept gives the permission back.
 
 All of this lives on your machine. **Uninstalling Kept deletes it.**
 
@@ -63,10 +73,14 @@ All of this lives on your machine. **Uninstalling Kept deletes it.**
 The core of Kept — letting tabs go and recalling them — makes **zero network
 requests**. Page text is extracted locally; recall search runs locally.
 
-The **only** outbound requests come from **optional panels that you choose to
-add** to your new-tab board:
+The **only** outbound requests come from **optional features you turn on**:
 
 - An **RSS panel** fetches the feed URL **you** entered, from the site you chose.
+- **Weather** (off until you type a city in Settings) looks the city up **once**
+  at open-meteo.com, then asks open-meteo.com for the current weather at most
+  twice an hour, sending only coordinates rounded to about 1 km. Open-Meteo sees
+  your IP address, as any website would; no account, key, page content, or
+  browsing data is involved. Clear the city to stop.
 
 These panels are opt-in, one per source, and each is disclosed in the panel
 footer (e.g. "fetches example.com · sees your IP + timing"). Kept grants the
@@ -105,6 +119,8 @@ entirely on-device:
 | `notifications` | Show the "undo" prompt after a tab is let go. |
 | `offscreen` | Play the brief "puff" sound when a tab is let go. |
 | `topSites`, `favicon` | Power the optional Top-Sites board panel and show site icons (Chrome's local APIs). |
+| `bookmarks` (**optional**) | Requested **only when you turn on** bookmarks in recall or add the Bookmarks panel — to find and rank your bookmarks on-device, and to move one into "Let go (Kept)" when you choose. Never deleted, edited, or sent. |
+| `api.open-meteo.com`, `geocoding-api.open-meteo.com` (**optional**) | Requested **only when you set a weather city** — the city name once, rounded coordinates at most twice an hour. |
 | `host_permissions` (`<all_urls>`, **optional**) | Requested **only when you ask** — to index a page's text on let-go, or to fetch a panel source you added. Not granted by default. |
 
 ---

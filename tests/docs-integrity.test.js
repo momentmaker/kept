@@ -37,7 +37,7 @@ test('the legacy-name guard allowlists files, not whole directories', () => {
   assert.ok(!src.includes('ALLOWED_DIRS'), 'no directory-wide exemption');
 });
 
-test('the privacy policy shows the date of the rename change', () => {
-  assert.match(read('PRIVACY.md'), /Effective date:\*\* 2026-12-11/);
-  assert.match(read('site/privacy.html'), /Effective 2026-12-11/);
+test('both copies of the privacy policy show the date of the latest change (bookmarks + weather)', () => {
+  assert.match(read('PRIVACY.md'), /Effective date:\*\* 2026-12-12/);
+  assert.match(read('site/privacy.html'), /Effective 2026-12-12/);
 });

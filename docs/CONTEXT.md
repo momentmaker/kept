@@ -158,6 +158,13 @@ again. The system visibly gets smarter ("I'll keep GitHub PRs open for you").
   disclosed (see §7). This is now a rule to hold, not a free consequence.
 
 ---
+- *(v2.1.0, 2026-12-12)* Panels added: **Bookmarks** (optional `bookmarks` permission;
+  measured-use ranking; dead = 12 months, let go = move to "Let go (Kept)"), **Pick up
+  where you left off** (settled threads, 3 days; in the default board for new installs),
+  **Scratchpad** (local note). Header gains a **today** line (weather from a typed city
+  via Open-Meteo, disclosed; coming back today; let go this week). Spec:
+  `docs/superpowers/specs/2026-12-12-bookmarks-and-board-design.md`.
+
 
 ## 6. LLM / AI stance (decided: NO runtime AI in v1)
 

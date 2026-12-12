@@ -45,6 +45,10 @@ Paste one of these into each permission's justification field.
   (Chrome's local most-visited API; nothing leaves the device).
 - **`favicon`** — Shows site icons next to recalled pages and board items
   (Chrome's local `_favicon` API).
+- **`bookmarks` (optional)** — Requested only when the user turns on bookmarks in recall or
+  adds the Bookmarks panel. Used on-device to find and rank bookmarks by use and, only on
+  the user's explicit "Let go", to move a bookmark into a "Let go (Kept)" folder. Never
+  deleted, edited, or transmitted.
 - **`unlimitedStorage`** — Lets the optional "Recall by meaning" model (~30&nbsp;MB,
   downloaded only on opt-in) and the local content index persist without quota
   eviction. Nothing leaves the device.
@@ -65,6 +69,10 @@ Paste one of these into each permission's justification field.
 > user enables "Recall by meaning," to download a small static-embedding model once.
 > A narrow pattern, not `<all_urls>`; revoked when the feature is turned off. Only
 > model weights are fetched — no page content, query, or browsing data.
+
+> **Weather host** (`api.open-meteo.com`, `geocoding-api.open-meteo.com`, **optional**) —
+> requested only when the user types a city for the new tab's weather. Sends the city name
+> once and rounded coordinates at most twice an hour; no page content or browsing data.
 
 > **No remotely hosted code.** Kept is 100% vanilla JavaScript bundled in the
 > package; it loads and executes no external scripts. The optional semantic-recall
