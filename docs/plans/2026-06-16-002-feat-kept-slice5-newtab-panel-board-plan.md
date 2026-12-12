@@ -1,17 +1,17 @@
 ---
-title: "feat: ypuf slice 5 — new-tab panel widget board"
+title: "feat: Kept slice 5 — new-tab panel widget board"
 type: feat
 status: completed
 date: 2026-06-16
-origin: docs/brainstorms/2026-06-16-ypuf-slice5-newtab-panel-board-requirements.md
+origin: docs/brainstorms/2026-06-16-kept-slice5-newtab-panel-board-requirements.md
 ---
 
-# feat: ypuf slice 5 — new-tab panel widget board
+# feat: Kept slice 5 — new-tab panel widget board
 
 ## Summary
 
 The new-tab page becomes a calm panel board: a new `extension/newtab/` page
-(`chrome_url_overrides.newtab`) hosting a responsive grid of panels. The **ypuf
+(`chrome_url_overrides.newtab`) hosting a responsive grid of panels. The **Kept
 panel** host-renders recall / shelf / back-now against the **existing SW message
 API** (no new SW data work) via a small extracted, text-only render helper.
 **Network panels (RSS, crypto) run in sandboxed
@@ -25,9 +25,9 @@ validator, RSS parser, swappable crypto adapter) are built test-first.
 
 ## Problem Frame
 
-ypuf's let-go net (slices 1–4) has no home on the surface A1 sees most — the new
+Kept's let-go net (slices 1–4) has no home on the surface A1 sees most — the new
 tab is still Chrome's default. §5f decided the new tab should be a calm,
-glanceable **panel board** with ypuf's recall/shelf as one panel; A1 also wants a
+glanceable **panel board** with Kept's recall/shelf as one panel; A1 also wants a
 couple of useful glances (their newsletters, a token price). Those are the first
 panels that reach the network, so the load-bearing privacy rule — panels never
 see browsing data — becomes a structural boundary to build, not a free
@@ -48,9 +48,9 @@ Traces to the origin requirements doc (R1–R13). Plan-relevant grouping:
   fetch/validate/render path and the sandbox removes network/storage capability from
   panels — *not* by the interface signature (a JS object shape can't enforce isolation).
   "Closed in v1" = no plugin execution, not no user-chosen sources.
-- R3. ypuf panel present by default; fresh install shows it + an "add a panel"
+- R3. Kept panel present by default; fresh install shows it + an "add a panel"
   affordance; board config persists locally.
-- R4. **ypuf panel** = recall/shelf/back-now, a wider-column rendering reusing the
+- R4. **Kept panel** = recall/shelf/back-now, a wider-column rendering reusing the
   message API (+ a small extracted, text-only render helper). Zero network.
 - R5. **RSS feed panel** — A1 adds a feed URL; latest headlines, click-to-open.
 - R6. **Crypto price panel** — glanceable price; **provider swappable** behind the
@@ -61,7 +61,7 @@ Traces to the origin requirements doc (R1–R13). Plan-relevant grouping:
 - R9. **Isolation is structurally enforced** — networked panels run in an isolated
   context with no handle to IndexedDB/`chrome.storage`/`chrome.*`.
 - R10. Direct fetch (no backend); opt-in; per-panel **disclosure** of source host +
-  what the third party learns; CoinGecko disclosed as ypuf-chosen infra.
+  what the third party learns; CoinGecko disclosed as Kept-chosen infra.
 - R11. **Cache + stale-while-revalidate**, per-type TTL (RSS ~30 min, crypto ~60 s),
   success-only; cold cache → calm placeholder, never blocks the board.
 - R12. **Source-URL validation** (https-only, block private/loopback/link-local IPs,
@@ -103,13 +103,13 @@ Traces to the origin requirements doc (R1–R13). Plan-relevant grouping:
   `chrome_url_overrides`, a `sandbox` key, and `content_security_policy.sandbox` —
   all net-new for slice 5.
 - **`extension/popup/popup.{html,js}` + `extension/style.css`** — the recall/shelf/
-  snooze UI + `:root` calm design tokens the ypuf panel re-renders; `itemRow`,
+  snooze UI + `:root` calm design tokens the Kept panel re-renders; `itemRow`,
   `render`/`loadRecent`, `renderSnooze`/`snoozedRow`/`showResnooze`, the
   `textContent`-only rule, and the stale-async seq-guard. `body.popup{width:340px}`
   is popup-fixed — the board needs wider-column variants.
 - **`extension/background.js`** — the `onMessage` router (`sender.id===chrome.runtime.id`
   gate + the `respond` always-answer wrapper); the **19 reusable message types** the
-  ypuf panel calls (`list-recent`, `recall-search`, `recall-open`, `restore-set`,
+  Kept panel calls (`list-recent`, `recall-search`, `recall-open`, `restore-set`,
   `snooze-list`/`-wake`/`-resnooze`, `whats-indexed`, `auto-summary`, …); the
   `session`/`local` storage helpers; the `chrome.permissions.request` +
   `permissions.onRemoved` host-grant flow (`enableAuto`/`autoDisable`).
@@ -167,12 +167,12 @@ host-permission flow) + the research grounding covered the MV3 sandbox/CSP speci
   **service worker stays out of the network path** (it remains the broker for recall
   data via the existing messages). This resolves origin Outstanding-Question
   "isolation mechanism" per learnings patterns 1 + 15. *(see origin: R9)*
-- **Only network panels are sandboxed; the ypuf panel is host-rendered — but its
+- **Only network panels are sandboxed; the Kept panel is host-rendered — but its
   strings are still attacker-*influenced*.** R9's iframe isolation applies to
-  *networked* panels (attacker-controlled feed/crypto bytes). The ypuf panel renders
+  *networked* panels (attacker-controlled feed/crypto bytes). The Kept panel renders
   in the privileged host page against the 19 shipped messages — BUT recall
   titles/URLs are page-derived (`background.js` builds records from `document.title`),
-  so a page can set `document.title` to `<img onerror=…>`. The host-rendered ypuf
+  so a page can set `document.title` to `<img onerror=…>`. The host-rendered Kept
   panel therefore **renders every string via `textContent`** (R13 binds to it too),
   and the host-render helper is extracted (`lib/shelf-render.js`) so the text-only
   guarantee is **unit-testable** (an automated XSS-title assertion, not a dogfood
@@ -243,7 +243,7 @@ host-permission flow) + the research grounding covered the MV3 sandbox/CSP speci
                          │   • loads boardConfig (chrome.storage.local)   │
                          │   • renders responsive grid + edit mode        │
                          │                                                │
-   ypuf panel (trusted, host-rendered)   network panel (per source)       │
+   Kept panel (trusted, host-rendered)   network panel (per source)       │
    ┌──────────────────────────┐          host-side adapter:               │
    │ recall / shelf / back-now│          • sourceurl.validate (R12)       │
    │ via SW messages (reuse)  │          • fetch (host grant)             │
@@ -328,7 +328,7 @@ the network with the extension's grant.
   affordance; renders empty for now. **Grid model (decide here):** max **3 columns** on
   a wide viewport, collapsing to 2/1 as width drops; panels flow top-to-bottom within
   columns. **No hard panel cap** — R8's "multiple instances per type" is honored in full
-  (A1's 5 feeds + ypuf + crypto all fit); clutter is governed by *behavior* (no
+  (A1's 5 feeds + Kept + crypto all fit); clutter is governed by *behavior* (no
   badging/notifying, fixed-height cells, the calm rules) and the natural top-to-bottom
   flow, not an arbitrary count. Reuse `:root` tokens from `style.css`; calm by design
   (no animation/auto-play).
@@ -417,7 +417,7 @@ config; minimal mode renders calm.
 
 ---
 
-### U3. ypuf panel (host-rendered, reuses the message API)
+### U3. Kept panel (host-rendered, reuses the message API)
 
 **Goal:** The recall / recently-let-go shelf / back-now panel on the board, at column
 width, reusing the existing SW message API.
@@ -455,12 +455,12 @@ width, reusing the existing SW message API.
   produced node's `textContent` equals the raw string and no child element is injected
   (asserts the privileged host can't be XSS'd by a page-set title). DI like
   `tests/cluster.test.js`, minimal DOM stub or `textContent`-only builders.
-- `Test expectation: MANUAL-DOGFOOD`. Checklist: the ypuf panel shows recent let-go
+- `Test expectation: MANUAL-DOGFOOD`. Checklist: the Kept panel shows recent let-go
   items + back-now; recall search returns + opens a result; the panel is present by
   default on a fresh board. Pure data path is already covered by slices 1–3 unit
   tests. *(Covers AE1)*
 
-**Verification:** The ypuf panel surfaces recall/shelf/back-now and opens results,
+**Verification:** The Kept panel surfaces recall/shelf/back-now and opens results,
 reusing the existing messages with no new SW handlers.
 
 ---
@@ -648,7 +648,7 @@ degrades calmly; token config; disclosure.
   *silently* stale. Background refresh of a *closed* board is **out of scope** (no SW
   network); AE3/AE5 "updates on a schedule" = staged on the interval, surfaced on
   refocus, never flickering under the reader's eyes.
-- Disclosure (R10): CoinGecko named as **ypuf-chosen infrastructure** (not a source A1
+- Disclosure (R10): CoinGecko named as **Kept-chosen infrastructure** (not a source A1
   added) + what it learns.
 
 **Execution note:** Build `lib/cryptoProvider.js` test-first (response parse + the
@@ -665,7 +665,7 @@ success-only cache + keep-last-known.
 - `Test expectation: MANUAL-DOGFOOD`: add a token → glanceable price with an "as of
   HH:MM" stamp; a left-open board stages a new value and swaps it in on refocus (tab
   blur→focus), never mid-glance (AE3); provider down → last-known + "unavailable", no
-  error (AE3); disclosure names CoinGecko as ypuf-chosen infra (AE6).
+  error (AE3); disclosure names CoinGecko as Kept-chosen infra (AE6).
 
 **Verification:** `node --test tests/cryptoProvider.test.js` passes (parse + degrade);
 the crypto panel shows a calm price and degrades without errors when the provider
@@ -689,7 +689,7 @@ placeholder, and the slice-5 manual checklist.
 
 **Approach:**
 - Disclosure (R10): a quiet, persistent per-panel line ("fetches `<host>` · sees your
-  IP & timing"; crypto: "CoinGecko, ypuf-chosen") in the **cell footer** — always
+  IP & timing"; crypto: "CoinGecko, Kept-chosen") in the **cell footer** — always
   visible, never a tooltip, never interactive; below the content, not counted in a
   feed's ~8-headline budget (U4).
 - Calm (R1): enforce "a panel never updates its visible content **while the user is
@@ -699,7 +699,7 @@ placeholder, and the slice-5 manual checklist.
   no animation/auto-play.
 - Cold-cache placeholder (R11): a calm "loading…" that never blocks the board.
 - Add the **Slice 5** section to `tests/MANUAL-DOGFOOD.md` covering the board, edit
-  mode, the ypuf panel, RSS, crypto, isolation, URL validation, XSS render, cold cache,
+  mode, the Kept panel, RSS, crypto, isolation, URL validation, XSS render, cold cache,
   disclosure, and minimal mode.
 
 **Patterns to follow:** `style.css` calm tokens; the overlay/popup `textContent` rule.
@@ -727,12 +727,12 @@ dogfood checklist covers the slice.
 - **State lifecycle risks:** `boardConfig` writes can race across multiple new-tab pages
   (pattern 7 — serialize); cache must persist `fetchedAt` and never cache a failure
   (pattern 2).
-- **API surface parity:** the ypuf panel reuses the popup's message surface — no new
+- **API surface parity:** the Kept panel reuses the popup's message surface — no new
   recall API; the popup keeps working unchanged.
 - **Security boundary (the load-bearing one):** the sandboxed-iframe wall (no
   `allow-same-origin`, no `chrome.*`, a sandbox CSP that **removes network egress** —
   `default-src`/`connect-src`/`img-src 'none'`) + URL validation + `redirect:'error'` +
-  text-only render on **both** the sandboxed panels **and** the host-rendered ypuf panel
+  text-only render on **both** the sandboxed panels **and** the host-rendered Kept panel
   (page-influenced titles) + hardened `postMessage` (live-`event.source`-validated,
   sanitized-only payload) + hardened fetch (`credentials:'omit'`/`no-referrer`) keep the
   privacy wedge structural rather than conventional. Automated coverage proves the
@@ -755,7 +755,7 @@ dogfood checklist covers the slice.
 | A panel reaches the recall index / `chrome.storage` (privacy-wedge break) | Sandboxed iframe (no `allow-same-origin`, no `chrome.*`); host-as-broker; the panel runtime *lacks* the capability. Reviewed as the slice's P1 locus. |
 | A sandboxed panel phones home directly (its own `fetch`/`<img>`) | Sandbox CSP `default-src 'none'; connect-src 'none'; img-src 'none'` removes egress capability — the panel *can't* make a network request; all data arrives via the host's `postMessage`. |
 | XSS from feed content in the extension-origin board | Text-only render (R13, `lib/rss.js` strips to text fields, sandbox renders `textContent`); tested with an XSS-title fixture. |
-| XSS of the **privileged host** via a page-set recall title (`document.title`) | Host-rendered ypuf panel writes every string via `textContent` through `lib/shelf-render.js`; `tests/shelf-render.test.js` asserts an `<img onerror>` title renders inert. |
+| XSS of the **privileged host** via a page-set recall title (`document.title`) | Host-rendered Kept panel writes every string via `textContent` through `lib/shelf-render.js`; `tests/shelf-render.test.js` asserts an `<img onerror>` title renders inert. |
 | Feed host learns the extension's identity (cookie / `chrome-extension://` referer) | Fetch with `credentials:'omit'` + `referrerPolicy:'no-referrer'`; disclosure states only IP/timing are seen. |
 | A forged `postMessage` drives `chrome.tabs.create` | Host validates `event.source` is the known panel iframe (real-frame check, verified by the forged-intent dogfood step); "open" intents intersect host-parsed links (pattern 15); `tests/broker-channel.test.js` covers the intent-validation *logic* (pure), the dogfood covers the live boundary. |
 | Per-origin grant collides with the shipped `<all_urls>` flow | The grant helper short-circuits when `<all_urls>` is already held; it is net-new, not a call into `enableAuto`. |
@@ -782,7 +782,7 @@ dogfood checklist covers the slice.
 
 ## Sources & References
 
-- **Origin document:** [docs/brainstorms/2026-06-16-ypuf-slice5-newtab-panel-board-requirements.md](docs/brainstorms/2026-06-16-ypuf-slice5-newtab-panel-board-requirements.md)
+- **Origin document:** [docs/brainstorms/2026-06-16-kept-slice5-newtab-panel-board-requirements.md](docs/brainstorms/2026-06-16-kept-slice5-newtab-panel-board-requirements.md)
 - Related code: `extension/manifest.json`, `extension/popup/popup.{html,js}`,
   `extension/style.css`, `extension/background.js` (message router + host-grant flow),
   `extension/overlay/overlay.js`, `extension/offscreen/offscreen.{html,js}`,
@@ -790,4 +790,4 @@ dogfood checklist covers the slice.
 - Institutional learnings:
   `docs/solutions/architecture-patterns/mv3-local-content-indexing-extension-2026-06-14.md`
   (patterns 1, 2, 5, 6, 7, 13, 14, 15)
-- Prior slices: `docs/plans/2026-06-16-001-feat-ypuf-slice4-session-clustering-plan.md`
+- Prior slices: `docs/plans/2026-06-16-001-feat-kept-slice4-session-clustering-plan.md`

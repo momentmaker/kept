@@ -3,7 +3,7 @@ title: "feat: Recall v2 — recall superpowers (intent-ranked, one-box, proactiv
 type: feat
 status: active
 date: 2026-06-22
-origin: docs/brainstorms/2026-06-22-ypuf-recall-superpowers-requirements.md
+origin: docs/brainstorms/2026-06-22-kept-recall-superpowers-requirements.md
 deepened: 2026-06-22
 ---
 
@@ -28,7 +28,7 @@ Recall works today but is *literal* — it ranks by text alone (`lib/search.js` 
 searches only the let-go archive, and only helps once the user types. The engine already
 knows how much each page was cared about (`lib/signal.js`), what it was open with
 (`lib/cluster.js`), and which pages are open / let-go / snoozed right now — but none of that
-reaches the search box. See origin: `docs/brainstorms/2026-06-22-ypuf-recall-superpowers-requirements.md`.
+reaches the search box. See origin: `docs/brainstorms/2026-06-22-kept-recall-superpowers-requirements.md`.
 
 ---
 
@@ -60,7 +60,7 @@ reaches the search box. See origin: `docs/brainstorms/2026-06-22-ypuf-recall-sup
 
 - **Semantic recall (R12–R15)** — the opt-in embedding model + "recall by meaning" is a
   separate later slice (origin Key decision). Not in this plan.
-- **Chrome browser history as a source** — stays OUT (origin Key decision); one-box = ypuf-owned
+- **Chrome browser history as a source** — stays OUT (origin Key decision); one-box = Kept-owned
   states only. No `history` permission; no new permissions at all for this slice.
 - **User-created tags / folders** — remain rejected (origin §9). Pivots surface the engine's
   grouping, never user-declared labels.
@@ -100,7 +100,7 @@ reaches the search box. See origin: `docs/brainstorms/2026-06-22-ypuf-recall-sup
 - `extension/lib/highlight.js` — `segments(text, query) -> [{text, hl}]`, literal lowercased
   `indexOf` matching, rendered text-only.
 - `extension/lib/shelf-render.js` — `itemRow` + `toDom` (textContent/setAttribute only; never
-  innerHTML). `extension/newtab/newtab.js` — `registerPanelType` (Recall = `'ypuf'`),
+  innerHTML). `extension/newtab/newtab.js` — `registerPanelType` (Recall = `'Kept'`),
   `row(it, tags, action)`, `renderList`, `applyQuery` (180ms debounce → `send('recall-search')`,
   guarded by a `seq` token), the blank-q `list-recent` render (guarded only by `if (destroyed)`),
   `panelEmpty`, `reduceMotion()`, the `boardkeys`-driven keyboard cursor, `clearKbdCursor`.
@@ -643,7 +643,7 @@ Each phase is independently shippable as its own PR per the project's slice pipe
 
 ## Sources & References
 
-- **Origin document:** [docs/brainstorms/2026-06-22-ypuf-recall-superpowers-requirements.md](docs/brainstorms/2026-06-22-ypuf-recall-superpowers-requirements.md)
+- **Origin document:** [docs/brainstorms/2026-06-22-kept-recall-superpowers-requirements.md](docs/brainstorms/2026-06-22-kept-recall-superpowers-requirements.md)
 - Learnings: `docs/solutions/architecture-patterns/mv3-local-content-indexing-extension-2026-06-14.md`
 - Related code: `extension/lib/search.js`, `extension/lib/signal.js`, `extension/lib/cluster.js`,
   `extension/lib/store.js`, `extension/lib/highlight.js`, `extension/lib/shelf-render.js`,

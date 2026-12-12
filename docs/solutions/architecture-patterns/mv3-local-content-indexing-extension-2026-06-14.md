@@ -42,7 +42,7 @@ tags: [chrome-mv3, service-worker, indexeddb, content-script, privacy, message-p
 
 ## Context
 
-ypuf slice 1 is a Chrome MV3 extension that extracts a page's readable content at
+Kept slice 1 is a Chrome MV3 extension that extracts a page's readable content at
 "let-go", indexes it locally (IndexedDB + an in-memory MiniSearch index), and
 recalls it by content. It is vanilla JS with no build step, and privacy
 ("nothing leaves the device") is load-bearing. Building it surfaced a cluster of
@@ -342,7 +342,7 @@ it:
   the host validates `event.source === the panel's own iframe.contentWindow` (a live
   cross-frame check no pure test can make).
 - **Render text-only on _both_ surfaces — including the privileged one.** The sandbox
-  renders via `textContent`; but the host-rendered ypuf panel does too, because recall
+  renders via `textContent`; but the host-rendered Kept panel does too, because recall
   *titles are page-influenced* (built from `document.title`). The most privileged
   context renders the one byte-class the threat model is tempted to wave through, so
   the text-only guarantee is extracted into a node-testable helper and asserted.
@@ -835,7 +835,7 @@ does," and Recall v2 answered it for six surfaces at once.
 - **Reconcile:** `extension/lib/search.js` `reconcile()` (rebuild on divergence)
   with `extension/lib/store.js` as source of truth.
 - **No-build interop:** the wrapper at the bottom of every `extension/lib/*.js`
-  (`module.exports` + `self.ypuf`); tests under `tests/*.test.js`.
+  (`module.exports` + `self.Kept`); tests under `tests/*.test.js`.
 - **Serialized writes (7):** `extension/background.js` `mutateTabstate` (one
   `_tabstateChain` behind every per-tab write).
 - **Offscreen audio (8):** `extension/background.js` `ensureOffscreen`/`puff` and
@@ -912,29 +912,29 @@ does," and Recall v2 answered it for six surfaces at once.
 
 ## Related
 
-- Plans: `docs/plans/2026-06-14-001-feat-ypuf-slice1-recall-shelf-plan.md`,
-  `docs/plans/2026-06-15-001-feat-ypuf-slice2-auto-let-go-plan.md`,
-  `docs/plans/2026-06-15-002-feat-ypuf-slice3-snooze-plan.md`,
-  `docs/plans/2026-06-16-001-feat-ypuf-slice4-session-clustering-plan.md`,
-  `docs/plans/2026-06-16-002-feat-ypuf-slice5-newtab-panel-board-plan.md`,
+- Plans: `docs/plans/2026-06-14-001-feat-kept-slice1-recall-shelf-plan.md`,
+  `docs/plans/2026-06-15-001-feat-kept-slice2-auto-let-go-plan.md`,
+  `docs/plans/2026-06-15-002-feat-kept-slice3-snooze-plan.md`,
+  `docs/plans/2026-06-16-001-feat-kept-slice4-session-clustering-plan.md`,
+  `docs/plans/2026-06-16-002-feat-kept-slice5-newtab-panel-board-plan.md`,
   `docs/plans/2026-06-17-001-feat-board-calm-premium-redesign-plan.md`,
   `docs/plans/2026-06-18-001-feat-board-keyboard-settings-soul-plan.md`,
   `docs/plans/2026-06-19-001-feat-snooze-panel-plan.md`,
   `docs/plans/2026-06-22-001-feat-recall-v2-superpowers-plan.md`
-- Origins: `docs/brainstorms/2026-06-14-ypuf-v1-sequence-and-slice1-requirements.md`,
-  `docs/brainstorms/2026-06-15-ypuf-slice2-auto-let-go-requirements.md`,
-  `docs/brainstorms/2026-06-15-ypuf-slice3-snooze-requirements.md`,
-  `docs/brainstorms/2026-06-15-ypuf-slice4-session-clustering-requirements.md`,
-  `docs/brainstorms/2026-06-16-ypuf-slice5-newtab-panel-board-requirements.md`,
-  `docs/brainstorms/2026-06-17-ypuf-board-calm-premium-redesign-requirements.md`,
-  `docs/brainstorms/2026-06-18-ypuf-board-keyboard-settings-soul-requirements.md`,
-  `docs/brainstorms/2026-06-19-ypuf-snooze-panel-requirements.md`,
-  `docs/brainstorms/2026-06-22-ypuf-recall-superpowers-requirements.md`
-- PRs: momentmaker/ypuf#1 (slice 1), momentmaker/ypuf#2 (slice 2),
-  momentmaker/ypuf#4 (slice 3), momentmaker/ypuf#6 (slice 4),
-  momentmaker/ypuf#8 (slice 5), momentmaker/ypuf#9 (slice 5 redesign),
-  momentmaker/ypuf#11 (board calm settings, soul & keyboard layer),
-  momentmaker/ypuf#21 (snooze panel),
-  momentmaker/ypuf#31 (Recall v2 Phase A — intent rank + one-box, U1–U4),
-  momentmaker/ypuf#32 (Recall v2 Phase B — episodic pivots + highlight, U5–U7),
-  momentmaker/ypuf#33 (Recall v2 Phase C — proactive + "why this", U8–U10)
+- Origins: `docs/brainstorms/2026-06-14-kept-v1-sequence-and-slice1-requirements.md`,
+  `docs/brainstorms/2026-06-15-kept-slice2-auto-let-go-requirements.md`,
+  `docs/brainstorms/2026-06-15-kept-slice3-snooze-requirements.md`,
+  `docs/brainstorms/2026-06-15-kept-slice4-session-clustering-requirements.md`,
+  `docs/brainstorms/2026-06-16-kept-slice5-newtab-panel-board-requirements.md`,
+  `docs/brainstorms/2026-06-17-kept-board-calm-premium-redesign-requirements.md`,
+  `docs/brainstorms/2026-06-18-kept-board-keyboard-settings-soul-requirements.md`,
+  `docs/brainstorms/2026-06-19-kept-snooze-panel-requirements.md`,
+  `docs/brainstorms/2026-06-22-kept-recall-superpowers-requirements.md`
+- PRs: momentmaker/kept#1 (slice 1), momentmaker/kept#2 (slice 2),
+  momentmaker/kept#4 (slice 3), momentmaker/kept#6 (slice 4),
+  momentmaker/kept#8 (slice 5), momentmaker/kept#9 (slice 5 redesign),
+  momentmaker/kept#11 (board calm settings, soul & keyboard layer),
+  momentmaker/kept#21 (snooze panel),
+  momentmaker/kept#31 (Recall v2 Phase A — intent rank + one-box, U1–U4),
+  momentmaker/kept#32 (Recall v2 Phase B — episodic pivots + highlight, U5–U7),
+  momentmaker/kept#33 (Recall v2 Phase C — proactive + "why this", U8–U10)

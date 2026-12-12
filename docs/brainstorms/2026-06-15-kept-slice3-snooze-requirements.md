@@ -1,21 +1,21 @@
 ---
 date: 2026-06-15
-topic: ypuf-slice3-snooze
+topic: kept-slice3-snooze
 status: requirements
 actors: [A1]
 flows: [F1, F2]
 ---
 
-# ypuf Slice 3 — Snooze
+# Kept Slice 3 — Snooze
 
 ## Summary
 
 Snooze is auto-let-go's **voluntary twin**: the user sets a tab aside now, and
-ypuf guarantees it comes back at a chosen time. It captures the tab through
+Kept guarantees it comes back at a chosen time. It captures the tab through
 slice 1's exact let-go path (so it stays recallable while away) and closes it,
 then — at the chosen time — surfaces it at the top of the **shelf** in a "back
 now" state with a gentle icon badge. No tab auto-reopens; the return goes to the
-shelf (ypuf's "inbox"), keeping the tab strip calm. Reuses the capture path, the
+shelf (Kept's "inbox"), keeping the tab strip calm. Reuses the capture path, the
 shelf, the store/index, and `chrome.alarms` (already wired in slice 2).
 
 ---
@@ -24,7 +24,7 @@ shelf, the store/index, and `chrome.alarms` (already wired in slice 2).
 
 A tab-drowning knowledge worker (A1) keeps tabs open as open loops — "I'll deal
 with this later." Today "later" means the tab stays open forever (the clutter
-ypuf cures) or gets bookmarked into a junk drawer they never revisit. Snooze
+Kept cures) or gets bookmarked into a junk drawer they never revisit. Snooze
 gives "later" a real home: let the tab go *with a guaranteed return*, so closing
 it costs nothing. It is the most-loved feature in email (Superhuman/Inbox);
 CONTEXT §5c marks it a strong v1 candidate. It ships *after* auto-let-go because
@@ -164,7 +164,7 @@ it reuses the same capture-then-close path and the same recall safety net.
 
 ## Key Decisions
 
-- **Return to the shelf, not the tab strip.** ypuf's "inbox" is the shelf, so a
+- **Return to the shelf, not the tab strip.** Kept's "inbox" is the shelf, so a
   returned snooze surfaces there with a gentle nudge rather than reopening a tab.
   This honors the calm promise and means a returned item is never an
   auto-let-go candidate (no reopened tab to immediately re-close).

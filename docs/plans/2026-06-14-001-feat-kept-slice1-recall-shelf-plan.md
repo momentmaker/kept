@@ -1,29 +1,29 @@
 ---
-title: "feat: ypuf slice 1 — recall + archive shelf"
+title: "feat: Kept slice 1 — recall + archive shelf"
 type: feat
 status: completed
 date: 2026-06-14
 deepened: 2026-06-14
-origin: docs/brainstorms/2026-06-14-ypuf-v1-sequence-and-slice1-requirements.md
+origin: docs/brainstorms/2026-06-14-kept-v1-sequence-and-slice1-requirements.md
 ---
 
-# feat: ypuf slice 1 — recall + archive shelf
+# feat: Kept slice 1 — recall + archive shelf
 
 ## Summary
 
-Build slice 1 of ypuf by treating the `reference/tab-out/` extension as a parts bin, not a base: rebuild the MV3 manifest (toolbar popup + remappable hotkeys + a content-script command-bar overlay, new-tab page left untouched) and lift only the self-contained helpers and `:root` design tokens with dual MIT attribution. The new work is a capture→index→recall pipeline — a service-worker exclusion gate built first, Readability injected at let-go, an IndexedDB content store, a vendored MiniSearch index, the popup shelf, the injected command bar, the privacy controls, and a silent dwell/revisit collector — sequenced into 9 dependency-ordered units across three phases.
+Build slice 1 of Kept by treating the `reference/tab-out/` extension as a parts bin, not a base: rebuild the MV3 manifest (toolbar popup + remappable hotkeys + a content-script command-bar overlay, new-tab page left untouched) and lift only the self-contained helpers and `:root` design tokens with dual MIT attribution. The new work is a capture→index→recall pipeline — a service-worker exclusion gate built first, Readability injected at let-go, an IndexedDB content store, a vendored MiniSearch index, the popup shelf, the injected command bar, the privacy controls, and a silent dwell/revisit collector — sequenced into 9 dependency-ordered units across three phases.
 
 ---
 
 ## Problem Frame
 
-ypuf's defensible core is full-content recall of pages the user lets go — "close everything, trust nothing important is lost." Slice 1 builds that safety net and moat first, before the auto-let-go hero (slice 2), so automation later ships safe-by-construction (see origin Problem Frame). The implementation challenge is that the reference extension provides none of this: `reference/tab-out/` is a new-tab dashboard with no popup, no hotkeys, no content extraction, no IndexedDB, and no privacy layer — so slice 1 is greenfield on top of an MV3 skeleton, on a privacy-sensitive surface (it indexes page content) with real MV3-lifecycle constraints (memory-saver tab discards, service-worker termination, restricted-page injection limits).
+Kept's defensible core is full-content recall of pages the user lets go — "close everything, trust nothing important is lost." Slice 1 builds that safety net and moat first, before the auto-let-go hero (slice 2), so automation later ships safe-by-construction (see origin Problem Frame). The implementation challenge is that the reference extension provides none of this: `reference/tab-out/` is a new-tab dashboard with no popup, no hotkeys, no content extraction, no IndexedDB, and no privacy layer — so slice 1 is greenfield on top of an MV3 skeleton, on a privacy-sensitive surface (it indexes page content) with real MV3-lifecycle constraints (memory-saver tab discards, service-worker termination, restricted-page injection limits).
 
 ---
 
 ## Requirements
 
-Traces to origin `docs/brainstorms/2026-06-14-ypuf-v1-sequence-and-slice1-requirements.md`.
+Traces to origin `docs/brainstorms/2026-06-14-kept-v1-sequence-and-slice1-requirements.md`.
 
 **Foundation & capture**
 - R1. Build on the tab-out MV3 scaffold, lifting deliberately with attribution per `NOTICE.md`.
@@ -88,7 +88,7 @@ Traces to origin `docs/brainstorms/2026-06-14-ypuf-v1-sequence-and-slice1-requir
 - `reference/tab-out/extension/app.js` — lift self-contained helpers (with dual-attribution headers): `friendlyDomain`/`FRIENDLY_DOMAINS`/`capitalize`, `cleanTitle`/`smartTitle`/`stripTitleNoise` (its email-stripping aids PII minimization), `timeAgo`, `showToast` (seed for the undo toast — must be extended to stack), the `ICONS` SVG map, and the delegated `data-action` click dispatcher. The save-for-later module is the right *shape* for the shelf but its `chrome.storage.local` backing and `.includes()` search are replaced by IndexedDB + MiniSearch.
 - `reference/tab-out/extension/background.js` — reuse the listener-registration pattern and internal-URL filter; the badge logic is throwaway. No `onActivated`/`openerTabId` exists — the signal collector is greenfield.
 - `reference/tab-out/extension/style.css` — lift the `:root` design tokens (warm-paper "calm" palette) and the toast/archive component styles; leave the dashboard/grid styles.
-- `NOTICE.md` — binding: every file derived from tab-out keeps Zara Zhang's MIT notice alongside ypuf's.
+- `NOTICE.md` — binding: every file derived from tab-out keeps Zara Zhang's MIT notice alongside Kept's.
 
 ### Institutional Learnings
 
@@ -134,7 +134,7 @@ Traces to origin `docs/brainstorms/2026-06-14-ypuf-v1-sequence-and-slice1-requir
 - **Discarded-tab capture (origin premise call-out):** title+URL-only fallback; no reload.
 - **Permission breadth (R3):** `activeTab` + `scripting`, not `<all_urls>`.
 - **Testing strategy:** `node --test` + DI-based `chrome` stubs (`mock.fn()`) + `fake-indexeddb`; scripted manual-dogfood checklist for visual/injection surfaces; a single Playwright smoke test deferred until the slice stabilizes.
-- **SW loading model:** classic worker + `importScripts` (matches vendored UMD); `lib/*.js` attach to a `ypuf` global.
+- **SW loading model:** classic worker + `importScripts` (matches vendored UMD); `lib/*.js` attach to a `Kept` global.
 - **Incognito:** manifest `"incognito": "not_allowed"`.
 - **Crash-consistency:** IDB is authoritative; reconcile the index against the store on cold start; pending-undo persisted to `storage.session`; in-flight tab-id guard on let-go.
 - **Restricted-page recall fallback:** open the popup (no inline notice).
@@ -245,7 +245,7 @@ Three dependency phases: **Phase A — Foundation** (U1 scaffold, U2 gate, U3 st
 
 ### U1. Project scaffold + rebuilt manifest
 
-**Goal:** A loadable MV3 extension skeleton with ypuf's manifest, an empty service worker, a stub popup, vendored libs in place, and dual-attribution headers — new-tab untouched.
+**Goal:** A loadable MV3 extension skeleton with Kept's manifest, an empty service worker, a stub popup, vendored libs in place, and dual-attribution headers — new-tab untouched.
 
 **Requirements:** R1, R2, R3, R13
 
@@ -256,9 +256,9 @@ Three dependency phases: **Phase A — Foundation** (U1 scaffold, U2 gate, U3 st
 - Test: `tests/title-helpers.test.js`
 
 **Approach:**
-- Manifest: `manifest_version: 3`; `action.default_popup`; `permissions: ["tabs","activeTab","scripting","storage"]`; `commands` with `_execute_action` plus a custom recall command (suggested key, remappable); **`"incognito": "not_allowed"`** (incognito tabs filtered at the manifest layer — defense-in-depth for R14, not single-gate reliance). **No `chrome_url_overrides`.** The overlay is injected **programmatically** via `scripting`/`insertCSS`, so its assets need not be web-accessible — **drop `web_accessible_resources`** (an unscoped one lets any page fingerprint that ypuf is installed). Default strict CSP retained as a hard invariant; fonts self-hosted.
-- **Service-worker loading model:** classic worker (`background.service_worker`, no `type: module`) loading deps via `importScripts('vendor/minisearch.min.js', 'lib/exclusion.js', …)`; each `lib/*.js` attaches to a single `ypuf` namespace global. Matches the already-vendored UMD builds and keeps no-build wiring trivial — every `lib/*.js` is authored to this convention, not ES `export`.
-- Lift `friendlyDomain`/`FRIENDLY_DOMAINS`/`capitalize`, `cleanTitle`/`smartTitle`/`stripTitleNoise`, `timeAgo`, `ICONS` into `extension/lib/attribution.js` with a dual MIT header (Zara Zhang + ypuf) per `NOTICE.md`. Self-host or system-font the typography (no external CDN).
+- Manifest: `manifest_version: 3`; `action.default_popup`; `permissions: ["tabs","activeTab","scripting","storage"]`; `commands` with `_execute_action` plus a custom recall command (suggested key, remappable); **`"incognito": "not_allowed"`** (incognito tabs filtered at the manifest layer — defense-in-depth for R14, not single-gate reliance). **No `chrome_url_overrides`.** The overlay is injected **programmatically** via `scripting`/`insertCSS`, so its assets need not be web-accessible — **drop `web_accessible_resources`** (an unscoped one lets any page fingerprint that Kept is installed). Default strict CSP retained as a hard invariant; fonts self-hosted.
+- **Service-worker loading model:** classic worker (`background.service_worker`, no `type: module`) loading deps via `importScripts('vendor/minisearch.min.js', 'lib/exclusion.js', …)`; each `lib/*.js` attaches to a single `Kept` namespace global. Matches the already-vendored UMD builds and keeps no-build wiring trivial — every `lib/*.js` is authored to this convention, not ES `export`.
+- Lift `friendlyDomain`/`FRIENDLY_DOMAINS`/`capitalize`, `cleanTitle`/`smartTitle`/`stripTitleNoise`, `timeAgo`, `ICONS` into `extension/lib/attribution.js` with a dual MIT header (Zara Zhang + Kept) per `NOTICE.md`. Self-host or system-font the typography (no external CDN).
 - Vendor Readability and MiniSearch UMD builds with their license headers preserved.
 
 **Patterns to follow:** `reference/tab-out/extension/manifest.json` (MV3 shape), `reference/tab-out/extension/app.js` (helper source), `NOTICE.md` (attribution).
@@ -570,10 +570,10 @@ Three dependency phases: **Phase A — Foundation** (U1 scaffold, U2 gate, U3 st
 
 ## Documentation / Operational Notes
 
-- Every file derived from `reference/tab-out/` carries a dual MIT attribution header (Zara Zhang + ypuf) per `NOTICE.md`; `reference/` stays gitignored.
+- Every file derived from `reference/tab-out/` carries a dual MIT attribution header (Zara Zhang + Kept) per `NOTICE.md`; `reference/` stays gitignored.
 - Vendored libs keep their upstream license headers (Apache-2.0 for Readability, MIT for MiniSearch).
 - Dogfood by loading `extension/` unpacked at `chrome://extensions`; reload after edits (no build step).
-- **Unencrypted at rest:** stored content lives in IndexedDB in the Chrome profile, unencrypted — protected by the OS account + disk encryption, not by ypuf; it is as sensitive as browser history. State this in user-facing privacy copy; passphrase encryption is out of v1 scope, and an aggressive default retention cap shrinks the blast radius.
+- **Unencrypted at rest:** stored content lives in IndexedDB in the Chrome profile, unencrypted — protected by the OS account + disk encryption, not by Kept; it is as sensitive as browser history. State this in user-facing privacy copy; passphrase encryption is out of v1 scope, and an aggressive default retention cap shrinks the blast radius.
 - **CSP / font invariant:** retain the default MV3 CSP (no `'unsafe-inline'`, no remote script, no `wasm-eval`); self-host fonts — tab-out's Google-Fonts CDN link is dropped (it violates local-only and would require loosening `style-src`). `chrome.storage.session` stays `TRUSTED_CONTEXTS` (never widened to untrusted, which would expose it to content scripts).
 - Good `/ce-compound` candidate after landing — MV3 lifecycle, archive-time extraction, and load-bearing privacy are net-new institutional knowledge for this repo.
 
@@ -581,7 +581,7 @@ Three dependency phases: **Phase A — Foundation** (U1 scaffold, U2 gate, U3 st
 
 ## Sources & References
 
-- **Origin document:** [docs/brainstorms/2026-06-14-ypuf-v1-sequence-and-slice1-requirements.md](docs/brainstorms/2026-06-14-ypuf-v1-sequence-and-slice1-requirements.md)
+- **Origin document:** [docs/brainstorms/2026-06-14-kept-v1-sequence-and-slice1-requirements.md](docs/brainstorms/2026-06-14-kept-v1-sequence-and-slice1-requirements.md)
 - Product context: `docs/CONTEXT.md`; attribution rules: `NOTICE.md`
 - Reference extension: `reference/tab-out/extension/` (gitignored)
 - Chrome: [scripting](https://developer.chrome.com/docs/extensions/reference/api/scripting), [tabs](https://developer.chrome.com/docs/extensions/reference/api/tabs), [commands](https://developer.chrome.com/docs/extensions/reference/api/commands), [storage](https://developer.chrome.com/docs/extensions/reference/api/storage), [SW lifecycle](https://developer.chrome.com/docs/extensions/develop/concepts/service-workers/lifecycle), [Memory Saver](https://developer.chrome.com/blog/memory-and-energy-saver-mode)

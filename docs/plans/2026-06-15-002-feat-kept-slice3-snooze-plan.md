@@ -1,18 +1,18 @@
 ---
-title: "feat: ypuf slice 3 — snooze"
+title: "feat: Kept slice 3 — snooze"
 type: feat
 status: completed
 date: 2026-06-15
 deepened: 2026-06-15
-origin: docs/brainstorms/2026-06-15-ypuf-slice3-snooze-requirements.md
+origin: docs/brainstorms/2026-06-15-kept-slice3-snooze-requirements.md
 ---
 
-# feat: ypuf slice 3 — snooze
+# feat: Kept slice 3 — snooze
 
 ## Summary
 
 Snooze is auto-let-go's voluntary twin, built almost entirely from slices 1–2.
-The user snoozes the active tab; ypuf captures it through slice 1's `letGo`
+The user snoozes the active tab; Kept captures it through slice 1's `letGo`
 (the `recordExtra` param stamps the snooze state into the single pre-close
 write), closes it, and schedules a return. At the chosen time the item surfaces
 in a pinned **"Back now"** section at the top of the shelf with a gentle badge —
@@ -27,7 +27,7 @@ everything else extends existing seams.
 ## Problem Frame
 
 A1 (tab-drowning knowledge worker) keeps tabs open as open loops because "later"
-has no home — leaving them open is the clutter ypuf cures, bookmarking is the
+has no home — leaving them open is the clutter Kept cures, bookmarking is the
 junk drawer they never revisit. Snooze gives "later" a guaranteed return: let
 the tab go *and* get it back at a chosen time. It ships after auto-let-go
 because it reuses the same capture-then-close path and the same recall net
@@ -37,7 +37,7 @@ because it reuses the same capture-then-close path and the same recall net
 
 ## Requirements
 
-Traces to origin `docs/brainstorms/2026-06-15-ypuf-slice3-snooze-requirements.md`.
+Traces to origin `docs/brainstorms/2026-06-15-kept-slice3-snooze-requirements.md`.
 
 **Reuse/foundation** — R1 (reuse capture path + shelf + store/index + alarms),
 R2 (same privacy gate as let-go). **Trigger** — R3 (snooze the active tab via
@@ -272,7 +272,7 @@ is due, and owns the snooze state transitions — unit-testable with an injected
 - `mark(record, state)` → returns the record with `snoozeState` set
   (`'snoozed'|'back-now'|null`); null also clears `returnAt`/`untilStartup`
   (reopen → normal tab).
-- UMD wrapper + `module.exports`/`self.ypuf.snooze`, mirroring `signal.js`.
+- UMD wrapper + `module.exports`/`self.Kept.snooze`, mirroring `signal.js`.
 
 **Execution note:** Test-first for the preset/overdue/state math.
 
@@ -532,7 +532,7 @@ recall reopen, the `chrome.alarms`/badge/startup-rearm wiring. No new permission
 
 ## Sources & References
 
-- **Origin:** [docs/brainstorms/2026-06-15-ypuf-slice3-snooze-requirements.md](docs/brainstorms/2026-06-15-ypuf-slice3-snooze-requirements.md)
+- **Origin:** [docs/brainstorms/2026-06-15-kept-slice3-snooze-requirements.md](docs/brainstorms/2026-06-15-kept-slice3-snooze-requirements.md)
 - Learnings: `docs/solutions/architecture-patterns/mv3-local-content-indexing-extension-2026-06-14.md`
-- Prior slices: `docs/plans/2026-06-14-001-feat-ypuf-slice1-recall-shelf-plan.md`,
-  `docs/plans/2026-06-15-001-feat-ypuf-slice2-auto-let-go-plan.md`
+- Prior slices: `docs/plans/2026-06-14-001-feat-kept-slice1-recall-shelf-plan.md`,
+  `docs/plans/2026-06-15-001-feat-kept-slice2-auto-let-go-plan.md`

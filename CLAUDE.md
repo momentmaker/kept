@@ -1,6 +1,6 @@
-# ypuf — project memory
+# Kept — project memory
 
-ypuf is an early-stage Chrome (Manifest V3) extension. **Read
+Kept is a Chrome (Manifest V3) extension, live on the Chrome Web Store. **Read
 [`docs/CONTEXT.md`](docs/CONTEXT.md) before doing anything** — it captures every
 product and technical decision from the ideation session and is the starting
 point for speccing, brainstorming, or building.
@@ -11,13 +11,12 @@ patterns, conventions) organized by category with YAML frontmatter (`module`,
 
 ## Fast facts
 
-- **Name:** ypuf = "Your Pages, Unburdened & Findable" (domain ypuf.com). The
-  "puff" is the sound of a tab being let go; "Ebb" is the in-app verb for it.
+- **Name:** Kept (site `kept.orchurate.com`; orchurate.com hosts each of the
+  owner's open-source projects as a subdomain). Renamed from ypuf on 2026-12-11.
+  Saved storage names still say `ypuf` on purpose — see `extension/lib/legacynames.js`.
 - **Hero feature:** *auto-let-go* tab management — the tool clears tabs you've
   stopped caring about, with guaranteed recall so nothing is ever lost.
-- **Secondary:** a new-tab *flashcard widget* (spaced repetition) that doubles
-  as a marketing funnel for **jivx** (sibling Japanese-learning app at
-  `../jivx`).
+- **Secondary:** a calm new-tab *panel board* (Recall, Snooze, RSS, top sites).
 - **Stack:** vanilla-JS MV3 extension, 100% local, **no LLM in v1**.
 - **Reference skeleton:** `reference/tab-out/` (gitignored, MIT © Zara Zhang).
   Lift files deliberately and preserve attribution — see `NOTICE.md`.

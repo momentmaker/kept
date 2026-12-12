@@ -2,7 +2,7 @@
 date: 2026-06-23
 type: feat
 status: active
-origin: docs/brainstorms/2026-06-23-ypuf-semantic-recall-requirements.md
+origin: docs/brainstorms/2026-06-23-kept-semantic-recall-requirements.md
 deepened: 2026-06-23
 ---
 
@@ -10,7 +10,7 @@ deepened: 2026-06-23
 
 ## Summary
 
-Add opt-in *recall by meaning* to ypuf as new pure-tested libs (a static-embedding core
+Add opt-in *recall by meaning* to Kept as new pure-tested libs (a static-embedding core
 and a two-axis hybrid retrieval+blend over the Recall v2 ranker) plus a thin opt-in shell
 (one-time model fetch + integrity-verify + cache, per-page vectors in IndexedDB, a calm
 Settings toggle, one idempotent purge). Pure-JS static embeddings (`potion-base-8M`) — **no
@@ -22,7 +22,7 @@ experiment.
 
 ## Problem Frame
 
-ypuf's recall (live as v1.1.0) is keyword search over a local content index — blind when you
+Kept's recall (live as v1.1.0) is keyword search over a local content index — blind when you
 only remember a page's *gist*. CONTEXT.md §3/§12 names this gist-recall layer as the product's
 moat and sanctions *local semantic recall* (keyword-first, optional small embedding model),
 distinct from the §9-parked embedding clustering and the §6-rejected generative LLM. The
@@ -35,7 +35,7 @@ L2-normalize* — pure array math, no neural forward pass, no WASM, no ONNX. The
 matrix parses in ~20 lines of vanilla JS; a WordPiece tokenizer is pure JS. The asset is
 *data*, not code, so MV3 allows fetching it from our own GitHub Release; a pinned SHA-256
 check guards integrity; Cache Storage holds the blob. **No offscreen doc and no CSP change**
-are required for the pure-JS path. (see origin: `docs/brainstorms/2026-06-23-ypuf-semantic-recall-requirements.md`)
+are required for the pure-JS path. (see origin: `docs/brainstorms/2026-06-23-kept-semantic-recall-requirements.md`)
 
 ---
 
@@ -69,7 +69,7 @@ Traces to the origin requirements doc (R1–R9).
   sample of real let-go pages and judge gist-query precision against a numeric bar fixed *before*
   the data is seen. If it doesn't clear the bar, the slice **stops and escalates** (fork A or
   shelve) — never ship a doomed experiment. *(user-confirmed; threshold added per review)*
-- **Keep/kill: dogfooding + a time-boxed default-to-kill rule.** ypuf is 100% local with zero
+- **Keep/kill: dogfooding + a time-boxed default-to-kill rule.** Kept is 100% local with zero
   telemetry, so "is it used?" is the owner's felt judgment. Because quiet non-use is the
   *predicted* outcome and felt judgment can't observe a non-event, the rule resolves silence to a
   decision: if after a fixed window (≈4 weeks) the owner has not consciously caught a page keyword
@@ -133,7 +133,7 @@ delete vectors + cached asset + opt-in flag, revoke the narrow host permission �
 
 **Goal:** De-risk the slice before any machinery — prove (or disprove), against a bar fixed in
 advance, that `potion-base-8M` static embeddings surface the right let-go pages from gist queries
-on *real* ypuf content.
+on *real* Kept content.
 **Requirements:** Gates all (R1–R9); validates R5's pure-JS approach and informs the keep/kill success
 criterion (a Success Criterion, not an R-ID).
 **Dependencies:** none.
@@ -170,7 +170,7 @@ tokenize via the pure-JS WordPiece (over potion's flat vocab); sum token rows / 
 cosine. Pure — no `chrome.*`, no network. Smoke-test the tokenizer against potion's real
 `tokenizer.json`.
 **Patterns to follow:** `extension/lib/rank.js`, `extension/lib/recallmerge.js` (IIFE +
-`module.exports` + `root.ypuf`, dep resolution `self.ypuf.X || require`); Pattern 18.
+`module.exports` + `root.Kept`, dep resolution `self.Kept.X || require`); Pattern 18.
 **Test scenarios:**
 - Known text + tiny fixture matrix → expected pooled, unit-length vector (happy path).
 - Empty / whitespace-only text → a safe zero/neutral vector, no NaN.
@@ -255,7 +255,7 @@ hash + URL are updated atomically per model release (a `release.sh` / checklist 
 before tagging).
 **Patterns to follow:** Pattern 18 (pure verify core), Pattern 10 (resumable claim), the shipped
 RSS-panel in-gesture `grantThenAdd` permission flow in `extension/newtab/newtab.js`, and the
-reversible-purge discipline in `extension/lib/blocklist.js` (exports `ypuf.privacy`) — there is no
+reversible-purge discipline in `extension/lib/blocklist.js` (exports `Kept.privacy`) — there is no
 `lib/privacy.js` file.
 **Test scenarios (pure core):**
 - SHA-256 hex of known bytes = expected hex (happy path).
@@ -321,7 +321,7 @@ disclosure, in-progress, ready, failure, eviction-redownload, and a confirmed of
 `extension/background.js` (config flag + enable/disable/status messages).
 **Approach:** a settings group mirroring `buildBoardGroup`/`buildAutoGroup`. Enumerate the states
 (no state left for the implementer to invent):
-- **Disclosure (committed copy):** "Recall by meaning downloads a ~30MB model once from ypuf's GitHub
+- **Disclosure (committed copy):** "Recall by meaning downloads a ~30MB model once from Kept's GitHub
   — nothing from your pages or searches ever leaves your device. Keyword recall keeps working while it
   loads." Actions: `Enable` / `Not now` (`Not now` leaves the toggle off).
 - **Permission denied** (`chrome.permissions.request` returns false): toggle returns to off, a one-line
@@ -363,9 +363,9 @@ consistency, and the model-release checklist. (The manifest delta moved to U4.)
 `docs/store/permissions-and-data.md` (if present — the CWS answers), `extension/background.js` / popup
 (forget covers vectors), `release.sh` / `docs/store/` (the hash-rotation checklist step), `NOTICE.md`
 (the potion model's MIT notice for the re-hosted asset).
-**Approach:** the privacy page's "Network requests" section currently says ypuf "makes zero network
+**Approach:** the privacy page's "Network requests" section currently says Kept "makes zero network
 requests" — amend it: an "Optional: recall by meaning" paragraph that distinguishes the model download
-from panel fetches (an internal ypuf asset, occurs only on explicit opt-in, downloads only model
+from panel fetches (an internal Kept asset, occurs only on explicit opt-in, downloads only model
 weights), and **scope the absolute claim** — "your page content and searches never leave your device"
 (GitHub sees the file request like any download). CWS: declare *no remote code* (weights are data).
 Add a release-checklist step: the pinned hash + URL update atomically and `sha256sum` is verified before
@@ -453,7 +453,7 @@ CWS answers consistent.
 - Depends on the existing local content index (per-page readable text) as the embedding input — no new
   capture, no new install-time permission.
 - The tokenizer is a vendored pure-JS WordPiece (NOT `@huggingface/tokenizers`, which ships WASM).
-- The model asset (`potion-base-8M`, ~30MB, MIT) is re-hosted as an immutable ypuf GitHub Release asset
+- The model asset (`potion-base-8M`, ~30MB, MIT) is re-hosted as an immutable Kept GitHub Release asset
   with a pinned SHA-256; the release host's redirect target must be covered by the narrow host pattern.
 - `fake-indexeddb` round-trips Float32 typed arrays under structured clone — the U3 test author confirms
   this early (a known occasional shim gap).
@@ -467,7 +467,7 @@ CWS answers consistent.
 - [Affects U4][Technical] The exact GitHub Release asset URL + the redirect host (`objects.githubusercontent.com`
   or similar) the narrow `optional_host_permissions` pattern must cover, confirmed by tracing the redirect;
   the pinned SHA-256 constant (set at release time). *(The narrowness vs. redirect-coverage trade-off
-  determines whether re-hosting on a ypuf-controlled CDN is worth it.)*
+  determines whether re-hosting on a Kept-controlled CDN is worth it.)*
 - [Affects U5][Technical] The exact two-axis blend formula + weights and K for the cosine top-K — a pure
   tested core, tuned via dogfood; confirm the per-query cosine scan stays within the "faster than
   re-googling" latency bar at a few-thousand-vector index.

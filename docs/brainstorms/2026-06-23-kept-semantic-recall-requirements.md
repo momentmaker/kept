@@ -1,13 +1,13 @@
 ---
 date: 2026-06-23
-topic: ypuf-semantic-recall
+topic: kept-semantic-recall
 ---
 
-# ypuf — Semantic Recall (recall by meaning)
+# Kept — Semantic Recall (recall by meaning)
 
 ## Summary
 
-An opt-in *"recall by meaning"* mode for ypuf's existing recall — find a let-go page by
+An opt-in *"recall by meaning"* mode for Kept's existing recall — find a let-go page by
 what it was *about*, not the exact words it used — shipped as a deliberately cheap, fully
 reversible experiment: **pure-JS static embeddings** (no build step, no WASM, no battery
 cost), off by default, blended into today's keyword recall. It refines the parked R12–R15
@@ -18,7 +18,7 @@ fork in favor of the cheapest path.
 
 ## Problem Frame
 
-ypuf's recall (live as of v1.1.0) is keyword search over a local content index — strong when
+Kept's recall (live as of v1.1.0) is keyword search over a local content index — strong when
 you remember some of the words a page used, blind when you only remember the *gist* ("that
 article about the guy who quit Google to farm"). CONTEXT.md §3/§12 names this gist-recall
 layer as the product's actual moat — "build the part browsers won't" — and §12 explicitly
@@ -39,7 +39,7 @@ below follows from that.
 
 - F1. Enabling semantic recall
   - **Trigger:** User flips the "Recall by meaning" toggle in Settings (off by default).
-  - **Steps:** (1) ypuf discloses the one-time asset size (~8–30MB) *before* fetching anything.
+  - **Steps:** (1) Kept discloses the one-time asset size (~8–30MB) *before* fetching anything.
     (2) On confirm, it fetches the static-embedding asset once and embeds the existing indexed
     pages on-device. (3) While that runs, recall keeps working keyword-only. (4) Once ready,
     recall blends meaning-matches into the same ranked result list.
@@ -55,7 +55,7 @@ below follows from that.
 
 **Opt-in & privacy (the foundation — refines parked R12–R15)**
 - R1. A Settings toggle, "Recall by meaning," enables semantic recall. **Off by default.**
-- R2. When the user enables it, ypuf fetches the static-embedding asset once, with the
+- R2. When the user enables it, Kept fetches the static-embedding asset once, with the
   download size disclosed *before* the fetch starts. Nothing is fetched unless the user opts in.
 - R3. Recall always works without semantic. When the toggle is off, the asset is absent or
   still loading, or anything fails, recall falls back to today's keyword/BM25 ranking with no
@@ -86,7 +86,7 @@ below follows from that.
 
 - AE1. **Covers R1, R3.** Given the toggle is off, when the user searches recall, results are
   keyword-only and nothing has been downloaded — identical to v1.1.0 behavior.
-- AE2. **Covers R2, R5.** Given the user flips the toggle on, ypuf first discloses the
+- AE2. **Covers R2, R5.** Given the user flips the toggle on, Kept first discloses the
   ~8–30MB asset size; after it loads, searching "the guy who quit his job to go farm" surfaces
   a let-go article titled "Leaving the tech industry for agriculture" that shares no keywords
   with the query.
@@ -134,7 +134,7 @@ below follows from that.
 
 - **Fork C (static embeddings) over fork A (neural model).** No validated demand → minimize
   carrying cost. Fork C avoids a build step, WASM, a scarier CWS review, and battery draw on a
-  tab-*bloat* tool, at the price of retrieval quality. Matches ypuf's "start timid, earn the
+  tab-*bloat* tool, at the price of retrieval quality. Matches Kept's "start timid, earn the
   right to be bolder" ethos (§5a); the upgrade path to A stays clean.
 - **Build it as a reversible experiment, not a finished feature.** Because demand is unvalidated
   (see Assumptions), the bet is shaped to be cheaply removed or graduated — reversibility (R8)
@@ -170,7 +170,7 @@ below follows from that.
 ### Deferred to Planning
 
 - [Affects R5][Needs research] Which exact static-embedding model (Model2Vec / `potion-*`
-  variant) and its real retrieval quality on a sample of actual ypuf page content — validate
+  variant) and its real retrieval quality on a sample of actual Kept page content — validate
   before committing.
 - [Affects R2][Technical / security] Where the static asset is fetched from (trusted origin +
   integrity/hash check) and the fetch mechanism, keeping page content and queries on-device.

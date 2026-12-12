@@ -1,19 +1,19 @@
 ---
-title: "feat: ypuf light/dark/star theming, a visual upgrade, and a puff logo"
+title: "feat: Kept light/dark/star theming, a visual upgrade, and a puff logo"
 type: feat
 status: completed
 date: 2026-06-18
-origin: docs/brainstorms/2026-06-18-ypuf-theming-visual-upgrade-requirements.md
+origin: docs/brainstorms/2026-06-18-kept-theming-visual-upgrade-requirements.md
 ---
 
-# feat: ypuf light/dark/star theming, a visual upgrade, and a puff logo
+# feat: Kept light/dark/star theming, a visual upgrade, and a puff logo
 
 ## Summary
 
-Give ypuf a tri-mode **light / dark / star** theme and a calm visual upgrade across the
+Give Kept a tri-mode **light / dark / star** theme and a calm visual upgrade across the
 new-tab board, the popup, and the sandboxed panels — borrowing pilgrim's design language
 (parchment palette, Cormorant Garamond + Lato, the constellation night mode + a live
-moon-phase toggle) while keeping ypuf's soul (the amber *puff* accent + the time-of-day
+moon-phase toggle) while keeping Kept's soul (the amber *puff* accent + the time-of-day
 mood). Anchor it with a new **puff logo** that becomes the toolbar icon, the new-tab
 favicon, and the masthead mark. Three slices, each shippable standalone:
 
@@ -29,20 +29,20 @@ favicon, and the masthead mark. Three slices, each shippable standalone:
    masthead/popup), a restrained component-polish pass, and dropping the popup's 1-9
    number badges in favor of the board's `j/k` + `f`-hints model (R14).
 
-(See origin: `docs/brainstorms/2026-06-18-ypuf-theming-visual-upgrade-requirements.md`.)
+(See origin: `docs/brainstorms/2026-06-18-kept-theming-visual-upgrade-requirements.md`.)
 
 ---
 
 ## Problem frame
 
-ypuf is a constant-companion surface (every new tab + the popup) but is bright-paper only —
+Kept is a constant-companion surface (every new tab + the popup) but is bright-paper only —
 harsh at night and out of step with the user's other surfaces (pilgrim), which already have
 a calm light/dark/star system. It is also calm-but-not-yet-premium (visible friction: faint
 popup hint numbers, title text colliding with hover icons), and has no identity mark. This
 plan themes + polishes + brands all surfaces as one designed product, without adding a knob
 the product is meant to cure (§9: "calm comes from panel **design**, not minimalism").
 
-**Actor:** A1 — the single-user, on-device ypuf owner/dogfooder.
+**Actor:** A1 — the single-user, on-device Kept owner/dogfooder.
 
 ---
 
@@ -77,7 +77,7 @@ the product is meant to cure (§9: "calm comes from panel **design**, not minima
   raw pilgrim-derived values per mode in `:root` (light), `[data-theme="dark"]`, and
   `[data-theme="star"]`. The existing `--paper`/`--warm-gray`/`--accent-*` names are mapped
   onto the semantic layer (kept as aliases during transition so the ~40 existing
-  `var(--paper)` call sites don't all have to change at once). ypuf's **amber stays the
+  `var(--paper)` call sites don't all have to change at once). Kept's **amber stays the
   signature `--accent`**; pilgrim's stone/moss/rust/dawn fill the secondary accents.
 - **`data-mood` becomes a within-theme tint, not a competing palette.** Today
   `body[data-mood="night"]` overrides `--paper`/`--ink` directly (newtab.css). Re-express
@@ -101,7 +101,7 @@ the product is meant to cure (§9: "calm comes from panel **design**, not minima
   renderer is host glue (`lib/moonrender.js`). `lib/starfield.js` adapts (does not copy)
   `../pilgrim-podcast/js/universe.js`, reduced to a calm, perf-cheap subset.
 - **Panel theming extends the pattern-16 channel, it doesn't pierce the sandbox.** Add a
-  `kind:'theme'` envelope (`{ ypuf:'panel', v:1, kind:'theme', mode }`) to `lib/channel.js`;
+  `kind:'theme'` envelope (`{ Kept:'panel', v:1, kind:'theme', mode }`) to `lib/channel.js`;
   `panels/sandbox.js` applies `data-theme`/star to its own `<html>` and carries a per-mode
   token block in `panels/sandbox.html`. The host posts the current mode on mount and re-posts
   on every theme change. The payload is a single enum string — not page content — so the
@@ -126,7 +126,7 @@ the product is meant to cure (§9: "calm comes from panel **design**, not minima
 ### Phase 1 — Token system, tri-mode color (all surfaces incl. panels), the moon toggle, fold-in fixes
 
 ### U1. Themeable token system (3 palettes) + mood reconciliation + R13
-**Goal:** A semantic CSS-variable system with light/dark/star palettes, ypuf's amber mapped
+**Goal:** A semantic CSS-variable system with light/dark/star palettes, Kept's amber mapped
 in, `data-mood` re-expressed as a within-theme tint, and the recall-row title/icon collision
 fixed.
 **Requirements:** R1, R4 (palette), R8, R13.
@@ -138,7 +138,7 @@ fixed.
 **Approach:** Add a semantic token layer and alias the existing names (`--paper` → `var(--bg)`,
 etc.) so current call sites keep working; put `data-theme` on `<html>` so the theme sets the
 palette *base*. Define the three palettes from the brainstorm's pilgrim values, retuned where
-ypuf's amber/contrast needs it. **`data-mood` must be re-authored, not aliased:** today
+Kept's amber/contrast needs it. **`data-mood` must be re-authored, not aliased:** today
 `body[data-mood="night"]` *hard-overrides* `--paper`/`--ink` with light-mode hexes — if those
 hex rules survive, a dark/star `<html>` would still get a light `--paper` at night (broken).
 Delete the four mood hex blocks and re-express mood as a *relative* nudge on the semantic
@@ -302,7 +302,7 @@ an allow-list**, then set `data-theme`/star on its `<html>`), `extension/panels/
 (per-mode token block + tokenized styles), `extension/newtab/newtab.js` (a module-level
 live-frame registry + a `postTheme` on `mountSandbox`; post the current mode on mount and
 re-post to all live frames on theme change). Test `tests/MANUAL-DOGFOOD.md`.
-**Approach:** Extend the pattern-16 protocol with `{ ypuf:'panel', v:1, kind:'theme', mode }`.
+**Approach:** Extend the pattern-16 protocol with `{ Kept:'panel', v:1, kind:'theme', mode }`.
 **Live-frame registry:** today `mounted[]` only holds teardown fns and each panel's frame
 handle is a local closure — so add a module-level `panelFrames` set; each `mountSandbox`
 registers `{ frame, postTheme }` (where `postTheme` posts the theme, queued until `ready`
@@ -316,7 +316,7 @@ The `event.source !== window.parent` guard already gates inbound; `mode` is an e
 `extension/panels/sandbox.js` + `extension/lib/channel.js`; pattern 16.
 **Test scenarios:**
 - (pure, if `channel` builds the envelope) the theme-envelope builder produces a valid
-  `{ypuf,v,kind:'theme',mode}` and rejects an invalid mode.
+  `{Kept,v,kind:'theme',mode}` and rejects an invalid mode.
 - `Test expectation: MANUAL-DOGFOOD` — `Covers AE1, AE4.` With an RSS + a crypto panel present,
   switching to dark turns both panels dark in step; star too; a newly added panel mounts in
   the current theme.
@@ -370,7 +370,7 @@ canvas/RAF when not in star or when reduce-motion is set; no measurable jank.
 masthead/popup lockup, themeable.
 **Requirements:** R10, R11.
 **Dependencies:** U1.
-**Files:** Create the SVG source (e.g. `extension/icons/ypuf-mark.svg`) + regenerate
+**Files:** Create the SVG source (e.g. `extension/icons/kept-mark.svg`) + regenerate
 `extension/icons/icon16.png` / `icon48.png` / `icon128.png`; Modify `extension/newtab/newtab.html`
 + `extension/newtab/newtab.js` (mark in the masthead beside the wordmark, themed live),
 `extension/popup/popup.html` + `extension/popup/popup.js` (mark in the shelf-head),
@@ -379,7 +379,7 @@ masthead/popup lockup, themeable.
 release that *suggests motion* (a dot beginning to scatter/drift), single-color via
 `currentColor` so it themes (amber on light/dark → lavender in star) wherever rendered live;
 legible at 16px. **Negative constraints (avoid the generic AI logo):** no perfect-circle halo,
-no symmetrical glow ring, no sparkle/twinkle cliché — the release should read as ypuf's calm
+no symmetrical glow ring, no sparkle/twinkle cliché — the release should read as Kept's calm
 exhale, not a stock "magic" orb. Export the per-size PNGs once (tool is execution-time — see
 Deferred) and check them in; add a favicon link to the new-tab page. The manifest already
 references the icon paths.
@@ -484,7 +484,7 @@ toggle, self-hosted Cormorant/Lato (Fraunces retired), the starfield, the puff l
 
 ### Deferred for later (from origin)
 - A starfield *inside the popup* (popup star is color-only in v1).
-- pilgrim-podcast's `data-time`/`data-season` palette shifts beyond ypuf's existing mood.
+- pilgrim-podcast's `data-time`/`data-season` palette shifts beyond Kept's existing mood.
 - Per-panel theme accents (the pilgrim "whisper" category colors).
 
 ### Outside this product's identity (from origin)
@@ -500,7 +500,7 @@ toggle, self-hosted Cormorant/Lato (Fraunces retired), the starfield, the puff l
 
 ## Deferred to implementation (execution-time unknowns)
 
-- **Exact palette hex retuning** for ypuf's amber signature + R12 contrast (start from the
+- **Exact palette hex retuning** for Kept's amber signature + R12 contrast (start from the
   brainstorm's pilgrim values; tune by eye).
 - **Mood-tint values** per theme (the within-theme nudge in U1).
 - **Font acquisition + subsetting** (which woff2 weights/subsets to ship in U2).

@@ -19,17 +19,17 @@ new-tab experience. In: a **panel-based widget board** as the new-tab page —
 substantial panels, each a clean per-source "plugin." **printing-press**
 (`github.com/mvanhorn/cli-printing-press`) is the *design inspiration* (one tidy
 plugin per source), **not** its runtime — its Go binaries / MCP servers / agent
-skills target AI coding agents, not ypuf's browser-extension users.
+skills target AI coding agents, not Kept's browser-extension users.
 
 ## Resolved decisions
 
-- **Return-of-the-product home.** ypuf's own **recall + recently-let-go shelf +
+- **Return-of-the-product home.** Kept's own **recall + recently-let-go shelf +
   "back now" snoozed items** is one of the panels — the let-go net finally has a
   home on the new tab. Calm ambient panels (weather, calendar, a notepad…) sit
   alongside it.
 - **Substantial panels, not a garnish.** The widget section is a real part of
-  the page; each widget is a panel, ypuf's is one among several.
-- **Curated now, pluggable later.** v1 ships a ypuf-curated panel set the user
+  the page; each widget is a panel, Kept's is one among several.
+- **Curated now, pluggable later.** v1 ships a Kept-curated panel set the user
   toggles and arranges, built on an internal per-source plugin interface that is
   *designed* to open to user-added sources later but is **closed in v1**. No
   user-facing "add an arbitrary API" surface in v1.
@@ -49,7 +49,7 @@ skills target AI coding agents, not ypuf's browser-extension users.
 
 ## Strategic consequence
 
-Dropping the flashcard widget retires the **jivx funnel** (CONTEXT §8) — ypuf no
+Dropping the flashcard widget retires the **jivx funnel** (CONTEXT §8) — Kept no
 longer has a built-in monetization/acquisition engine and stands on its own.
 jivx may return as *one optional panel* later, never as the new-tab experience.
 This is a business decision flagged for the owner, not just a feature cut.

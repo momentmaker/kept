@@ -3,7 +3,7 @@ date: 2026-06-19
 topic: living-puff-tab-strip
 ---
 
-# The living-puff tab strip — favicon + title as ypuf's attention barometer
+# The living-puff tab strip — favicon + title as Kept's attention barometer
 
 ## Summary
 
@@ -18,15 +18,15 @@ moments follow as slice 2.
 
 ## Problem Frame
 
-The board's tab is the one ypuf surface that is *always* on screen — it sits in
+The board's tab is the one Kept surface that is *always* on screen — it sits in
 the tab strip even when the board isn't the focused tab, and it's what you scan
-when you have thirty tabs open. Today it's inert: a static `ypuf` title and a
+when you have thirty tabs open. Today it's inert: a static `Kept` title and a
 static mark. That's a missed beat for a product whose whole identity is the
 puff/ebb metaphor — things drift away, things come home, the air breathes — and
 whose promise is a calm, glanceable relationship with your tabs. Meanwhile the
 snooze queue (what's away, what's come back and is waiting) already knows things
 the tab strip could quietly reflect, but a user has to open the board to see any
-of it. The risk in closing that gap is the one ypuf exists to cure: a status
+of it. The risk in closing that gap is the one Kept exists to cure: a status
 signal that becomes a nagging red badge, the cluttered thing calm is meant to
 replace.
 
@@ -35,7 +35,7 @@ replace.
 ## Actors
 
 - A1. The board owner: the single local user, glancing at the tab strip (often at
-  a backgrounded ypuf tab) to sense — without opening the board — whether anything
+  a backgrounded Kept tab) to sense — without opening the board — whether anything
   is drifting back or waiting.
 - A2. The service worker (snooze engine): the existing source of `{back, snoozed}`
   state and the auto-reopen returns the barometer reflects. No new SW data.
@@ -79,7 +79,7 @@ replace.
 ## Requirements
 
 **The living puff favicon (calm — slice 1)**
-- R1. The favicon is the ypuf puff mark, rendered to a canvas and installed as the
+- R1. The favicon is the Kept puff mark, rendered to a canvas and installed as the
   tab's icon (replacing the static SVG icon), reusing the existing puff geometry.
 - R2. The favicon tints with the same time-of-day mood as the masthead (dawn → dusk →
   night), and adopts the dark/star palette in those themes, reusing the existing mood
@@ -102,7 +102,7 @@ replace.
 
 **The title — calm caption (slice 1)**
 - R8. The title is always a serene mood line (the masthead's mood/time caption,
-  e.g. "ypuf · Friday morning"), never a status count — so it ages gracefully wherever
+  e.g. "Kept · Friday morning"), never a status count — so it ages gracefully wherever
   it is recorded (history, window title).
 - R9. The title's mood text stays consistent with the masthead's living sub-line.
 
@@ -150,7 +150,7 @@ replace.
 
 ## Success Criteria
 
-- A glance at the tab strip — even at a backgrounded ypuf tab — tells the owner
+- A glance at the tab strip — even at a backgrounded Kept tab — tells the owner
   whether anything is drifting back or waiting, and it never once feels like a nag.
 - The tab feels alive and on-brand (the puff breathing, the time-of-day warmth) while
   staying within §9 calm; reduced-motion users get a still, correct mark.
@@ -167,7 +167,7 @@ replace.
   not v1 or slice 2.
 - No new sound, permissions, or network: the arrival is visual-only; the let-go puff
   just echoes the sound that already plays.
-- No changes to the on-page masthead puff mark or the shipped `ypuf-mark.svg` icon file
+- No changes to the on-page masthead puff mark or the shipped `kept-mark.svg` icon file
   — this is the favicon + title only.
 - The title never carries a status count — status lives entirely in the favicon.
 - Slice 2 (the arrival + let-go delight moments) is not part of the first shippable

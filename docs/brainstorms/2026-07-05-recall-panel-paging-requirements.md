@@ -33,7 +33,7 @@ through what you've let go, in order, when you don't have a query in mind. The o
 asked for exactly this — "arrows and n/p to see the whole list."
 
 Taken literally, "see the whole list, paginated" brushes the **§9 parked line**: a
-*"scan-everything and manually prune" dashboard* is explicitly the opposite of ypuf's
+*"scan-everything and manually prune" dashboard* is explicitly the opposite of Kept's
 philosophy and stays rejected. The job underneath the ask, though, is on-mission —
 **findability / reachability**: "let me get back to any let-go page, even one I can't
 name." So we serve it the calm way: page the *existing* panel in place. Same surface,
@@ -180,7 +180,7 @@ plus clickable `‹ ›`.
 
 ---
 
-## Constraints (ypuf identity — load-bearing)
+## Constraints (Kept identity — load-bearing)
 
 - **Calm by design (§9):** the panel stays a quiet peek that happens to flip. No new
   controls beyond two arrows; headers and count are muted secondary text; motion (if any on

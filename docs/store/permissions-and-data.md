@@ -8,7 +8,7 @@ console — the substance here is product-accurate.)
 
 ## Single purpose
 
-> **ypuf is a tab manager. Its single purpose is to help you close tabs you've
+> **Kept is a tab manager. Its single purpose is to help you close tabs you've
 > stopped using and find any page you've had open again by its content — all on
 > your own device.** Every feature (auto-archiving idle tabs, full-content
 > recall, snooze, the new-tab shelf) serves that one purpose: fewer open tabs,
@@ -24,12 +24,12 @@ locally to serve this purpose.
 
 Paste one of these into each permission's justification field.
 
-- **`tabs`** — Core to a tab manager: ypuf reads your open tabs to decide which
+- **`tabs`** — Core to a tab manager: Kept reads your open tabs to decide which
   idle ones to archive and to reopen/focus a recalled page without creating a
   duplicate.
 - **`activeTab`** — Lets the user act on the current tab (let it go, snooze it,
   open the recall bar) from a keyboard shortcut or the toolbar.
-- **`scripting`** — Injects ypuf's recall and snooze command bars into the
+- **`scripting`** — Injects Kept's recall and snooze command bars into the
   active page on a keyboard shortcut, and extracts a page's readable text
   **on-device** (Mozilla Readability) the moment the user lets it go, so it can
   be searched later. No remotely hosted code is injected.
@@ -52,7 +52,7 @@ Paste one of these into each permission's justification field.
 ### Host permission justification (`<all_urls>` + the model-release host, **optional**)
 
 > Requested **only when the user explicitly asks for it**, never on install.
-> ypuf needs page access in two on-demand cases: (1) to read a page's readable
+> Kept needs page access in two on-demand cases: (1) to read a page's readable
 > text on the user's device when they let that tab go, so they can find it again
 > by content; and (2) to fetch a content source (e.g. an RSS feed) the user
 > chose to add to their new-tab board. Access is requested in the moment of that
@@ -60,13 +60,13 @@ Paste one of these into each permission's justification field.
 > it is indexed locally only. Sensitive sites (banking, health, government,
 > password managers) and incognito are excluded.
 
-> **Recall-by-meaning model host** (`github.com/momentmaker/ypuf/releases/*` and its
+> **Recall-by-meaning model host** (`github.com/momentmaker/kept/releases/*` and its
 > `objects.githubusercontent.com` redirect, **optional**) — requested only when the
 > user enables "Recall by meaning," to download a small static-embedding model once.
 > A narrow pattern, not `<all_urls>`; revoked when the feature is turned off. Only
 > model weights are fetched — no page content, query, or browsing data.
 
-> **No remotely hosted code.** ypuf is 100% vanilla JavaScript bundled in the
+> **No remotely hosted code.** Kept is 100% vanilla JavaScript bundled in the
 > package; it loads and executes no external scripts. The optional semantic-recall
 > model is **data** (a weights file + tokenizer), not code — the embedding logic ships
 > in the package — so the MV3 remote-code policy is satisfied (answer "No" to *using
@@ -76,9 +76,9 @@ Paste one of these into each permission's justification field.
 
 ## Data use & privacy practices
 
-**Privacy policy URL:** `https://ypuf.com/privacy` (also at
+**Privacy policy URL:** `https://kept.orchurate.com/privacy` (also at
 [`PRIVACY.md`](../../PRIVACY.md) in this repo until the site is live). A privacy
-policy is provided because ypuf handles web history and website content (locally).
+policy is provided because Kept handles web history and website content (locally).
 
 ### Data the extension handles
 
@@ -92,19 +92,19 @@ policy is provided because ypuf handles web history and website content (locally
 | Personal communications | No | Not collected. |
 | Location | No | Not collected. |
 | Health info | No | Health domains excluded by default. |
-| **User activity** | Yes | ypuf records *dwell time* + *revisit counts* per address (which tabs you keep active, to rank what to archive) — stored **locally only**. It does **not** log keystrokes, clicks, mouse movement, or interaction content. |
+| **User activity** | Yes | Kept records *dwell time* + *revisit counts* per address (which tabs you keep active, to rank what to archive) — stored **locally only**. It does **not** log keystrokes, clicks, mouse movement, or interaction content. |
 | Web browsing — general | See web history | As above: local-only index. |
 
-### The three required certifications (all true for ypuf)
+### The three required certifications (all true for Kept)
 
 - ✅ **I do not sell or transfer user data to third parties**, apart from the
-  approved use cases. — ypuf transfers user data to *no one*; everything is
+  approved use cases. — Kept transfers user data to *no one*; everything is
   local.
 - ✅ **I do not use or transfer user data for purposes unrelated to my item's
   single purpose.** — The local index exists solely to recall your tabs.
 - ✅ **I do not use or transfer user data to determine creditworthiness or for
   lending purposes.**
 
-**Net:** ypuf collects no data *off the device*. Its strongest selling point —
+**Net:** Kept collects no data *off the device*. Its strongest selling point —
 "nothing ever leaves your machine" — is also the cleanest possible answer to
 every data-handling question on the form.

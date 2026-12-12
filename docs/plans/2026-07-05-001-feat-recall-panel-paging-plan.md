@@ -125,7 +125,7 @@ Create `extension/lib/recallpage.js`:
 
 ```js
 /*
- * ypuf — recall panel paging selector (pure core, pattern 18).
+ * Kept — recall panel paging selector (pure core, pattern 18).
  *
  * Decides which record ids belong on a given page of the let-go archive. The SW
  * builds `archive` (a deduped, reverse-chronological list of lightweight metas) and
@@ -158,7 +158,7 @@ Create `extension/lib/recallpage.js`:
   const api = { pageIds };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.ypuf = Object.assign(root.ypuf || {}, { recallpage: api });
+  root.Kept = Object.assign(root.Kept || {}, { recallpage: api });
 })(typeof self !== 'undefined' ? self : globalThis);
 ```
 
@@ -180,7 +180,7 @@ In `extension/background.js`, add the import after line 30 (`'lib/proactive.js',
 Then add `recallpage` to the destructure on line 42:
 
 ```js
-const { store, vectorstore, embed, modelasset, search, capture, cluster, exclusion, signal, tabstate, eligibility, protection, eagerness, digest, snooze, privacy, titles, recallrank, recallmerge, recallquery, proactive, recallpage, rationale } = self.ypuf;
+const { store, vectorstore, embed, modelasset, search, capture, cluster, exclusion, signal, tabstate, eligibility, protection, eagerness, digest, snooze, privacy, titles, recallrank, recallmerge, recallquery, proactive, recallpage, rationale } = self.Kept;
 ```
 
 - [ ] **Step 6: Run the full suite to confirm no regressions**
@@ -444,7 +444,7 @@ git commit -m "feat(boardkeys): map ]/[ to pageNext/pagePrev intents"
 ### Task 5: Recall panel pager — `goToPage`, chrono pages, footer, controller
 
 **Files:**
-- Modify: `extension/newtab/newtab.js` — the `ypuf` panel `mount` (≈ 1995-2440) and one top-level declaration (≈ 1748).
+- Modify: `extension/newtab/newtab.js` — the `Kept` panel `mount` (≈ 1995-2440) and one top-level declaration (≈ 1748).
 - Modify: `extension/newtab/newtab.css` — pager footer styles (after the `.shelf-older` block, ≈ line 547).
 
 **Interfaces:**

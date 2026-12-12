@@ -1,16 +1,16 @@
 ---
 date: 2026-06-16
-topic: ypuf-slice5-newtab-panel-board
+topic: kept-slice5-newtab-panel-board
 status: requirements
 actors: [A1]
 flows: [F1, F2, F3]
 ---
 
-# ypuf Slice 5 — New-tab panel widget board
+# Kept Slice 5 — New-tab panel widget board
 
 ## Summary
 
-The new-tab page becomes a **calm panel board**: the ypuf panel (recall +
+The new-tab page becomes a **calm panel board**: the Kept panel (recall +
 recently-let-go shelf + back-now) you already have, plus user-configurable
 **RSS-feed** and **crypto-price** panels — all built on one internal
 **panel-source interface** so new panel types slot in later. You add, configure,
@@ -23,9 +23,9 @@ browsing and recall data. This is the pivot from the retired flashcard/jivx widg
 
 ## Problem Frame
 
-ypuf's let-go net (auto-archive, recall, snooze, session restore — slices 1–4) has
+Kept's let-go net (auto-archive, recall, snooze, session restore — slices 1–4) has
 no home on the surface the user sees most: the new tab is still Chrome's default.
-§5f decided the new tab should be a calm, glanceable **panel board** where ypuf's
+§5f decided the new tab should be a calm, glanceable **panel board** where Kept's
 own recall/shelf is one panel among a few quiet ambient ones — calm by *design*,
 not minimalism, and never the cluttered dashboard §9 rejects. The user (A1, the
 tab-drowning knowledge worker, dogfooding) wants that board to also surface a
@@ -47,7 +47,7 @@ data — becomes a line to hold, not a free consequence.
 ## Key Flows
 
 - **F1. Open a new tab → the calm board.** The new-tab page renders the board: the
-  ypuf panel plus whatever panels A1 has configured, quiet and glanceable, served
+  Kept panel plus whatever panels A1 has configured, quiet and glanceable, served
   instantly from cache. Covered by: R1, R3, R4, R11
 
 - **F2. Compose the board.** A1 adds a panel of a curated type, configures it (a
@@ -68,7 +68,7 @@ held calm rule), §12 (v1 scope: curated panels + internal interface).
 **Board foundation**
 - R1. The new-tab page is the panel board (`chrome_url_overrides.newtab`),
   **default-on but toggleable**: the board is A1's new tab out of the box, and a
-  setting restores Chrome's default new tab while keeping ypuf's engine (auto-let-go
+  setting restores Chrome's default new tab while keeping Kept's engine (auto-let-go
   / recall / snooze) — so the board never forces the §9 "fastest uninstall"
   intrusion. **Calm by design**: every panel quiet by default, glanceable, never
   notifying, badging, auto-playing, or interrupting; **a panel never updates its
@@ -83,14 +83,14 @@ held calm rule), §12 (v1 scope: curated panels + internal interface).
   *not* "no arbitrary network sources": R5 deliberately allows user-supplied feed
   URLs, bounded by R9/R12/R13. The interface is *designed* to open to user-added
   plugin types later, but that surface is closed in v1.
-- R3. The board ships with the **ypuf panel present by default**; A1 adds and
-  configures the rest. On a **fresh install** the board shows the ypuf panel in the
+- R3. The board ships with the **Kept panel present by default**; A1 adds and
+  configures the rest. On a **fresh install** the board shows the Kept panel in the
   first slot plus a single persistent **"add a panel"** affordance in the next slot
   (not a modal, not a settings link). Board config (which panels, their settings,
   their order) persists locally.
 
 **The three v1 panel types**
-- R4. **ypuf panel** — recall (search the let-go index), the recently-let-go shelf,
+- R4. **Kept panel** — recall (search the let-go index), the recently-let-go shelf,
   and "back now" snoozed items. It is a **wider-column rendering of the same
   recall/shelf/back-now UI the popup already provides**, reusing the same underlying
   module + the shipped slice-1–3 engine through the existing message API (a layout
@@ -133,8 +133,8 @@ held calm rule), §12 (v1 scope: curated panels + internal interface).
   browser (no backend/proxy). Adding a network panel is the **opt-in**; each carries
   a quiet, persistent **disclosure** naming the source host **and what the third
   party learns** (A1's IP, request timing, source/token choices). Crypto's provider
-  (CoinGecko) is **ypuf-chosen infrastructure**, not a source A1 added — its
-  disclosure says so. The ypuf panel (no network) carries no disclosure.
+  (CoinGecko) is **Kept-chosen infrastructure**, not a source A1 added — its
+  disclosure says so. The Kept panel (no network) carries no disclosure.
 - R11. Network panels **cache with stale-while-revalidate**: when a cached value
   exists a tab-open shows it **instantly** (never blocked on a fetch); a background
   refresh fires only past the per-type TTL. On a **cold cache** (first open, new
@@ -156,9 +156,9 @@ held calm rule), §12 (v1 scope: curated panels + internal interface).
 
 ## Acceptance Examples
 
-- **AE1. Covers R1, R3.** Open a new tab → the calm board renders with the ypuf
+- **AE1. Covers R1, R3.** Open a new tab → the calm board renders with the Kept
   panel present; nothing notifies, badges, or interrupts. A setting restores Chrome's
-  default new tab while ypuf's engine keeps running.
+  default new tab while Kept's engine keeps running.
 - **AE2. Covers R5.** Add an RSS feed by URL → an RSS panel appears showing that
   feed's latest headlines; clicking a headline opens it in a tab.
 - **AE3. Covers R6.** Add a crypto token → a panel shows its glanceable price,
@@ -166,13 +166,13 @@ held calm rule), §12 (v1 scope: curated panels + internal interface).
   it shows the last-known price + a quiet "price unavailable", no error.
 - **AE4. Covers R9.** A network panel's runtime has **no handle** to the recall
   index, the browsing/dwell signal, or page content — the isolated context lacks the
-  capability, so a panel that tries to read ypuf's local data has no path to it.
+  capability, so a panel that tries to read Kept's local data has no path to it.
 - **AE5. Covers R11.** Re-open the new tab within the TTL → the panel shows cached
   data with no new request; past the TTL → a quiet background refresh updates it in
   place.
 - **AE6. Covers R10.** Each network panel discloses its source host and what the
-  third party learns; the crypto panel discloses CoinGecko as ypuf-chosen infra; the
-  ypuf panel shows no disclosure (it never fetches).
+  third party learns; the crypto panel discloses CoinGecko as Kept-chosen infra; the
+  Kept panel shows no disclosure (it never fetches).
 - **AE7. Covers R7.** In edit mode, reorder / remove / toggle a panel → the board
   persists the new arrangement; exiting edit mode leaves the calm resting board.
 - **AE8. Covers R8.** Add a second RSS feed → a second RSS panel appears alongside
@@ -192,10 +192,10 @@ held calm rule), §12 (v1 scope: curated panels + internal interface).
 
 - The board feels **calm and glanceable** — a home worth keeping over Chrome's
   default, not a dashboard to tend.
-- The ypuf let-go net finally has a **home on the new tab**: recall, the
+- The Kept let-go net finally has a **home on the new tab**: recall, the
   recently-let-go shelf, and back-now in one panel.
 - Network panels deliver useful glances (A1's newsletters, their token prices) while
-  the **privacy promise stays honest and one-sentence-expressible**: ypuf's
+  the **privacy promise stays honest and one-sentence-expressible**: Kept's
   reading/recall data never leaves the device, and network panels reach only sources
   A1 opted into — a scoped, disclosed exception to §7's "nothing leaves your machine,"
   not a hole in it. Isolation (R9) is enforced, so the wedge does not rest on trust.
@@ -222,8 +222,8 @@ held calm rule), §12 (v1 scope: curated panels + internal interface).
 - **User-facing TTL / refresh-rate knobs** — out; tuned defaults only (calm).
 - **The flashcard/SRS widget and the jivx funnel** — retired (§8); not part of
   this slice.
-- **ypuf's sustainability / monetization** — out, but **consciously re-deferred, not
-  closed**: §8 retired the jivx funnel and reserved "how does ypuf sustain itself" for
+- **Kept's sustainability / monetization** — out, but **consciously re-deferred, not
+  closed**: §8 retired the jivx funnel and reserved "how does Kept sustain itself" for
   "if/when slice 5 is built." The panel-source interface this slice builds is the
   future home for an optional jivx (or other) panel; the business decision stays open.
 
@@ -244,7 +244,7 @@ held calm rule), §12 (v1 scope: curated panels + internal interface).
   but a setting restores Chrome's default while keeping the engine — honoring §9's
   "fastest uninstall" warning without hiding the slice's whole point behind an opt-in.
 - **Network panels are a scoped opt-in EXCEPTION to §7, not a quiet redefinition of
-  the wedge.** ypuf has no backend, so a network panel fetches its own source
+  the wedge.** Kept has no backend, so a network panel fetches its own source
   directly; §7's promise is reworded to "your reading/recall data never leaves your
   machine; opt-in network panels reach only the sources you configured." The price of
   opening this surface in a privacy-load-bearing product is three **enforced** rules:
@@ -264,7 +264,7 @@ held calm rule), §12 (v1 scope: curated panels + internal interface).
 
 ## Dependencies / Assumptions
 
-- **Slices 1–4 are shipped** — the recall / shelf / back-now engine the ypuf panel
+- **Slices 1–4 are shipped** — the recall / shelf / back-now engine the Kept panel
   reuses, and the local-only privacy posture the board inherits.
 - **`chrome_url_overrides.newtab`** is the board's mount (§10). Chrome's own "an
   extension changed your new tab page" consent covers the override.

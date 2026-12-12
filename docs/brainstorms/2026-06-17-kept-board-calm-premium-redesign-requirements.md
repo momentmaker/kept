@@ -1,12 +1,12 @@
 ---
-title: "ypuf — calm-premium board redesign (the warm desk)"
+title: "Kept — calm-premium board redesign (the warm desk)"
 type: requirements
 status: active
 date: 2026-06-17
 actors: [A1]
 ---
 
-# ypuf — calm-premium board redesign ("the warm desk")
+# Kept — calm-premium board redesign ("the warm desk")
 
 ## North star
 
@@ -50,7 +50,7 @@ feel like a dashboard to manage?**
 - **R8.** **Time-of-day warmth** — the warm-paper palette drifts with the local clock
   (cooler/lighter morning → warmer/amber evening). Pure ambiance: no data, **no
   network**, computed from the device clock.
-- **R9.** A **living masthead** — replace "ypuf · Edit board" with a quiet warm header:
+- **R9.** A **living masthead** — replace "Kept · Edit board" with a quiet warm header:
   the wordmark with care, the date, and a soft mood line tied to the hour ("a quiet
   evening"). Calm, never noisy.
 - **R10.** **Responsive-only micro-motion** — cards settle with a soft spring when
@@ -127,6 +127,6 @@ feel like a dashboard to manage?**
 - Privacy stays intact: R8 (time-of-day) and the warm-desk craft are all local/CSS;
   the only network addition is the one-line (R14–R16), governed exactly like a panel.
 - Origin/lineage: this is a follow-up redesign of the shipped slice-5 board
-  (`docs/plans/2026-06-16-002-feat-ypuf-slice5-newtab-panel-board-plan.md`,
+  (`docs/plans/2026-06-16-002-feat-kept-slice5-newtab-panel-board-plan.md`,
   PR #8). The card-craft prerequisites (add-form dismiss, content-hug height, scroll
   cap, drag reorder, multi-ticker hint) already live on `fix/slice5-board-polish`.

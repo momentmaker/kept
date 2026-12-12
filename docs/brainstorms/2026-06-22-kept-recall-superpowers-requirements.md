@@ -4,7 +4,7 @@ status: ready-for-planning
 created: 2026-06-22
 type: feature
 actors: [A1 dogfooder/end-user]
-origin: re-route of an external tags suggestion (Jasmin) re-parked in docs/CONTEXT.md §9 on 2026-06-22 — the real job behind "tags for faster search" is findability, which ypuf answers with better recall, not declared organization
+origin: re-route of an external tags suggestion (Jasmin) re-parked in docs/CONTEXT.md §9 on 2026-06-22 — the real job behind "tags for faster search" is findability, which Kept answers with better recall, not declared organization
 ---
 
 # Recall superpowers — recall that already knows what you mean
@@ -13,7 +13,7 @@ origin: re-route of an external tags suggestion (Jasmin) re-parked in docs/CONTE
 
 Make finding a let-go page feel like magic by pointing the engine's *own* knowledge
 at the search box. Three local, buildable-now upgrades — **intent-ranked** results,
-a **one-box** search across every page-state ypuf already owns, and recall **UX polish**
+a **one-box** search across every page-state Kept already owns, and recall **UX polish**
 — plus two "wow" layers: **proactive** zero-type recall and **"why this"** explainable
 hits. A fourth, **semantic recall** ("recall by meaning"), ships opt-in behind a
 Settings toggle. No tags, no new permissions for the local core, privacy intact.
@@ -24,7 +24,7 @@ Settings toggle. No tags, no new permissions for the local core, privacy intact.
 
 A friend (Jasmin) suggested user-added keyword-tags so tabs could be grouped "like
 bookmarks" with faster search. Tags as declared organization are explicitly rejected
-(`docs/CONTEXT.md` §9 — the Toby junk-drawer ypuf exists to kill; re-examined and
+(`docs/CONTEXT.md` §9 — the Toby junk-drawer Kept exists to kill; re-examined and
 re-parked 2026-06-22). But the *job underneath* the suggestion is real and on-mission:
 **findability** — "get me back to that page, fast." Two signals make this worth acting on
 now: an outside voice independently reached for findability as the axis that matters, and
@@ -62,7 +62,7 @@ product needs it to be the thing users won't go back from.
   conservative, tuned by dogfood.
 
 **One-box recall (open · let-go · snoozed, deduped)**
-- R3. The recall search box searches **every page-state ypuf already owns in one query** —
+- R3. The recall search box searches **every page-state Kept already owns in one query** —
   the let-go/recall archive, currently-open tabs, and snoozed tabs — deduped by URL.
 - R4. **When** a result is open-now, its primary action is *jump to that tab/window*;
   **when** let-go, *restore*; **when** snoozed, it reveals *"coming back ⟨when⟩"* and offers
@@ -94,7 +94,7 @@ product needs it to be the thing users won't go back from.
 
 **Semantic recall — opt-in (the moat)**
 - R12. A Settings toggle enables *recall by meaning*. **Off by default.**
-- R13. **When** the user enables it, ypuf downloads a small (~30MB) on-device embedding
+- R13. **When** the user enables it, Kept downloads a small (~30MB) on-device embedding
   model, with the download cost disclosed *before* it starts. Nothing downloads unless the
   user opts in.
 - R14. **Until/unless** the model is present, recall falls back to the existing keyword/BM25
@@ -196,7 +196,7 @@ product needs it to be the thing users won't go back from.
 
 ---
 
-## Constraints (ypuf identity — load-bearing)
+## Constraints (Kept identity — load-bearing)
 
 - **Calm by design (§9):** quiet, glanceable, pull-not-push. Proactive recall and "why this"
   are quiet secondary text; episodic chips appear only when relevant. Recall must not become
@@ -215,13 +215,13 @@ product needs it to be the thing users won't go back from.
 ## Key decisions
 
 - **Tags rejected; recall enhanced instead.** The real job behind the suggestion is
-  findability; ypuf serves it with measured importance + content recall, not declared
+  findability; Kept serves it with measured importance + content recall, not declared
   organization. Re-park recorded in `docs/CONTEXT.md` §9 (2026-06-22) so it is not
   re-litigated.
-- **One-box = ypuf-owned states only (open · let-go · snoozed). Chrome history stays OUT.**
-  ypuf holds no `history` permission today (perms: `tabs, activeTab, scripting, storage,
+- **One-box = Kept-owned states only (open · let-go · snoozed). Chrome history stays OUT.**
+  Kept holds no `history` permission today (perms: `tabs, activeTab, scripting, storage,
   notifications, alarms, offscreen, topSites, favicon`); adding it means a scarier store
-  listing and "ypuf reads your entire browsing history" — straight at the §7 wedge — for
+  listing and "Kept reads your entire browsing history" — straight at the §7 wedge — for
   content-less, noisy URLs. The "is it open or closed?" wow is fully achieved without it.
 - **Semantic recall is opt-in (toggle + disclosed ~30MB download + BM25 fallback)** per
   §6/§12 — and is the **natural second slice**. The local superpowers (R1–R11) ship first as
@@ -257,7 +257,7 @@ on the build step.
   March-2026 browser test had `potion` *missing* article recalls MiniLM caught (retrieval
   ≈35 vs ≈42). Reserve as a future **"low-power lite mode,"** not the primary.
 
-**Runtime:** `@huggingface/transformers` v3, **run in ypuf's existing offscreen document** (the
+**Runtime:** `@huggingface/transformers` v3, **run in Kept's existing offscreen document** (the
 SW is ephemeral and can die mid-encode; the offscreen doc already exists + is permitted), WASM
 backend, model weights fetched on opt-in and cached in IndexedDB (`allowRemoteModels = false`
 after). Requires adding **`'wasm-unsafe-eval'`** to the extension CSP (CWS-permitted; one
@@ -271,7 +271,7 @@ unresolved rejection case on record — low risk). The WASM runtime adds ~10–1
 - **(B) Hand-vendor transformers.js + WASM** — preserves no-build, but fragile (ONNX-WASM
   filenames shift between releases; manual upkeep each upgrade).
 - **(C) Hand-rolled static Model2Vec in pure JS** — no build, no WASM, no battery, no CSP
-  change; accept the retrieval quality gap (validate on real ypuf queries first).
+  change; accept the retrieval quality gap (validate on real Kept queries first).
 
 Sources: HF transformers.js Chrome-extension guide; Xenova / onnx-community model cards
 (sizes); *Fantastic (small) Retrievers* (BEIR nDCG@10 table); Minish Lab Model2Vec;

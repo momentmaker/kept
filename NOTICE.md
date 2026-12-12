@@ -1,8 +1,8 @@
 # Third-Party Notices
 
-ypuf incorporates code adapted from the MIT-licensed project below. Any file in
+Kept incorporates code adapted from the MIT-licensed project below. Any file in
 this repository that is derived from it **must retain the original copyright
-notice** in its header, in addition to ypuf's own.
+notice** in its header, in addition to Kept's own.
 
 ## potion-base-8M (optional semantic-recall model)
 
@@ -10,9 +10,9 @@ notice** in its header, in addition to ypuf's own.
 - License: MIT (Minish Lab — Model2Vec)
 
 The optional "Recall by meaning" feature downloads a static-embedding model
-distilled by Minish Lab's Model2Vec. ypuf re-hosts the exact `model.safetensors`
+distilled by Minish Lab's Model2Vec. Kept re-hosts the exact `model.safetensors`
 + `tokenizer.json` bytes as an immutable GitHub Release asset (pinned by SHA-256),
-fetched only when the user opts in. The model is *data*, not code; ypuf's
+fetched only when the user opts in. The model is *data*, not code; Kept's
 embedding logic (`extension/lib/embed.js`) is original vanilla JS. The MIT notice
 is retained here as required for redistribution.
 
@@ -22,7 +22,7 @@ is retained here as required for redistribution.
 - License: MIT
 - Copyright (c) 2026 Zara Zhang
 
-ypuf's Chrome extension scaffold is adapted from tab-out — specifically the
+Kept's Chrome extension scaffold is adapted from tab-out — specifically the
 Manifest V3 baseline, tab enumeration, click-to-focus, duplicate detection, the
 close-sound + confetti delight layer, and the title-cleaning helpers. The
 original license text follows.
@@ -58,7 +58,7 @@ SOFTWARE.
 `extension/fonts/cormorant-garamond-*.woff2` (Latin subset) is **Cormorant Garamond**
 by Christian Thalmann / Catharsis Fonts; `extension/fonts/lato-*.woff2` (Latin subset)
 is **Lato** by Łukasz Dziedzic. Both are used self-hosted (no external CDN) for the
-ypuf display serif (masthead/headings) and UI sans respectively, matching the sibling
+Kept display serif (masthead/headings) and UI sans respectively, matching the sibling
 pilgrim pages.
 
 - Cormorant Garamond — Copyright The Cormorant Project Authors

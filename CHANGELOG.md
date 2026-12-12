@@ -1,11 +1,14 @@
 # Changelog
 
-All notable changes to ypuf are documented here. The format follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ypuf adheres to
+All notable changes to Kept are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/); Kept adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The `version` field in
 `extension/manifest.json` is the source of truth, and each release is tagged `vX.Y.Z`.
 
 ## [Unreleased]
+
+### Changed
+- ypuf is now Kept: new name, new stacked-tab mark, and a new home at https://kept.orchurate.com. Your archive, settings and board carry over untouched.
 
 ### Removed
 - The crypto price panel. Existing crypto panels disappear from the board and their cached prices are deleted.
@@ -17,10 +20,10 @@ All notable changes to ypuf are documented here. The format follows
   price API began blocking some connections outright — for hours, even when asked only
   every 15 minutes — leaving the panel dark. DefiLlama is free, needs no account, and
   understands the same coin ids (`bitcoin`, `ethereum`, …), so your existing panels
-  keep working as they are. If you haven't given ypuf access to all sites, the panel
+  keep working as they are. If you haven't given Kept access to all sites, the panel
   asks once for access to DefiLlama. Prices refresh about once a minute, and the
   panel's "as of" time now shows when the price was actually observed, not just when
-  ypuf last fetched it.
+  Kept last fetched it.
 
 ### Fixed
 - **The crypto price panel no longer multiplies its requests.** Free price APIs limit
@@ -28,9 +31,9 @@ All notable changes to ypuf are documented here. The format follows
   a minute — then kept asking after being refused, which kept it refused. All open
   boards now share a single price check about once a minute.
 - **A failing feed or price source now waits before retrying.** Instead of trying
-  again on every new tab, ypuf backs off — 1, 2, 4, 8, then 15 minutes (longer if the
+  again on every new tab, Kept backs off — 1, 2, 4, 8, then 15 minutes (longer if the
   source asks) — and shows the last prices or headlines it has in the meantime.
-- **Switching tabs is much lighter.** ypuf kept how long and how often you visit
+- **Switching tabs is much lighter.** Kept kept how long and how often you visit
   pages in one big record that it rewrote — and sent to every open new tab — each
   time you switched tabs, changed pages, or moved between windows; after a few months
   of browsing that was megabytes per switch. It now keeps one small entry per page
@@ -113,7 +116,7 @@ All notable changes to ypuf are documented here. The format follows
 First public release — submitted to the Chrome Web Store.
 
 ### Added
-- **Auto-let-go.** ypuf conservatively archives idle tabs you've stopped using;
+- **Auto-let-go.** Kept conservatively archives idle tabs you've stopped using;
   they fade with a soft *puff*. Always an instant undo, learns from what you
   reopen, and never touches pinned, audio, login, or form tabs, or protected sites.
 - **Recall by content.** Every let-go page is indexed by its readable text,
@@ -139,11 +142,11 @@ First public release — submitted to the Chrome Web Store.
   when you turn on content indexing or add a panel source — never by default.
 - No remote code; the extension is unminified vanilla JS bundled in the package.
 
-[Unreleased]: https://github.com/momentmaker/ypuf/compare/v1.3.1...HEAD
-[1.3.1]: https://github.com/momentmaker/ypuf/releases/tag/v1.3.1
-[1.3.0]: https://github.com/momentmaker/ypuf/releases/tag/v1.3.0
-[1.2.0]: https://github.com/momentmaker/ypuf/releases/tag/v1.2.0
-[1.1.0]: https://github.com/momentmaker/ypuf/releases/tag/v1.1.0
-[1.0.2]: https://github.com/momentmaker/ypuf/releases/tag/v1.0.2
-[1.0.1]: https://github.com/momentmaker/ypuf/releases/tag/v1.0.1
-[1.0.0]: https://chromewebstore.google.com/detail/ypuf/fpapcjbmlhcclofloedaklhkeneiajid
+[Unreleased]: https://github.com/momentmaker/kept/compare/v1.3.1...HEAD
+[1.3.1]: https://github.com/momentmaker/kept/releases/tag/v1.3.1
+[1.3.0]: https://github.com/momentmaker/kept/releases/tag/v1.3.0
+[1.2.0]: https://github.com/momentmaker/kept/releases/tag/v1.2.0
+[1.1.0]: https://github.com/momentmaker/kept/releases/tag/v1.1.0
+[1.0.2]: https://github.com/momentmaker/kept/releases/tag/v1.0.2
+[1.0.1]: https://github.com/momentmaker/kept/releases/tag/v1.0.1
+[1.0.0]: https://chromewebstore.google.com/detail/fpapcjbmlhcclofloedaklhkeneiajid

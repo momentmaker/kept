@@ -1,12 +1,12 @@
 ---
-title: "feat: ypuf board calm-premium redesign (the warm desk)"
+title: "feat: Kept board calm-premium redesign (the warm desk)"
 type: feat
 status: active
 date: 2026-06-17
-origin: docs/brainstorms/2026-06-17-ypuf-board-calm-premium-redesign-requirements.md
+origin: docs/brainstorms/2026-06-17-kept-board-calm-premium-redesign-requirements.md
 ---
 
-# feat: ypuf board calm-premium redesign ("the warm desk")
+# feat: Kept board calm-premium redesign ("the warm desk")
 
 ## Summary
 
@@ -29,7 +29,7 @@ dead-feeling whitespace, no soul. A1 (dogfooding) wants it to feel "almost like 
 Trello board." The brainstorm (see origin) resolved that **Trello's card *craft* is
 worth borrowing but its *organizational metaphor* (columns/lists/manual sorting) is
 the §9-rejected "declared organization" pattern** — so this redesign borrows the bones
-(beautiful movable cards) and keeps ypuf's calm warm-paper skin. The load-bearing
+(beautiful movable cards) and keeps Kept's calm warm-paper skin. The load-bearing
 constraint: the board must never become "the cluttered thing it's meant to cure"
 (CONTEXT §5f/§9). The design bar is Things 3 / Arc / Teenage Engineering / iA Writer —
 calm-premium, not a dashboard.
@@ -90,7 +90,7 @@ Hold the §5f / §9 line:
 ### Relevant code and patterns (authoritative — these are the slice-5 files this extends)
 - **`extension/newtab/newtab.js`** — the board host: `renderBoard`, the panel registry,
   `mountSandbox` (host↔sandbox channel), the broker (`brokerLoad`/`brokerRefresh` — SWR
-  cache + single-flight + hardened fetch), the ypuf panel mount, the crypto panel
+  cache + single-flight + hardened fetch), the Kept panel mount, the crypto panel
   `draw`, the edit-mode + drag reorder.
 - **`extension/newtab/newtab.css`** + **`extension/style.css`** — the warm-paper `:root`
   tokens (`--ink`/`--paper`/`--warm-gray`/`--accent-*`/`--card-bg`/`--shadow`/`--radius`)
@@ -150,7 +150,7 @@ implementation.
   `relief-claim` SW message already exist (popup uses them). The board listens for the
   let-go signal while open to fire a *visual* puff (R11), and calls `relief-claim` once
   per board-open to surface the daily relief line (R12). Recall surfacing (R13) is a
-  CSS entrance on the existing ypuf-panel result rows — no new SW work.
+  CSS entrance on the existing Kept-panel result rows — no new SW work.
 - **Self-hosted font (R6).** Add `extension/fonts/<face>.woff2` + an `@font-face` in
   `style.css`; the masthead + headings use it, body stays system-ui. No CDN.
 
@@ -357,13 +357,13 @@ line, and recall that feels like gently picking something back up.
 **Dependencies:** U4
 
 **Files:**
-- Modify: `extension/newtab/newtab.js` (ypuf panel: relief line via `relief-claim`;
+- Modify: `extension/newtab/newtab.js` (Kept panel: relief line via `relief-claim`;
   recall-result entrance; visual puff on let-go signal), `extension/newtab/newtab.css`
   (puff + recall entrance styles), `extension/background.js` (only if a board-visible
   let-go needs a new lightweight signal — prefer reusing an existing one)
 - Test: `tests/MANUAL-DOGFOOD.md`
 
-**Approach:** On mount, the ypuf panel calls `relief-claim`; if claimable, render a calm
+**Approach:** On mount, the Kept panel calls `relief-claim`; if claimable, render a calm
 "N let go today — all still findable" line (R12, dismissible, once/day — the SW already
 gates the claim). Recall results surface with the gentle entrance from U4 (R13). For the
 puff (R11), **lead with the reliable case**: newly-let-go items entering the recent
@@ -456,7 +456,7 @@ on-brand because it surfaces *measured* importance rather than *declared* organi
 - Test: `tests/MANUAL-DOGFOOD.md`
 
 **Approach:** Register a `topsites` panel type (host-rendered, first-party — like the
-ypuf panel, not the sandbox). `mount` calls `chrome.topSites.get`, filters to `http(s)`
+Kept panel, not the sandbox). `mount` calls `chrome.topSites.get`, filters to `http(s)`
 URLs only (`isHttpUrl`), caps the list (~8 — a glance, not a wall), renders each as an
 anchor with the page title (`textContent`, inert) + a favicon from the local MV3
 `_favicon` endpoint (`chrome.runtime.getURL('/_favicon/?pageUrl=…&size=32')` — a local
@@ -550,11 +550,11 @@ first; A1 reacts before the more behavioral passes.
 
 ## Sources & References
 
-- **Origin:** [docs/brainstorms/2026-06-17-ypuf-board-calm-premium-redesign-requirements.md](docs/brainstorms/2026-06-17-ypuf-board-calm-premium-redesign-requirements.md)
+- **Origin:** [docs/brainstorms/2026-06-17-kept-board-calm-premium-redesign-requirements.md](docs/brainstorms/2026-06-17-kept-board-calm-premium-redesign-requirements.md)
 - Related code: `extension/newtab/newtab.{html,js,css}`, `extension/style.css`,
   `extension/panels/sandbox.{html,js}`, `extension/lib/{channel,sourceurl,rss}.js`,
   `extension/background.js`
-- Prior slice: `docs/plans/2026-06-16-002-feat-ypuf-slice5-newtab-panel-board-plan.md` (PR #8)
+- Prior slice: `docs/plans/2026-06-16-002-feat-kept-slice5-newtab-panel-board-plan.md` (PR #8)
 - Learnings: `docs/solutions/architecture-patterns/mv3-local-content-indexing-extension-2026-06-14.md`
   (patterns 2, 5, 16)
 - Prerequisite branch: `fix/slice5-board-polish` (add-form dismiss, content-hug height,

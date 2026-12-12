@@ -3,14 +3,14 @@ title: "feat: living-puff tab strip — slice 1 (the barometer)"
 type: feat
 status: completed
 date: 2026-06-19
-origin: docs/brainstorms/2026-06-19-ypuf-living-puff-tab-strip-requirements.md
+origin: docs/brainstorms/2026-06-19-kept-living-puff-tab-strip-requirements.md
 ---
 
 # feat: living-puff tab strip — slice 1 (the barometer)
 
 ## Summary
 
-Slice 1 of the living-puff tab strip: render the ypuf puff mark to a canvas and
+Slice 1 of the living-puff tab strip: render the Kept puff mark to a canvas and
 install it as the tab's favicon — breathing (reduced-motion-gated, focused-only),
 tinted by the time-of-day mood (with a moon-phase glow at night), and shifting its
 particle configuration to mirror the snooze queue (clear / drift-up / settle-down +
@@ -22,17 +22,17 @@ the canvas draw + favicon swap + animation loop are host glue.
 
 ## Problem Frame
 
-The board's tab is the one ypuf surface always on screen — the favicon and title sit
+The board's tab is the one Kept surface always on screen — the favicon and title sit
 in the tab strip even when the board isn't focused — yet today both are inert. See
 origin for the full framing. The plan's job is to make that surface a calm, glanceable
-barometer of the snooze queue without it ever becoming the nagging badge ypuf exists to
+barometer of the snooze queue without it ever becoming the nagging badge Kept exists to
 cure.
 
 ---
 
 ## Requirements
 
-- R1. Favicon is the ypuf puff mark rendered to a canvas and installed as the tab icon,
+- R1. Favicon is the Kept puff mark rendered to a canvas and installed as the tab icon,
   reusing the existing puff geometry (replacing the static SVG icon).
 - R2. Favicon tints with the masthead's time-of-day mood (dawn → dusk → night) and the
   active dark/star palette, reusing the existing mood engine — no separate mood source.
@@ -70,7 +70,7 @@ cure.
 - No status count, numeral, or badge anywhere — in the icon or the title (R7, R8).
 - No network, new permissions, or new sound; the favicon is drawn on-device from
   existing assets (R12).
-- No changes to the on-page masthead puff mark or the shipped `extension/icons/ypuf-mark.svg`
+- No changes to the on-page masthead puff mark or the shipped `extension/icons/kept-mark.svg`
   file — this slice touches the favicon (the `<link rel="icon">`) and the document title only.
 - The title carries no date here — the masthead keeps the full `date · mood` line; the tab
   title is the shorter mood-only caption (see Key Technical Decisions).
@@ -102,7 +102,7 @@ cure.
   in a **32-unit SVG viewBox** (it can reach ~42 at full moon), so it must not be fed to the canvas
   directly — use `geometry().f` (the illuminated fraction, in [0,1]) to key the glow.
 - `extension/newtab/newtab.html` — the static favicon `<link rel="icon" type="image/svg+xml"
-  href="../icons/ypuf-mark.svg" />` (line 7) and the puff-mark SVG geometry (the four circles, in
+  href="../icons/kept-mark.svg" />` (line 7) and the puff-mark SVG geometry (the four circles, in
   the masthead `.puff-mark`). The four-circle geometry is the canvas source.
 - Snooze data: the `snooze-list` SW message → `{back, snoozed}` (already used by the snooze panel).
 - Theme palette: `extension/style.css` CSS vars (`--ink`, `--paper`, `--accent-amber`, …) vary by
@@ -151,7 +151,7 @@ cure.
   Loop is gated on `reduceMotion()` and `!document.hidden`; hidden or reduced-motion renders one still frame
   and stops.
 - **Title is mood-line only (no date):** the masthead keeps `date · mood`; the tab title is the shorter
-  `ypuf · <mood line>` (e.g., "ypuf · a still night"), reusing `moodNow().line` so R9 sync is automatic and
+  `Kept · <mood line>` (e.g., "Kept · a still night"), reusing `moodNow().line` so R9 sync is automatic and
   the title ages gracefully wherever it's recorded.
 - **State refresh + the R11 mechanism:** recompute the barometer on load, on snooze-record changes (try the
   existing board converge signal first; fall back to `chrome.storage.onChanged`), and on
@@ -205,7 +205,7 @@ cure.
                                                           ▼
                                           canvas.toDataURL() ─► <link rel="icon"> href swap
 
- moodNow().line ─► document.title = "ypuf · <line>"   (no count)
+ moodNow().line ─► document.title = "Kept · <line>"   (no count)
 ```
 
 States: **clear** = base puff at rest. **scheduled** (snoozed>0, none back) = base puff + N particles
@@ -246,7 +246,7 @@ present, up) vs. clear (bare puff) vs. back-now (dot) — they just lose the bre
 - Fail safe: non-numeric / undefined / malformed input → `clear`, never throws (mirrors `returnwindow`/`timegroup`).
 
 **Patterns to follow:**
-- `extension/lib/returnwindow.js` and `extension/lib/timegroup.js` (pure, injected inputs, fail-safe, UMD/`self.ypuf` wrapper).
+- `extension/lib/returnwindow.js` and `extension/lib/timegroup.js` (pure, injected inputs, fail-safe, UMD/`self.Kept` wrapper).
 
 **Test scenarios:**
 - Happy path: empty queue (0, 0) → `clear` (0 particles, no dot). Covers AE1.
@@ -367,7 +367,7 @@ and animate/refresh it under the calm/perf constraints.
 - Modify: `extension/newtab/newtab.js` (set `document.title` from `moodNow()`)
 
 **Approach:**
-- Set `document.title = 'ypuf · ' + moodNow().line` on load and on `visibilitychange → visible` (and wherever the masthead
+- Set `document.title = 'Kept · ' + moodNow().line` on load and on `visibilitychange → visible` (and wherever the masthead
   re-renders), reusing the same `moodNow()` source as the masthead so the two never drift (R9). No count, ever (R8).
 
 **Execution note:** Host glue — trivial string from the shared mood source; no unit test.
@@ -379,7 +379,7 @@ and animate/refresh it under the calm/perf constraints.
 - Test expectation: none — host glue (a string from the existing tested mood source). Covered observationally in U5 (AE5).
 
 **Verification:**
-- The tab title reads `ypuf · <mood line>` matching the masthead's mood, in every barometer state — never a count (AE5).
+- The tab title reads `Kept · <mood line>` matching the masthead's mood, in every barometer state — never a count (AE5).
 
 ---
 
@@ -433,7 +433,7 @@ confirm the amber-dot fallback if up/down drift is indistinct.
 - **State lifecycle risks:** the rAF loop and listeners are module-scoped host state over a board that re-renders — they must
   be torn down / not double-started (pattern 17), exactly as the starfield controller is.
 - **API surface parity:** none — this is a new-tab-page-only surface; no overlay/popup parity needed.
-- **Unchanged invariants:** the on-page masthead puff and `ypuf-mark.svg` are untouched; the snooze SW messages and data shape
+- **Unchanged invariants:** the on-page masthead puff and `kept-mark.svg` are untouched; the snooze SW messages and data shape
   are unchanged (read-only consumer); no new permissions or network.
 
 ---
@@ -453,7 +453,7 @@ confirm the amber-dot fallback if up/down drift is indistinct.
 
 ## Sources & References
 
-- **Origin document:** docs/brainstorms/2026-06-19-ypuf-living-puff-tab-strip-requirements.md
+- **Origin document:** docs/brainstorms/2026-06-19-kept-living-puff-tab-strip-requirements.md
 - Related code: `extension/newtab/newtab.js` (mood engine, starfield controller, `visibilitychange`),
   `extension/lib/moonphase.js`, `extension/lib/moonrender.js`, `extension/lib/starfield.js`, `extension/newtab/newtab.html`
 - Learnings: `docs/solutions/architecture-patterns/mv3-local-content-indexing-extension-2026-06-14.md` (patterns 16, 17, 18)
