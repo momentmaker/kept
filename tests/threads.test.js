@@ -1,0 +1,72 @@
+'use strict';
+
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const threads = require('../extension/lib/threads.js');
+const tabstate = require('../extension/lib/tabstate.js');
+
+function world(defs) {
+  const s = tabstate.emptyState();
+  const tabs = [];
+  for (const d of defs) {
+    tabstate.recordCreated(s, d.id, d.at || 0, { openerTabId: d.opener });
+    if (d.burst) s[d.id].burst = d.burst;
+    if (d.seen != null) tabstate.recordActivated(s, d.id, d.seen);
+    tabs.push({ id: d.id, windowId: d.win || 1, openerTabId: d.opener });
+  }
+  return { s, tabs };
+}
+const ids = (gs) => gs.map((g) => g.memberIds.slice().sort((a, b) => a - b));
+
+test('an opener tree is one thread, grandchildren included; lead is the root', () => {
+  const { s, tabs } = world([{ id: 1 }, { id: 2, opener: 1 }, { id: 3, opener: 1 }, { id: 4, opener: 3 }, { id: 9 }]);
+  const gs = threads.group(tabs, s, { burstWindowMs: 1500 });
+  assert.deepEqual(ids(gs), [[1, 2, 3, 4]]);
+  assert.equal(gs[0].leadId, 1);
+});
+
+test('siblings stay one thread after their opener closed', () => {
+  const { s, tabs } = world([{ id: 2, opener: 1 }, { id: 3, opener: 1 }, { id: 4, opener: 1 }]);
+  const gs = threads.group(tabs, s, { burstWindowMs: 1500 });
+  assert.deepEqual(ids(gs), [[2, 3, 4]]);
+  assert.equal(gs[0].leadId, 2);   // earliest created among the roots
+});
+
+test('threads never span windows', () => {
+  const { s, tabs } = world([{ id: 1 }, { id: 2, opener: 1 }, { id: 3, opener: 1, win: 2 }, { id: 4, opener: 2 }]);
+  assert.deepEqual(ids(threads.group(tabs, s, { burstWindowMs: 1500 })), [[1, 2, 4]]);
+});
+
+test('fewer than three tabs is not a thread', () => {
+  const { s, tabs } = world([{ id: 1 }, { id: 2, opener: 1 }]);
+  assert.deepEqual(threads.group(tabs, s, { burstWindowMs: 1500 }), []);
+});
+
+test('a bulk burst opened together is a thread; a restored session is not', () => {
+  const bulk = world([{ id: 1, at: 100, burst: 'bulk' }, { id: 2, at: 200, burst: 'bulk' }, { id: 3, at: 300, burst: 'bulk' }]);
+  assert.deepEqual(ids(threads.group(bulk.tabs, bulk.s, { burstWindowMs: 1500 })), [[1, 2, 3]]);
+  const rest = world([{ id: 1, at: 100, burst: 'restore' }, { id: 2, at: 200, burst: 'restore' }, { id: 3, at: 300, burst: 'restore' }]);
+  assert.deepEqual(threads.group(rest.tabs, rest.s, { burstWindowMs: 1500 }), []);
+});
+
+test('a tab with no record is left out of threads', () => {
+  const { s, tabs } = world([{ id: 1 }, { id: 2, opener: 1 }, { id: 3, opener: 1 }]);
+  delete s[3];
+  assert.deepEqual(threads.group(tabs, s, { burstWindowMs: 1500 }), []);
+});
+
+test('isCold: cold only when no member was touched within the window', () => {
+  const { s, tabs } = world([{ id: 1, at: 0, seen: 0 }, { id: 2, opener: 1, at: 0 }, { id: 3, opener: 1, at: 0, seen: 50 }]);
+  const [g] = threads.group(tabs, s, { burstWindowMs: 1500 });
+  assert.equal(threads.isCold(g, s, 1_000, 2_000), false);
+  assert.equal(threads.isCold(g, s, 2_100, 2_000), true);
+  tabstate.recordActivated(s, 2, 2_050);           // one fresh member keeps the thread
+  assert.equal(threads.isCold(g, s, 2_100, 2_000), false);
+});
+
+test('isCold fails safe when a member lost its record', () => {
+  const { s, tabs } = world([{ id: 1 }, { id: 2, opener: 1 }, { id: 3, opener: 1 }]);
+  const [g] = threads.group(tabs, s, { burstWindowMs: 1500 });
+  delete s[2];
+  assert.equal(threads.isCold(g, s, 1e12, 1), false);
+});

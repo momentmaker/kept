@@ -15,9 +15,9 @@
 
   // Ordered timid→bold for the overlay's segmented control; `days` is the real window.
   const LEVELS = [
-    { key: 'timid', label: 'Timid', days: 7 },
-    { key: 'balanced', label: 'Balanced', days: 3 },
-    { key: 'bold', label: 'Bold', days: 1 },
+    { key: 'timid', label: 'Timid', days: 7, threadHours: 72 },
+    { key: 'balanced', label: 'Balanced', days: 3, threadHours: 24 },
+    { key: 'bold', label: 'Bold', days: 1, threadHours: 12 },
   ];
 
   function toWindowMs(key) {
@@ -25,7 +25,14 @@
     return level.days * DAY;
   }
 
-  const api = { LEVELS, DEFAULT, toWindowMs };
+  // A whole research thread going quiet is a stronger "done" signal than one tab, so
+  // threads settle on a shorter window (tab sprawl / spec §3.2).
+  function toThreadWindowMs(key) {
+    const level = LEVELS.find((l) => l.key === key) || LEVELS.find((l) => l.key === DEFAULT);
+    return level.threadHours * 3600000;
+  }
+
+  const api = { LEVELS, DEFAULT, toWindowMs, toThreadWindowMs };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.kept = Object.assign(root.kept || {}, { eagerness: api });
 })(typeof self !== 'undefined' ? self : globalThis);

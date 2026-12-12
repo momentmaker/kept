@@ -35,6 +35,7 @@ importScripts(
   'lib/signal.js',
   'lib/signalstore.js',
   'lib/tabstate.js',
+  'lib/threads.js',
   'lib/eligibility.js',
   'lib/protection.js',
   'lib/eagerness.js',
@@ -43,7 +44,7 @@ importScripts(
   'lib/blocklist.js',
 );
 
-const { legacyNames, boardclean, store, vectorstore, embed, modelasset, search, capture, cluster, exclusion, signal, signalstore, tabstate, eligibility, protection, eagerness, digest, snooze, privacy, titles, recallrank, recallmerge, recallquery, proactive, recallpage, rationale } = self.kept;
+const { legacyNames, boardclean, store, vectorstore, embed, modelasset, search, capture, cluster, exclusion, signal, signalstore, tabstate, threads, eligibility, protection, eagerness, digest, snooze, privacy, titles, recallrank, recallmerge, recallquery, proactive, recallpage, rationale } = self.kept;
 
 const logErr = (e) => console.error('[kept]', e);
 
