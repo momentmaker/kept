@@ -39,7 +39,7 @@ Paste one of these into each permission's justification field.
 - **`alarms`** — Wakes a snoozed tab at the time the user chose.
 - **`notifications`** — Shows the brief "Undo" prompt right after a tab is let
   go, so an archive is never irreversible by surprise.
-- **`offscreen`** — Plays the short "puff" confirmation sound when a tab is let
+- **`offscreen`** — Plays a short, soft confirmation sound when a tab is let
   go (Web Audio in an offscreen document, the MV3-supported way).
 - **`topSites`** — Powers an optional "Top sites" panel on the new-tab board
   (Chrome's local most-visited API; nothing leaves the device).
