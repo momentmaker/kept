@@ -782,3 +782,14 @@ Reload the extension **over a real v1.3.1 profile** (unpacked: same folder, so s
 - [ ] **Living favicon:** stacked tabs + dot breathing; a let-go settles a particle into
       the back tab; a snoozed tab's return drops one into the front tab; star mode tints it.
 - [ ] **Branding:** popup, board masthead, ⌘⇧K overlay and snooze picker all say Kept.
+
+## v2.1.0 — tab sprawl
+
+- [ ] Reload the unpacked extension; open the board: existing archive, theme, board intact.
+- [ ] First sweep after reload (≤ 5 min): at most 5 tabs let go, stalest first.
+- [ ] Restart Brave: tabs that were open keep their age (a tab idle 4 days before the
+      restart goes on the next sweep on Balanced; it does not start over).
+- [ ] Open a search, ⌘-click 4 results, read two, leave them all for a day: they settle
+      as one popup row "5 pages · let go for you"; clicking it brings all 5 back.
+- [ ] Undo on the thread notification restores every tab that closed.
+- [ ] A pinned tab inside a thread stays open when the thread settles.

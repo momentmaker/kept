@@ -88,8 +88,16 @@ again. The system visibly gets smarter ("I'll keep GitHub PRs open for you").
   just rebuilds manual closing). Tabs fade; the bar gets lighter.
 - **Instant undo** lingers for a few seconds (Gmail "undo send" style).
 - **Learns from re-opens** (see §4 feedback loop).
+- **Engagement buys time, not immunity** *(v2.1.0, 2026-12-12)*: reading, revisiting
+  or returning to a tab doubles its window (Balanced 3 d → 6 d) instead of keeping it
+  forever. Restored / bulk-opened / never-viewed tabs wait instead of being exempt;
+  per-tab clocks survive restarts (`tabFirstSeen` + the durable signal); ≤ 5 closes per
+  sweep, stalest first. Cold **research threads** (opener-linked or bulk-opened, ≥ 3
+  tabs, one window) settle together after a shorter thread window (Balanced 1 d) — one
+  undo, one recall row. Spec: `docs/superpowers/specs/2026-12-12-tab-sprawl-design.md`.
 - **Hard "never-touch" list:** unsaved form input, tabs playing audio, mid-flow
-  logins/checkouts, pinned tabs, frequently-revisited tabs.
+  logins/checkouts, pinned tabs, frequently-revisited tabs (now: a longer window,
+  not immunity).
 - Start timid, earn the right to be bolder as trust accrues. **One wrong close
   of something precious loses the user forever** — this is the #1 risk.
 
