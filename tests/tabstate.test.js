@@ -224,3 +224,12 @@ test('dirtyOf: an unloaded or discarded tab with no report is clean; a report wi
   assert.equal(tabstate.dirtyOf(s[1], { discarded: true }), true);
   assert.equal(tabstate.dirtyOf(s[1], { frozen: true }), 'unknown');
 });
+
+test('stalestFirst orders by oldest reference time; unknown last', () => {
+  const s = tabstate.emptyState();
+  tabstate.recordCreated(s, 1, 300, {});
+  tabstate.recordCreated(s, 2, 100, {});
+  tabstate.recordCreated(s, 3, 200, {}); tabstate.recordActivated(s, 3, 900);
+  const out = tabstate.stalestFirst([{ id: 1 }, { id: 9 }, { id: 2 }, { id: 3 }], s).map((t) => t.id);
+  assert.deepEqual(out, [2, 1, 3, 9]);
+});

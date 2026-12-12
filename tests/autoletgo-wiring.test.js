@@ -36,3 +36,10 @@ test('the sweep adopts unrecorded tabs and prunes first-seen to open tabs before
   assert.match(r, /tabstate\.adopt\(/);
   assert.match(r, /tabstate\.pruneFirstSeen\(/);
 });
+
+test('the sweep closes stalest first and stops at SWEEP_CLOSE_CAP', () => {
+  assert.match(bg, /const SWEEP_CLOSE_CAP = 5;/);
+  const body = fnBody('runAutoSweep');
+  assert.match(body, /tabstate\.stalestFirst\(/);
+  assert.match(body, /closed >= SWEEP_CLOSE_CAP/);
+});

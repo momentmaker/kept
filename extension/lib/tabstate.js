@@ -100,6 +100,12 @@
     return removed;
   }
 
+  // Oldest effective reference time first; a tab with no record sorts last.
+  function stalestFirst(tabs, state) {
+    const ref = (t) => { const r = refTime(state[t.id]); return r == null ? Infinity : r; };
+    return (tabs || []).slice().sort((a, b) => ref(a) - ref(b));
+  }
+
   // Open tabs the worker never saw created (asleep through a restore) get a record now,
   // restored from firstSeen when possible, else fresh — never instantly stale.
   function adopt(state, openTabs, now, ctx) {
@@ -162,7 +168,7 @@
     emptyState, hostOf,
     recordCreated, recordActivated, setHost, setDirty, deleteByTabId, deleteByDomain,
     isStale, gracePassed, isEngaged, isBurst, dirtyOf,
-    refTime, restoreFrom, noteFirstSeen, pruneFirstSeen, adopt,
+    refTime, stalestFirst, restoreFrom, noteFirstSeen, pruneFirstSeen, adopt,
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

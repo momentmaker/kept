@@ -893,6 +893,7 @@ const AUTO_KEY = 'autoEnabled';
 const EAGERNESS_KEY = 'autoEagerness';   // 'timid' | 'balanced' | 'bold' (U3); default balanced = 3 days
 const ALARM_NAME = 'auto-sweep';
 const SWEEP_PERIOD_MIN = 5;
+const SWEEP_CLOSE_CAP = 5;   // a backlog drains over ~an hour, never 40 tabs at once (spec §2.3)
 const HOST_ACCESS = { origins: ['<all_urls>'] };
 
 const isAutoEnabled = async () => (await local.get(AUTO_KEY)) === true;
@@ -1085,8 +1086,8 @@ async function runAutoSweep() {
   const staleWindowMs = eagerness.toWindowMs(await getEagerness());   // U3: the user's eagerness window
   const base = eligDeps(signalMap, blocklist, protState, staleWindowMs);
 
-  const candidates = tabs.filter((t) => t.id != null &&
-    eligibility.classify(projectTab(t), { rec: tstate[t.id], ...base }) === 'zombie');
+  const candidates = tabstate.stalestFirst(tabs.filter((t) => t.id != null &&
+    eligibility.classify(projectTab(t), { rec: tstate[t.id], ...base }) === 'zombie'), tstate);
   if (!candidates.length) return;
 
   // Snapshot each candidate's working set from the SAME pre-loop `tabs` snapshot,
@@ -1098,6 +1099,7 @@ async function runAutoSweep() {
   const deps = await buildDeps();
   let closed = 0;
   for (const t of candidates) {
+    if (closed >= SWEEP_CLOSE_CAP) break;
     try {
       if (await autoCloseOne(t.id, deps, sibsById.get(t.id), staleWindowMs)) { closed += 1; puff(); notifyBoard('let-go'); } // puff + board moment per close (U6)
     } catch (e) { logErr(e); }
