@@ -67,10 +67,15 @@ Alternatives:
 >
 > **Bookmarks you can actually find.** Search your bookmarks alongside everything
 > else, see the ones you really use on the board, and quietly let go of the ones
-> untouched for a year — moved to a folder, never deleted.
+> with no sign of use in a year — moved to a folder, never deleted.
+>
+> **Back up & restore.** Save everything Kept knows to one file — password
+> optional — and restore it into any other copy of Kept. Restoring merges; it
+> never deletes.
 >
 > **Privacy is the whole point.** Nothing Kept records ever leaves your device —
-> no servers, no accounts, no analytics, nothing sold or shared. Page text is
+> no servers, no accounts, no analytics, nothing sold or shared. (The one optional
+> exception: if you set a city for the weather, that city goes to Open-Meteo.) Page text is
 > extracted locally and never transmitted. Incognito is never indexed; banking,
 > health, and password-manager sites are excluded by default; form inputs are
 > never captured. A visible "what's indexed" view and one-click "forget" put you

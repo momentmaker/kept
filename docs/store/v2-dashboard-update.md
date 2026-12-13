@@ -1,5 +1,7 @@
 # Web Store dashboard — v2.0.0 "Kept" listing update
 
+> **Done** — applied and approved (2026-12-13). The v2.1.0 pass is `v2.1-dashboard-update.md`.
+
 Everything to change in the [Developer Dashboard](https://chrome.google.com/webstore/devconsole)
 once v2.0.0 clears review (the listing is locked while a review is pending). Do it all in one
 pass, then **Submit for review** once. Anything not listed here stays as it is.
