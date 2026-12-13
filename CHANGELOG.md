@@ -7,6 +7,8 @@ All notable changes to Kept are documented here. The format follows
 
 ## [Unreleased]
 
+## [2.1.0] — 2026-12-13
+
 ### Changed
 - **Auto-let-go now clears the tabs you read, too.** A tab you read or came back to
   used to be kept forever; now it just gets twice your window (6 days on Balanced)
@@ -174,7 +176,8 @@ First public release — submitted to the Chrome Web Store.
   when you turn on content indexing or add a panel source — never by default.
 - No remote code; the extension is unminified vanilla JS bundled in the package.
 
-[Unreleased]: https://github.com/momentmaker/kept/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/momentmaker/kept/compare/v2.1.0...HEAD
+[2.1.0]: https://github.com/momentmaker/kept/releases/tag/v2.1.0
 [2.0.0]: https://github.com/momentmaker/kept/releases/tag/v2.0.0
 [1.3.1]: https://github.com/momentmaker/kept/releases/tag/v1.3.1
 [1.3.0]: https://github.com/momentmaker/kept/releases/tag/v1.3.0
