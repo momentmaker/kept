@@ -7,6 +7,8 @@ All notable changes to Kept are documented here. The format follows
 
 ## [Unreleased]
 
+## [2.2.0] — 2026-12-14
+
 ### Added
 - **Ctrl+J / Ctrl+K in Recall search.** You can now move through search results with
   the vim-style Ctrl+J (down) and Ctrl+K (up), as well as the arrow keys. This works in
@@ -193,7 +195,8 @@ First public release — submitted to the Chrome Web Store.
   when you turn on content indexing or add a panel source — never by default.
 - No remote code; the extension is unminified vanilla JS bundled in the package.
 
-[Unreleased]: https://github.com/momentmaker/kept/compare/v2.1.0...HEAD
+[Unreleased]: https://github.com/momentmaker/kept/compare/v2.2.0...HEAD
+[2.2.0]: https://github.com/momentmaker/kept/releases/tag/v2.2.0
 [2.1.0]: https://github.com/momentmaker/kept/releases/tag/v2.1.0
 [2.0.0]: https://github.com/momentmaker/kept/releases/tag/v2.0.0
 [1.3.1]: https://github.com/momentmaker/kept/releases/tag/v1.3.1

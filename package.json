@@ -1,6 +1,6 @@
 {
   "name": "kept",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Kept — a calm new tab that tidies itself. Local-only Chrome MV3 extension.",
   "private": true,
   "license": "MIT",
