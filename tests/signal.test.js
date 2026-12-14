@@ -39,10 +39,50 @@ test('Chrome unfocused pauses; refocus resumes (no double count)', () => {
 
 test('revisits increment per URL; distinct URLs track independently', () => {
   let s = signal.activate({ url: 'https://a.com', incognito: false }, 0, deps());
-  s = signal.activate({ url: 'https://b.com', incognito: false }, 1, deps({ active: s.active, durable: s.durable }));
-  s = signal.activate({ url: 'https://a.com', incognito: false }, 2, deps({ active: s.active, durable: s.durable }));
+  s = signal.activate({ url: 'https://b.com', incognito: false }, 5000, deps({ active: s.active, durable: s.durable }));
+  s = signal.activate({ url: 'https://a.com', incognito: false }, 10000, deps({ active: s.active, durable: s.durable }));
+  s = signal.blur(15000, deps({ active: s.active, durable: s.durable }));
   assert.equal(s.durable.revisits['https://a.com'], 2);
   assert.equal(s.durable.revisits['https://b.com'], 1);
+});
+
+// --- a visit counts only after VISIT_MS in front ---------------------------
+
+test('a visit is VISIT_MS (3s) in front', () => {
+  assert.equal(signal.VISIT_MS, 3000);
+});
+
+test('arriving on a page records no visit yet', () => {
+  const s = signal.activate({ url: 'https://a.com', incognito: false }, 1000, deps());
+  assert.equal(s.durable.revisits['https://a.com'], undefined);
+  assert.equal(s.durable.lastActiveAt['https://a.com'], undefined);
+});
+
+test('a glance shorter than VISIT_MS records no visit', () => {
+  let s = signal.activate({ url: 'https://a.com', incognito: false }, 1000, deps());
+  s = signal.activate({ url: 'https://b.com', incognito: false }, 3999, deps({ active: s.active, durable: s.durable }));
+  assert.equal(s.durable.revisits['https://a.com'], undefined);
+  assert.equal(s.durable.lastActiveAt['https://a.com'], undefined);
+});
+
+test('staying VISIT_MS records the visit at the moment you leave', () => {
+  let s = signal.activate({ url: 'https://a.com', incognito: false }, 1000, deps());
+  s = signal.activate({ url: 'https://b.com', incognito: false }, 4000, deps({ active: s.active, durable: s.durable }));
+  assert.equal(s.durable.revisits['https://a.com'], 1);
+  assert.equal(s.durable.lastActiveAt['https://a.com'], 4000);
+});
+
+test('leaving the browser after VISIT_MS also records the visit', () => {
+  let s = signal.activate({ url: 'https://a.com', incognito: false }, 1000, deps());
+  s = signal.blur(9000, deps({ active: s.active, durable: s.durable }));
+  assert.equal(s.durable.revisits['https://a.com'], 1);
+  assert.equal(s.durable.lastActiveAt['https://a.com'], 9000);
+});
+
+test('a glance still adds its time to dwell', () => {
+  let s = signal.activate({ url: 'https://a.com', incognito: false }, 1000, deps());
+  s = signal.blur(1500, deps({ active: s.active, durable: s.durable }));
+  assert.equal(s.durable.dwell['https://a.com'], 500);
 });
 
 test('incognito and blocklisted tabs write NO key whatsoever', () => {
@@ -64,16 +104,18 @@ test('deleteByDomain removes all of a domain’s dwell + revisit signal', () => 
 
 // --- U8: lastActiveAt (recency) + retention -------------------------------
 
-test('emptyState carries a lastActiveAt map; activate stamps it with the injected now', () => {
+test('emptyState carries a lastActiveAt map; a visit stamps it with the injected now', () => {
   assert.deepEqual(signal.emptyState().lastActiveAt, {});
-  const s = signal.activate({ url: 'https://a.com/x', incognito: false }, 7777, deps());
+  let s = signal.activate({ url: 'https://a.com/x', incognito: false }, 1000, deps());
+  s = signal.blur(7777, deps({ active: s.active, durable: s.durable }));
   assert.equal(s.durable.lastActiveAt['https://a.com/x'], 7777);
 });
 
-test('activate tolerates a pre-U8 durable with no lastActiveAt map', () => {
+test('a visit tolerates a pre-U8 durable with no lastActiveAt map', () => {
   const legacy = { dwell: {}, revisits: {} }; // a durable persisted before U8
-  const s = signal.activate({ url: 'https://a.com', incognito: false }, 42, deps({ durable: legacy }));
-  assert.equal(s.durable.lastActiveAt['https://a.com'], 42);
+  let s = signal.activate({ url: 'https://a.com', incognito: false }, 0, deps({ durable: legacy }));
+  s = signal.blur(4200, deps({ active: s.active, durable: s.durable }));
+  assert.equal(s.durable.lastActiveAt['https://a.com'], 4200);
 });
 
 test('deleteByUrl and deleteByDomain also clear lastActiveAt (forget leaves no rhythm residue)', () => {

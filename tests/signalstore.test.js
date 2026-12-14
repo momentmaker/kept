@@ -67,15 +67,14 @@ test('a tab-switch save writes only its URLs — every other row is left untouch
   }));
   const partial = await signalstore.load(deps, [A, B]);
   const next = signal.activate({ url: B }, 5000, {
-    durable: partial, active: { url: A, start: 4000 }, classify: extractable, userBlocklist: [],
+    durable: partial, active: { url: A, start: 1000 }, classify: extractable, userBlocklist: [],
   });
   await signalstore.save(deps, next.durable, [A, B]);
 
   assert.deepEqual(await signalstore.loadAll(deps), durableOf({
-    [A]: { dwell: 2000, revisits: 1, lastActiveAt: 10 },   // flushed 1s of foreground time
-    [B]: { revisits: 1, lastActiveAt: 5000 },              // newly activated
+    [A]: { dwell: 5000, revisits: 2, lastActiveAt: 5000 }, // a 4s stay: dwell flushed, visit recorded on leaving
     [C]: { dwell: 7, revisits: 7, lastActiveAt: 7 },       // not in the partial → untouched
-  }));
+  }));                                                     // B only just arrived → no row yet
 });
 
 test('a tab-switch save deletes a URL its partial no longer holds', async () => {

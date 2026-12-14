@@ -269,3 +269,34 @@ test('adopt keeps an activation already recorded on a report-only record', () =>
   assert.equal(s[2].lastActivatedAt, 8_000);
   assert.equal(s[2].activations, 1);
 });
+
+// --- the tab in front counts as visited only after VISIT_MS ------------------
+
+test('leaveFront after a glance leaves the tab clock alone', () => {
+  const s = tabstate.emptyState();
+  tabstate.recordCreated(s, 1, 100, {});
+  assert.equal(tabstate.leaveFront(s, { tabId: 1, since: 1000 }, 3999, 3000), false);
+  assert.equal(s[1].lastActivatedAt, null);
+  assert.equal(s[1].activations, 0);
+});
+
+test('leaveFront after VISIT_MS records the activation at leave time', () => {
+  const s = tabstate.emptyState();
+  tabstate.recordCreated(s, 1, 100, {});
+  assert.equal(tabstate.leaveFront(s, { tabId: 1, since: 1000 }, 4000, 3000), true);
+  assert.equal(s[1].lastActivatedAt, 4000);
+  assert.equal(s[1].activations, 1);
+});
+
+test('a glance does not clear a restored tab\'s burst', () => {
+  const s = tabstate.emptyState();
+  tabstate.recordCreated(s, 1, 100, { startupAt: 100, startupGraceMs: 1000 });
+  tabstate.leaveFront(s, { tabId: 1, since: 1000 }, 1500, 3000);
+  assert.equal(s[1].burst, 'restore');
+});
+
+test('leaveFront with nothing in front is a no-op', () => {
+  const s = tabstate.emptyState();
+  assert.equal(tabstate.leaveFront(s, null, 4000, 3000), false);
+  assert.deepEqual(s, {});
+});

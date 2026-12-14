@@ -29,12 +29,21 @@
     return classify({ url: tab.url, incognito: tab.incognito }, userBlocklist).kind === 'extractable';
   }
 
-  // Close out the currently-focused page: add elapsed foreground time to dwell.
+  // A page counts as visited only once it has stayed in front this long. A glance
+  // (Ctrl+Tab cycling, clicking through tabs to check them, the neighbor shown when a
+  // tab closes) must not refresh a page's recency or its auto-let-go clock.
+  const VISIT_MS = 3000;
+
+  // Close out the currently-focused page: add elapsed foreground time to dwell, and
+  // record the visit (stamped at leave time) if it lasted VISIT_MS.
   function flush(active, durable, now) {
-    if (active && active.url) {
-      const delta = Math.max(0, now - active.start);
-      durable.dwell[active.url] = (durable.dwell[active.url] || 0) + delta;
-    }
+    if (!active || !active.url) return;
+    const delta = Math.max(0, now - active.start);
+    durable.dwell[active.url] = (durable.dwell[active.url] || 0) + delta;
+    if (delta < VISIT_MS) return;
+    if (!durable.lastActiveAt) durable.lastActiveAt = {}; // tolerate a pre-U8 durable
+    durable.revisits[active.url] = (durable.revisits[active.url] || 0) + 1;
+    durable.lastActiveAt[active.url] = now; // recency, for proactive "reaching for these" (U9)
   }
 
   // A page became the focused foreground page. Returns the next {active, durable}.
@@ -44,9 +53,6 @@
     if (!tab || !tab.url || !trackable(tab, deps.classify, deps.userBlocklist)) {
       return { active: null, durable }; // excluded -> zero signal, no key written
     }
-    if (!durable.lastActiveAt) durable.lastActiveAt = {}; // tolerate a pre-U8 durable
-    durable.revisits[tab.url] = (durable.revisits[tab.url] || 0) + 1;
-    durable.lastActiveAt[tab.url] = now; // recency, for proactive "reaching for these" (U9). Local-time/DST per the page's clock.
     return { active: { url: tab.url, start: now }, durable };
   }
 
@@ -72,7 +78,7 @@
     return durable;
   }
 
-  const api = { emptyState, trackable, flush, activate, blur, deleteByUrl, deleteByDomain, hostOf };
+  const api = { VISIT_MS, emptyState, trackable, flush, activate, blur, deleteByUrl, deleteByDomain, hostOf };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.kept = Object.assign(root.kept || {}, { signal: api });

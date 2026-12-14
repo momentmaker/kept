@@ -68,6 +68,14 @@
     return state;
   }
 
+  // The tab in `front` ({ tabId, since }) is leaving the foreground. It counts as an
+  // activation, stamped now, only if it stayed visitMs; a glance changes nothing.
+  function leaveFront(state, front, now, visitMs) {
+    if (!front || front.tabId == null || now - front.since < visitMs) return false;
+    recordActivated(state, front.tabId, now);
+    return true;
+  }
+
   function refTime(t) {
     if (!t) return null;
     if (t.lastActivatedAt != null) return t.lastActivatedAt;
@@ -188,7 +196,7 @@
 
   const api = {
     emptyState, hostOf,
-    recordCreated, recordActivated, setHost, setDirty, deleteByTabId, deleteByDomain,
+    recordCreated, recordActivated, leaveFront, setHost, setDirty, deleteByTabId, deleteByDomain,
     isStale, gracePassed, isEngaged, isBurst, dirtyOf,
     refTime, stalestFirst, restoreFrom, noteFirstSeen, pruneFirstSeen, adopt, deleteKeysByDomain,
   };
