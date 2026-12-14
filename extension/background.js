@@ -1795,7 +1795,7 @@ async function handleRecall() {
   const tab = await getActiveTab();
   if (tab && tab.url && exclusion.isInjectable(tab.url)) {
     try {
-      await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['lib/legacynames.js', 'lib/highlight.js', 'overlay/overlay.js'] });
+      await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['lib/legacynames.js', 'lib/highlight.js', 'lib/boardkeys.js', 'overlay/overlay.js'] });
       return;
     } catch { /* fall through to popup fallback */ }
   }

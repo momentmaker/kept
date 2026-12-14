@@ -87,3 +87,33 @@ test('intent yields ]/[ to a focused field (they must type literally in search)'
   assert.equal(bk.intent(']', ctx), 'none');
   assert.equal(bk.intent('[', ctx), 'none');
 });
+
+// A typing field can't use bare j/k, so the recall search fields step through results on
+// the arrows or the vim-style Ctrl+J / Ctrl+K.
+const key = (k, mods) => Object.assign({ key: k, ctrlKey: false, metaKey: false, altKey: false, shiftKey: false }, mods);
+
+test('searchStep moves down on ArrowDown and Ctrl+J', () => {
+  assert.equal(bk.searchStep(key('ArrowDown')), 1);
+  assert.equal(bk.searchStep(key('j', { ctrlKey: true })), 1);
+});
+
+test('searchStep moves up on ArrowUp and Ctrl+K', () => {
+  assert.equal(bk.searchStep(key('ArrowUp')), -1);
+  assert.equal(bk.searchStep(key('k', { ctrlKey: true })), -1);
+});
+
+test('searchStep leaves bare j/k to type into the field', () => {
+  assert.equal(bk.searchStep(key('j')), 0);
+  assert.equal(bk.searchStep(key('k')), 0);
+});
+
+test('searchStep ignores Ctrl+J/K with another modifier (Cmd, Alt, Shift)', () => {
+  assert.equal(bk.searchStep(key('j', { ctrlKey: true, metaKey: true })), 0);
+  assert.equal(bk.searchStep(key('k', { ctrlKey: true, altKey: true })), 0);
+  assert.equal(bk.searchStep(key('J', { ctrlKey: true, shiftKey: true })), 0);
+});
+
+test('searchStep ignores Cmd+J/K (browser shortcuts on macOS)', () => {
+  assert.equal(bk.searchStep(key('j', { metaKey: true })), 0);
+  assert.equal(bk.searchStep(key('k', { metaKey: true })), 0);
+});

@@ -486,6 +486,7 @@
     ['d / u', 'Delete (forget) / undo'],
     ['p', 'Never-touch this site'],
     ['/', 'Jump to recall search'],
+    ['↓ / ↑  ·  Ctrl+J / K', 'Move through search results'],
     ['f', 'Hint every link — type a label to open'],
     ['e', 'Toggle edit mode'],
     [',', 'Open settings'],
@@ -2839,12 +2840,12 @@
           search.blur();
           return;
         }
-        // Reach the results without leaving the field: ↓/↑ move the recall cursor through
-        // the matches; Enter opens the cursored match, or the top match if none is cursored
-        // (so type-then-Enter opens the first result). The board's own j/k yields to the
-        // focused field, so the search owns these keys here.
-        if (e.key === 'ArrowDown') { e.preventDefault(); moveKbd(1); return; }
-        if (e.key === 'ArrowUp') { e.preventDefault(); moveKbd(-1); return; }
+        // Reach the results without leaving the field: ↓/↑ (or Ctrl+J/K) move the recall
+        // cursor through the matches; Enter opens the cursored match, or the top match if
+        // none is cursored (so type-then-Enter opens the first result). The board's own j/k
+        // yields to the focused field, so the search owns these keys here.
+        const step = boardkeys.searchStep(e);
+        if (step) { e.preventDefault(); moveKbd(step); return; }
         if (e.key === 'Enter') {
           // Inert while a newer query is still debouncing / in-flight, so a fast typist's
           // Enter can't fire on a stale batch — this guards the cursorless top-hit
