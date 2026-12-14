@@ -7,6 +7,11 @@ All notable changes to Kept are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- **Ctrl+J / Ctrl+K in Recall search.** You can now move through search results with
+  the vim-style Ctrl+J (down) and Ctrl+K (up), as well as the arrow keys. This works in
+  the new tab's Recall search and in the recall overlay.
+
 ## [2.1.0] — 2026-12-13
 
 ### Changed

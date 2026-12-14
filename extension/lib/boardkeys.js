@@ -2,12 +2,14 @@
  * Kept — board normal-mode key logic (keyboard layer / U8, R9/R12).
  *
  * The decidable core of the board's vim layer, kept pure so the host glue in
- * newtab.js stays thin (pattern 18). Two pure functions:
+ * newtab.js stays thin (pattern 18). Pure functions:
  *   - moveCursor: clamp a recall-row cursor under j/k (modeled on the popup's inline
  *     moveCursor — from -1 it enters at the end matching the direction).
  *   - intent: map a KeyboardEvent.key → a normal-mode intent, yielding entirely to
  *     a focused field (so typing in the recall search is never hijacked) except for
  *     Escape, which still blurs the field. Built test-first (tests/boardkeys.test.js).
+ *   - searchStep: the recall search fields' result-cursor keys (↓/↑, Ctrl+J/K). Also
+ *     injected with the recall overlay, which shares them.
  */
 (function (root) {
   'use strict';
@@ -48,7 +50,19 @@
     return Object.prototype.hasOwnProperty.call(MAP, key) ? MAP[key] : 'none';
   }
 
-  const api = { moveCursor, reanchor, intent };
+  // A focused search field types bare j/k, so its result cursor rides the arrows or the
+  // vim-style Ctrl+J / Ctrl+K. Any extra modifier is left alone: Cmd+J/K are browser and
+  // OS shortcuts on macOS, and Shift/Alt chords aren't ours to claim.
+  function searchStep(e) {
+    if (e.key === 'ArrowDown') return 1;
+    if (e.key === 'ArrowUp') return -1;
+    if (!e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return 0;
+    if (e.key === 'j') return 1;
+    if (e.key === 'k') return -1;
+    return 0;
+  }
+
+  const api = { moveCursor, reanchor, intent, searchStep };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.kept = Object.assign(root.kept || {}, { boardkeys: api });
 })(typeof self !== 'undefined' ? self : globalThis);

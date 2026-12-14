@@ -320,11 +320,19 @@
   }
 
   input.addEventListener('input', query);
+  // Result-cursor keys (↓/↑, Ctrl+J/K) come from lib/boardkeys.js, injected alongside.
+  // stopPropagation keeps the host page's own shortcuts (Ctrl+K palettes) from firing too.
+  const searchStep = self.kept.boardkeys.searchStep;
   input.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') { e.preventDefault(); close(); }   // plain pages: input gets Escape directly
-    else if (e.key === 'ArrowDown') { e.preventDefault(); if (items.length) setActive(Math.min(active + 1, items.length - 1)); }
-    else if (e.key === 'ArrowUp') { e.preventDefault(); if (items.length) setActive(Math.max(active - 1, 0)); }
-    else if (e.key === 'Enter') { e.preventDefault(); if (active >= 0) choose(active); }
+    if (e.key === 'Escape') { e.preventDefault(); close(); return; }   // plain pages: input gets Escape directly
+    const step = searchStep(e);
+    if (step) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (items.length) setActive(Math.max(0, Math.min(active + step, items.length - 1)));
+      return;
+    }
+    if (e.key === 'Enter') { e.preventDefault(); if (active >= 0) choose(active); }
   });
   backdrop.addEventListener('click', close);
 
