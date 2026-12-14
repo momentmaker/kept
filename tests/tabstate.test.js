@@ -240,3 +240,32 @@ test('I2: deleteKeysByDomain drops a forgotten domain from an address-keyed map'
   assert.deepEqual(m, { 'https://b.com/z': 3 });
   assert.equal(tabstate.deleteKeysByDomain(m, 'a.com'), false);
 });
+
+// A dirty report can land before the tab has any clock (the worker just reloaded and
+// re-checked open tabs). That report must not invent a clock at time zero, which would
+// make the tab look ancient.
+test('setDirty on an unrecorded tab records the report but no clock', () => {
+  const s = tabstate.emptyState();
+  tabstate.setDirty(s, 1, false);
+  assert.equal(s[1].dirty, false);
+  assert.equal(tabstate.refTime(s[1]), null);
+});
+
+test('adopt gives a report-only record its clock and keeps the report', () => {
+  const s = tabstate.emptyState();
+  tabstate.setDirty(s, 2, false);
+  const n = tabstate.adopt(s, [{ id: 2, url: 'https://b.com/p' }], 9_000, { firstSeen: { 'https://b.com/p': 2_000 }, lastActiveAt: {}, keyOf });
+  assert.equal(n, 1);
+  assert.equal(s[2].createdAt, 2_000);
+  assert.equal(s[2].host, 'b.com');
+  assert.equal(s[2].dirty, false);
+});
+
+test('adopt keeps an activation already recorded on a report-only record', () => {
+  const s = tabstate.emptyState();
+  tabstate.setDirty(s, 2, false);
+  tabstate.recordActivated(s, 2, 8_000, 'https://b.com/p');
+  tabstate.adopt(s, [{ id: 2, url: 'https://b.com/p' }], 9_000, { firstSeen: { 'https://b.com/p': 2_000 }, lastActiveAt: {}, keyOf });
+  assert.equal(s[2].lastActivatedAt, 8_000);
+  assert.equal(s[2].activations, 1);
+});

@@ -11,8 +11,12 @@
 (function () {
   'use strict';
 
-  if (window.__keptDirtyTracker) return;
-  window.__keptDirtyTracker = true;
+  // One tracker per extension load. A reload or update can strand the previous load's
+  // copy in this page, cut off from Kept; the newer load's id lets this copy take over
+  // instead of deferring to one that can no longer report.
+  const load = window.__keptTrackerLoad || true;
+  if (window.__keptDirtyTracker === load) return;
+  window.__keptDirtyTracker = load;
 
   let dirty = null;
   function report(value) {

@@ -115,3 +115,16 @@ test('C2/I5: browse collapses threads before de-duplicating; restoreThread uses 
   assert.match(r, /threads\.restoreUrls\(/);
   assert.match(r, /threadId/);
 });
+
+test('already-open tabs get the dirty tracker when Kept loads or auto-let-go is enabled', () => {
+  assert.match(fnBody('trackOpenTabs'), /maybeInjectDirty\(/);
+  assert.match(bg, /onInstalled\.addListener\([\s\S]{0,300}trackOpenTabs\(\)/);
+  assert.match(fnBody('autoEnable'), /trackOpenTabs\(\)/);
+});
+
+test('each injection carries this extension load\'s id so a stranded tracker cannot block it', () => {
+  const body = fnBody('maybeInjectDirty');
+  const stamp = body.indexOf('__keptTrackerLoad');
+  const file = body.indexOf("'content/dirty-tracker.js'");
+  assert.ok(stamp >= 0 && file > stamp, 'the load id is stamped before the tracker file runs');
+});
