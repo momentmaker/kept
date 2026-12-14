@@ -96,6 +96,12 @@ again. The system visibly gets smarter ("I'll keep GitHub PRs open for you").
   threads** (opener-linked, ≥ 3 tabs, one window — never a burst, which can't be told
   apart from a crash-bubble restore) settle together after a shorter thread window
   (Balanced 1 d) — one undo, one recall row. Spec: `docs/superpowers/specs/2026-12-12-tab-sprawl-design.md`.
+- **A glance is not a visit** *(2026-12-14)*: a tab counts as visited only after ~3 s in
+  front (`signal.VISIT_MS`), stamped when it leaves the front. Ctrl+Tab cycling,
+  clicking through tabs to check them, and the neighbor shown when a tab closes don't
+  reset its clock or its Recall recency. Found while dogfooding: checking whether tabs
+  were gone reset every clock, so Bold never fired. Time in front only — no in-page
+  interaction signals (privacy line).
 - **Hard "never-touch" list:** unsaved form input, tabs playing audio, mid-flow
   logins/checkouts, pinned tabs, frequently-revisited tabs (now: a longer window,
   not immunity).

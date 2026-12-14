@@ -12,6 +12,12 @@ All notable changes to Kept are documented here. The format follows
   the vim-style Ctrl+J (down) and Ctrl+K (up), as well as the arrow keys. This works in
   the new tab's Recall search and in the recall overlay.
 
+### Changed
+- **A quick glance no longer counts as a visit.** A tab now counts as visited only
+  after about 3 seconds in front. Flicking past tabs with Ctrl+Tab, clicking through
+  them to check what's open, or landing on one when you close its neighbor no longer
+  resets its auto-let-go clock or moves it up in Recall.
+
 ### Fixed
 - **Auto-let-go now works on tabs that were already open when Kept started.** After
   Kept was installed, updated or reloaded, tabs that were already loaded were treated

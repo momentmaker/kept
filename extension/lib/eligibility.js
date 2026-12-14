@@ -38,7 +38,8 @@
 
   // Engagement buys time, not immunity: any engagement signal doubles the window.
   // `activations` is URL-drift-robust (R4); revisits/dwell are the per-URL signal. The
-  // signal counts EVERY foreground (the first view is 1), so "came back" means > 1.
+  // signal counts every visit of at least signal.VISIT_MS (the first is 1), so "came
+  // back" means > 1.
   function windowFor(tab, deps) {
     const sig = deps.signal || {};
     const revisits = (sig.revisits && sig.revisits[tab.url]) || 0;

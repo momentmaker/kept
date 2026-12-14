@@ -128,3 +128,22 @@ test('each injection carries this extension load\'s id so a stranded tracker can
   const file = body.indexOf("'content/dirty-tracker.js'");
   assert.ok(stamp >= 0 && file > stamp, 'the load id is stamped before the tracker file runs');
 });
+
+test('the tab clock is stamped when a tab leaves the front, not when it arrives', () => {
+  assert.doesNotMatch(bg, /stampActivated/);
+  const body = fnBody('setFront');
+  assert.match(body, /tabstate\.leaveFront\([\s\S]*signal\.VISIT_MS/);
+  assert.match(body, /FRONT_KEY/);
+  assert.match(bg, /onActivated\.addListener\([\s\S]{0,200}setFront\(tab\)/);
+});
+
+test('leaving the browser or switching windows ends the front tab\'s stint', () => {
+  const at = bg.indexOf('chrome.windows.onFocusChanged.addListener');
+  const listener = bg.slice(at, at + 400);
+  assert.match(listener, /setFront\(null\)/);
+  assert.match(listener, /setFront\(tab\)/);
+});
+
+test('closing the front tab forgets it, so no ghost record is stamped later', () => {
+  assert.match(fnBody('purgeTab'), /FRONT_KEY/);
+});

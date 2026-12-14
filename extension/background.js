@@ -882,9 +882,17 @@ async function stampCreated(tab) {
   if (tab.url) await noteSeen(tab.url);
 }
 
-const stampActivated = (tab) => (!tab || tab.id == null)
-  ? Promise.resolve()
-  : mutateTabstate((s) => tabstate.recordActivated(s, tab.id, Date.now(), tab.url));
+// The tab in front ({ tabId, since }), or null while the browser is unfocused. A tab's
+// clock is stamped when it LEAVES the front, and only if it stayed signal.VISIT_MS —
+// so a glance never resets it (the front tab itself is never let go meanwhile).
+const FRONT_KEY = 'frontTab';
+async function setFront(tab) {
+  await mutateTabstate(async (s) => {
+    const now = Date.now();
+    tabstate.leaveFront(s, await session.get(FRONT_KEY), now, signal.VISIT_MS);
+    await session.set(FRONT_KEY, (tab && tab.id != null) ? { tabId: tab.id, since: now } : null);
+  });
+}
 
 const stampHost = (tabId, url) => mutateTabstate((s) => tabstate.setHost(s, tabId, url)).then(() => noteSeen(url));
 
@@ -903,7 +911,11 @@ async function writeDirty(tabId, dirty) {
 }
 
 async function purgeTab(tabId) {
-  await mutateTabstate((s) => tabstate.deleteByTabId(s, tabId));
+  await mutateTabstate(async (s) => {
+    tabstate.deleteByTabId(s, tabId);
+    const front = await session.get(FRONT_KEY);
+    if (front && front.tabId === tabId) await session.set(FRONT_KEY, null);
+  });
   await releaseClose(tabId); // a closed tab's auto-close claim is done
 }
 
@@ -1971,7 +1983,7 @@ chrome.notifications.onButtonClicked.addListener((notifId, btnIndex) => {
 // synchronously here so a terminated worker still wakes for them.
 chrome.tabs.onCreated.addListener((tab) => { stampCreated(tab).catch(() => {}); });
 chrome.tabs.onActivated.addListener(({ tabId }) => {
-  chrome.tabs.get(tabId).then(async (tab) => { await applyForeground(tab); await stampActivated(tab); }).catch(() => {});
+  chrome.tabs.get(tabId).then(async (tab) => { await applyForeground(tab); await setFront(tab); }).catch(() => {});
 });
 chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
   if (changeInfo.url && tab && tab.active) applyForeground(tab);
@@ -1982,6 +1994,6 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
 });
 chrome.tabs.onRemoved.addListener((tabId) => { purgeTab(tabId).catch(() => {}); });
 chrome.windows.onFocusChanged.addListener((windowId) => {
-  if (windowId === chrome.windows.WINDOW_ID_NONE) { applyBlur(); return; }
-  chrome.tabs.query({ active: true, windowId }).then(([tab]) => applyForeground(tab)).catch(() => {});
+  if (windowId === chrome.windows.WINDOW_ID_NONE) { applyBlur(); setFront(null).catch(() => {}); return; }
+  chrome.tabs.query({ active: true, windowId }).then(async ([tab]) => { await applyForeground(tab); await setFront(tab); }).catch(() => {});
 });
