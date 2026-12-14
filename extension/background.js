@@ -916,9 +916,39 @@ async function maybeInjectDirty(tab) {
   if (!(await isAutoEnabled())) return;
   const cls = exclusion.classify({ url: tab.url, incognito: tab.incognito }, await getUserBlocklist());
   if (cls.kind !== 'extractable') return;
+  const target = { tabId: tab.id };
   try {
-    await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['content/dirty-tracker.js'] });
+    const load = await trackerLoadId();
+    await chrome.scripting.executeScript({ target, func: (id) => { window.__keptTrackerLoad = id; }, args: [load] });
+    await chrome.scripting.executeScript({ target, files: ['content/dirty-tracker.js'] });
   } catch { /* host not granted / page refused — leave the tab 'unknown' (fail safe) */ }
+}
+
+// Session storage clears on every reload/update, so this id names one extension load and
+// outlives the worker's idle restarts within it.
+// Memoized so the parallel injections below agree on one id.
+const TRACKER_LOAD_KEY = 'trackerLoadId';
+let _trackerLoad = null;
+function trackerLoadId() {
+  _trackerLoad = _trackerLoad || (async () => {
+    const have = await session.get(TRACKER_LOAD_KEY);
+    if (have) return have;
+    const id = crypto.randomUUID();
+    await session.set(TRACKER_LOAD_KEY, id);
+    return id;
+  })();
+  _trackerLoad.catch(() => { _trackerLoad = null; });
+  return _trackerLoad;
+}
+
+// The tracker is normally injected when a page finishes loading. Tabs already loaded
+// when Kept starts (install, update, reload) or when auto-let-go is switched on never
+// fire that event, so without this they stay 'unknown' — and are never let go.
+// In parallel and skipping frozen tabs: an injection into a frozen page waits until it
+// thaws, and must not hold up the rest.
+async function trackOpenTabs() {
+  const tabs = await chrome.tabs.query({ status: 'complete', discarded: false });
+  await Promise.all(tabs.filter((t) => !t.frozen).map((t) => maybeInjectDirty(t)));
 }
 
 // --- auto-let-go enablement (U2) -----------------------------------------
@@ -966,6 +996,7 @@ async function autoEnable() {
   if (!(await hasHostAccess())) return { ok: false, ...(await autoState()) };
   await local.set(AUTO_KEY, true);
   ensureAutoAlarm();
+  trackOpenTabs().catch(logErr);
   return { ok: true, ...(await autoState()) };
 }
 
@@ -1819,7 +1850,7 @@ async function clearStaleCaches() {
   if (stale.length) await chrome.storage.local.remove(stale);
 }
 
-chrome.runtime.onInstalled.addListener(() => { initIndex(); rearmAutoAlarm().catch(() => {}); semanticStartup().catch(logErr); clearStaleCaches().catch(logErr); });
+chrome.runtime.onInstalled.addListener(() => { initIndex(); rearmAutoAlarm().catch(() => {}); trackOpenTabs().catch(logErr); semanticStartup().catch(logErr); clearStaleCaches().catch(logErr); });
 chrome.runtime.onStartup.addListener(() => {
   // Stamp startup so tabs created in the next grace window are flagged as a
   // restored-session burst (U1/R3) and excluded from auto-close.

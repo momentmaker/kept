@@ -12,6 +12,12 @@ All notable changes to Kept are documented here. The format follows
   the vim-style Ctrl+J (down) and Ctrl+K (up), as well as the arrow keys. This works in
   the new tab's Recall search and in the recall overlay.
 
+### Fixed
+- **Auto-let-go now works on tabs that were already open when Kept started.** After
+  Kept was installed, updated or reloaded, tabs that were already loaded were treated
+  as possibly holding unsaved typing and never let go, until you reloaded them. Kept
+  now checks them as soon as it starts, and again when you switch auto-let-go on.
+
 ## [2.1.0] — 2026-12-13
 
 ### Changed
