@@ -134,3 +134,9 @@ test('I3: an unloaded tab whose address was marked dirty before the restart stay
   assert.equal(eligibility.classify({ ...TAB, status: 'unloaded' }, D({ rec, dirtyMarked })), 'keep');
   assert.equal(eligibility.classify({ ...TAB, discarded: true }, D({ rec, dirtyMarked })), 'keep');
 });
+
+test('a record with no clock yet is kept, never judged stale from time zero', () => {
+  const s = tabstate.emptyState();
+  tabstate.setDirty(s, 1, false);
+  assert.equal(eligibility.classify(TAB, D({ rec: s[1] })), 'keep');
+});

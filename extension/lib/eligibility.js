@@ -53,9 +53,11 @@
     if (!deps.rec) return 'keep';   // never observed at all → fail safe
     // Last touch = the tab's own clock OR the durable per-URL view time, whichever is
     // newer: window focus updates only the latter (no tab switch fires).
+    const own = deps.tabstate.refTime(deps.rec);
+    if (own == null) return 'keep';   // no clock yet → fail safe, never stale from time zero
     const sig = deps.signal || {};
     const viewed = (sig.lastActiveAt && sig.lastActiveAt[tab.url]) || 0;
-    const ref = Math.max(deps.tabstate.refTime(deps.rec) || 0, viewed);
+    const ref = Math.max(own, viewed);
     if ((deps.now - ref) <= windowFor(tab, deps)) return 'keep';
     return 'zombie';
   }

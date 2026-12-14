@@ -118,13 +118,24 @@
 
   // Open tabs the worker never saw created (asleep through a restore) get a record now,
   // restored from firstSeen when possible, else fresh — never instantly stale.
+  // A record holding only a dirty report (no clock yet) is adopted too, keeping what it has.
   function adopt(state, openTabs, now, ctx) {
     let n = 0;
     for (const tab of openTabs || []) {
-      if (tab.id == null || state[tab.id]) continue;
+      const had = tab.id == null ? null : state[tab.id];
+      if (tab.id == null || (had && had.createdAt != null)) continue;
       const rec = blank(now, { host: tab.url });
       rec.burst = 'restore';
-      state[tab.id] = restoreFrom(rec, tab.url, ctx);
+      restoreFrom(rec, tab.url, ctx);
+      if (had) {
+        rec.dirty = had.dirty;
+        if (had.lastActivatedAt != null) {
+          rec.lastActivatedAt = had.lastActivatedAt;
+          rec.activations = had.activations;
+          rec.burst = false;
+        }
+      }
+      state[tab.id] = rec;
       n += 1;
     }
     return n;
@@ -136,8 +147,9 @@
     return state;
   }
 
+  // A report can arrive before the tab has a clock; adopt() gives it one later.
   function setDirty(state, tabId, value) {
-    const t = state[tabId] || (state[tabId] = blank(0, {}));
+    const t = state[tabId] || (state[tabId] = blank(null, {}));
     t.dirty = value;
     return state;
   }
