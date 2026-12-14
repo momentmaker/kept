@@ -144,7 +144,7 @@
     s.append(b, document.createTextNode(' ' + label));
     return s;
   };
-  foot.append(hint('↑↓', 'navigate'), hint('↵', 'open'), hint('esc', 'close'));
+  foot.append(hint('↑↓ · ctrl j/k', 'navigate'), hint('↵', 'open'), hint('esc', 'close'));
 
   panel.append(head, input, list, state, foot);
   shadow.append(style, backdrop, panel);
