@@ -7,6 +7,8 @@ All notable changes to Kept are documented here. The format follows
 
 ## [Unreleased]
 
+## [2.3.0] — 2026-12-16
+
 ### Changed
 - **Pages open in the new tab you're on.** Opening a page from the new tab (Recall,
   Snooze, Pick up where you left off, Bookmarks, RSS headlines) now replaces the
@@ -208,7 +210,8 @@ First public release — submitted to the Chrome Web Store.
   when you turn on content indexing or add a panel source — never by default.
 - No remote code; the extension is unminified vanilla JS bundled in the package.
 
-[Unreleased]: https://github.com/momentmaker/kept/compare/v2.2.0...HEAD
+[Unreleased]: https://github.com/momentmaker/kept/compare/v2.3.0...HEAD
+[2.3.0]: https://github.com/momentmaker/kept/releases/tag/v2.3.0
 [2.2.0]: https://github.com/momentmaker/kept/releases/tag/v2.2.0
 [2.1.0]: https://github.com/momentmaker/kept/releases/tag/v2.1.0
 [2.0.0]: https://github.com/momentmaker/kept/releases/tag/v2.0.0

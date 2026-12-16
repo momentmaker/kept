@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Kept — a calm new tab that tidies itself",
   "short_name": "Kept",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "Tabs you stop using tidy themselves away. Find any page again by what was on it. Snooze and feeds, calm and 100% local.",
   "permissions": ["tabs", "activeTab", "scripting", "storage", "unlimitedStorage", "notifications", "alarms", "offscreen", "topSites", "favicon"],
   "optional_permissions": ["bookmarks"],
