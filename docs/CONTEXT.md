@@ -96,6 +96,12 @@ again. The system visibly gets smarter ("I'll keep GitHub PRs open for you").
   threads** (opener-linked, ≥ 3 tabs, one window — never a burst, which can't be told
   apart from a crash-bubble restore) settle together after a shorter thread window
   (Balanced 1 d) — one undo, one recall row. Spec: `docs/superpowers/specs/2026-12-12-tab-sprawl-design.md`.
+- **The board is a launcher: pages open in place** *(2026-12-16)*: anything opened from
+  the new tab takes that tab (`lib/opentarget.js`); an already-open page is switched to
+  and an empty board tab closes (like the browser's own "Switch to this tab"). Cmd/Ctrl
+  +click, `O` and `F` open behind the board instead (Vimium: lowercase here, uppercase
+  new tab). The popup and overlay keep opening new tabs — they sit on a page in use. The
+  worker honors `where` only from the board page itself.
 - **A glance is not a visit** *(2026-12-14)*: a tab counts as visited only after ~3 s in
   front (`signal.VISIT_MS`), stamped when it leaves the front. Ctrl+Tab cycling,
   clicking through tabs to check them, and the neighbor shown when a tab closes don't

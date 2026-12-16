@@ -37,11 +37,11 @@
   // Paging uses ]/[ (vim-idiomatic next/prev) — NOT n/p, since p is already 'protect'.
   const MAP = {
     j: 'down', k: 'up',
-    o: 'open', Enter: 'open', r: 'restoreSet',
+    o: 'open', Enter: 'open', O: 'openNew', r: 'restoreSet',
     d: 'forget', u: 'undo', p: 'protect',
     ']': 'pageNext', '[': 'pagePrev',
     '/': 'search', g: 'g', G: 'bottom',
-    e: 'edit', f: 'hints', ',': 'settings', '?': 'help', Escape: 'escape',
+    e: 'edit', f: 'hints', F: 'hintsNew', ',': 'settings', '?': 'help', Escape: 'escape',
   };
 
   function intent(key, ctx) {

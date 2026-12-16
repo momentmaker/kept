@@ -43,9 +43,10 @@ importScripts(
   'lib/digest.js',
   'lib/snooze.js',
   'lib/blocklist.js',
+  'lib/opentarget.js',
 );
 
-const { legacyNames, boardclean, store, vectorstore, embed, modelasset, search, capture, cluster, exclusion, signal, signalstore, tabstate, threads, bookmarks, eligibility, protection, eagerness, digest, snooze, privacy, titles, recallrank, recallmerge, recallquery, proactive, recallpage, rationale } = self.kept;
+const { legacyNames, boardclean, store, vectorstore, embed, modelasset, search, capture, cluster, exclusion, signal, signalstore, tabstate, threads, bookmarks, eligibility, protection, eagerness, digest, snooze, privacy, titles, recallrank, recallmerge, recallquery, proactive, recallpage, rationale, opentarget } = self.kept;
 
 const logErr = (e) => console.error('[kept]', e);
 
@@ -1539,10 +1540,10 @@ async function bookmarksOverview() {
   return { granted: true, top: o.top.map(pick), dead: o.dead.map(pick) };
 }
 
-async function openBookmark(url) {
+async function openBookmark(url, opts = {}) {
   const list = await bookmarkList();
   if (!url || !list.some((b) => b.url === url)) return { ok: false };
-  await reopenUrl(url, await chrome.tabs.query({}).catch(() => []));
+  await reopenUrl(url, await chrome.tabs.query({}).catch(() => []), opts);
   return { ok: true };
 }
 
@@ -1665,41 +1666,57 @@ async function getRecallResults(q, opts = {}) {
 // Jump to an already-open tab (the one-box kind:'open' action). Resolve the
 // caller-supplied tabId against the SW's OWN live enumeration before acting
 // (Pattern 15) — never hand a message-body id straight to chrome.tabs.update.
-async function focusTab(tabId) {
+async function focusTab(tabId, opts = {}) {
   const tabs = await chrome.tabs.query({}).catch(() => []);
   const t = tabs.find((x) => x.id === tabId);
   if (!t) return { ok: false };
-  await chrome.tabs.update(tabId, { active: true });
-  if (t.windowId != null) await chrome.windows.update(t.windowId, { focused: true }).catch(() => {});
+  await applyPlacement(opentarget.place({ where: opts.where, hereTabId: opts.hereTabId, existing: { id: t.id, windowId: t.windowId }, fresh: opts.fresh }));
   return { ok: true };
+}
+
+// Carry out a placement from lib/opentarget.js for `url`.
+async function applyPlacement(step, url) {
+  if (step.action === 'focus') {
+    await chrome.tabs.update(step.tabId, { active: true });
+    if (step.windowId != null) await chrome.windows.update(step.windowId, { focused: true }).catch(() => {});
+    if (step.closeTabId != null) await chrome.tabs.remove(step.closeTabId).catch(() => {});
+    return { focused: true };
+  }
+  if (step.action === 'navigate') { await chrome.tabs.update(step.tabId, { url }); return { navigated: true }; }
+  if (step.action === 'create') { await chrome.tabs.create({ url, active: step.active }); return { created: true }; }
+  return { focused: false };
+}
+
+// Only the board page may ask to open a page in its own tab. `where` from anywhere else
+// (the popup, the overlay on a page you're using) is ignored, so those keep opening new tabs.
+const BOARD_URL = chrome.runtime.getURL('newtab/newtab.html');
+function openOptsOf(msg, sender) {
+  const fromBoard = !!(sender && sender.tab && typeof sender.url === 'string' && sender.url.startsWith(BOARD_URL));
+  if (!fromBoard) return {};
+  return { where: opentarget.whereOf(msg.where), hereTabId: sender.tab.id, fresh: msg.fresh === true };
 }
 
 // Shared reopen+dedup core (slice 4 / R8): focus an already-open tab whose URL
 // matches by origin+path (stored URLs are query-stripped, so an exact compare
 // would miss and spawn a duplicate), else create it. Web-scheme only. No record
 // side effects — callers needing touch/snooze-clear/protect do those separately.
+// `opts.where`/`hereTabId`/`fresh` come from openOptsOf (board requests). A background
+// reopen (auto-snooze-return) must not yank focus to an already-open match — the
+// snooze is simply satisfied.
 async function reopenUrl(url, openTabs, opts = {}) {
   if (!exclusion.isWebUrl(url)) return { skipped: true };
   const target = cluster.originPathKey(url);
   const open = openTabs.find((t) => t.url && cluster.originPathKey(t.url) === target);
-  if (open) {
-    // A background reopen (auto-snooze-return) must not yank focus to an
-    // already-open match — the snooze is simply satisfied.
-    if (!opts.background) {
-      await chrome.tabs.update(open.id, { active: true });
-      if (open.windowId != null) await chrome.windows.update(open.windowId, { focused: true });
-    }
-    return { focused: !opts.background };
-  }
-  await chrome.tabs.create({ url, active: !opts.background });
-  return { created: true };
+  const where = opts.background ? 'background' : opts.where;
+  const existing = open ? { id: open.id, windowId: open.windowId } : null;
+  return applyPlacement(opentarget.place({ where, hereTabId: opts.hereTabId, existing, fresh: opts.fresh }), url);
 }
 
 // Restore the working set (slice 4 / F2, R8/R10/R11). User-triggered ONLY — no
 // alarm/startup path. cluster.restorePlan opens only URLs the record stored
 // (intersect against siblings — a replaying popup can't open arbitrary URLs),
 // web-scheme only, deduped; reopenUrl then dedups against currently-open tabs.
-async function restoreSet(recordId, urls) {
+async function restoreSet(recordId, urls, opts = {}) {
   // Scrub any just-expired forgets first — the deferred scrub otherwise only runs
   // on a cold initIndex, so a warm-session forget could still be reopened here.
   await sweepPendingForget(Date.now());
@@ -1708,9 +1725,9 @@ async function restoreSet(recordId, urls) {
   const plan = cluster.restorePlan(rec.siblings, urls, exclusion.isWebUrl);
   const openTabs = await chrome.tabs.query({});
   let opened = 0;
-  for (const u of plan) {
-    const res = await reopenUrl(u, openTabs).catch((e) => { logErr(e); return null; });
-    if (res && res.created) opened += 1;
+  for (let i = 0; i < plan.length; i++) {
+    const res = await reopenUrl(plan[i], openTabs, { ...opts, where: opentarget.groupWhere(opts.where, i) }).catch((e) => { logErr(e); return null; });
+    if (res && (res.created || res.navigated)) opened += 1;
   }
   return { ok: true, opened };
 }
@@ -1733,24 +1750,28 @@ async function resumeList() {
   return { items };
 }
 
-async function restoreThread(recordId) {
+async function restoreThread(recordId, opts = {}) {
   await sweepPendingForget(Date.now());
   const rec = await store.get(recordId);
   if (!rec) return { ok: false };
-  if (!rec.threadId) { await reopenRecord(recordId); return { ok: true, opened: 1 }; }
+  if (!rec.threadId) { await reopenRecord(recordId, opts); return { ok: true, opened: 1 }; }
   const ids = (await store.listMetaRecent()).filter((m) => m.threadId === rec.threadId).map((m) => m.id);
   const recs = (await Promise.all(ids.map((id) => store.get(id)))).filter(Boolean);
   const openTabs = await chrome.tabs.query({}).catch(() => []);
   const urls = threads.restoreUrls(recs, openTabs.map((t) => t.url)).filter((u) => exclusion.isWebUrl(u));
-  for (let i = 0; i < urls.length; i++) await chrome.tabs.create({ url: urls[i], active: i === 0 });
+  for (let i = 0; i < urls.length; i++) {
+    const where = opentarget.groupWhere(opts.where, i);
+    if (where === undefined) { await chrome.tabs.create({ url: urls[i], active: i === 0 }); continue; }
+    await applyPlacement(opentarget.place({ where, hereTabId: opts.hereTabId, existing: null }), urls[i]);
+  }
   for (const r of recs) await store.touch(r.id);
   return { ok: true, opened: urls.length };
 }
 
-async function reopenRecord(recordId) {
+async function reopenRecord(recordId, opts = {}) {
   const rec = await store.get(recordId);
   if (!rec || !exclusion.isWebUrl(rec.url)) return; // reopen guard: web schemes only
-  await reopenUrl(rec.url, await chrome.tabs.query({}));
+  await reopenUrl(rec.url, await chrome.tabs.query({}), opts);
   await store.touch(recordId);
   // Reopening a snoozed/back-now record ends the snooze — it's a normal tab now.
   if (rec.snoozeState) {
@@ -1911,14 +1932,14 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   const respond = (p) => { p.then(sendResponse).catch((e) => sendResponse({ error: String(e) })); return true; };
   if (msg.type === 'list-recent') return respond(listRecent(msg.limit || 15));
   if (msg.type === 'recall-search') return respond(getRecallResults(msg.q, { oneBox: !!msg.oneBox, page: msg.page, pageSize: msg.pageSize }));
-  if (msg.type === 'recall-open' && msg.recordId) return respond(reopenRecord(msg.recordId).then(() => ({ ok: true })));
-  if (msg.type === 'focus-tab' && msg.tabId != null) return respond(focusTab(msg.tabId));
-  if (msg.type === 'restore-set' && msg.recordId) return respond(restoreSet(msg.recordId, msg.urls));
-  if (msg.type === 'restore-thread' && msg.recordId) return respond(restoreThread(msg.recordId));
+  if (msg.type === 'recall-open' && msg.recordId) return respond(reopenRecord(msg.recordId, openOptsOf(msg, sender)).then(() => ({ ok: true })));
+  if (msg.type === 'focus-tab' && msg.tabId != null) return respond(focusTab(msg.tabId, openOptsOf(msg, sender)));
+  if (msg.type === 'restore-set' && msg.recordId) return respond(restoreSet(msg.recordId, msg.urls, openOptsOf(msg, sender)));
+  if (msg.type === 'restore-thread' && msg.recordId) return respond(restoreThread(msg.recordId, openOptsOf(msg, sender)));
   if (msg.type === 'resume-list') return respond(resumeList());
   if (msg.type === 'backup-restored') return respond(afterRestore());
   if (msg.type === 'bookmarks-overview') return respond(bookmarksOverview());
-  if (msg.type === 'open-bookmark' && msg.url) return respond(openBookmark(msg.url));
+  if (msg.type === 'open-bookmark' && msg.url) return respond(openBookmark(msg.url, openOptsOf(msg, sender)));
   if (msg.type === 'bookmarks-let-go' && Array.isArray(msg.ids)) return respond(letGoBookmarks(msg.ids));
   if (msg.type === 'bookmarks-undo' && Array.isArray(msg.moves)) return respond(undoBookmarks(msg.moves));
   if (msg.type === 'whats-indexed') return respond(whatsIndexed());

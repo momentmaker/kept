@@ -65,7 +65,9 @@
   // that isn't a well-formed intent envelope (the live source check is the caller's).
   function parseIntent(msg) {
     if (!isEnvelope(msg) || msg.kind !== 'intent') return null;
-    if (msg.intent === 'open' && Number.isInteger(msg.index)) return { intent: 'open', index: msg.index };
+    if (msg.intent === 'open' && Number.isInteger(msg.index)) {
+      return msg.bg === true ? { intent: 'open', index: msg.index, bg: true } : { intent: 'open', index: msg.index };
+    }
     return null;
   }
 

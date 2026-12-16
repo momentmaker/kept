@@ -481,13 +481,13 @@
     ['j / k', 'Move the recall cursor'],
     ['] / [  ·  → / ←', 'Next / previous page'],
     ['g g / G', 'Jump to first / last page'],
-    ['o / Enter', 'Open the cursored page'],
+    ['o / Enter  ·  O', 'Open the cursored page here · in a new tab'],
     ['r', 'Bring back the set (its companion tabs)'],
     ['d / u', 'Delete (forget) / undo'],
     ['p', 'Never-touch this site'],
     ['/', 'Jump to recall search'],
     ['↓ / ↑  ·  Ctrl+J / K', 'Move through search results'],
-    ['f', 'Hint every link — type a label to open'],
+    ['f  ·  F', 'Hint every link — open here · in a new tab'],
     ['e', 'Toggle edit mode'],
     [',', 'Open settings'],
     ['?', 'This cheatsheet'],
@@ -2117,12 +2117,23 @@
     kbdCursor = boardkeys.reanchor(kbdCursor, here, rows.length);
     if (here < 0 && kbdCursor >= 0) paintCursor(rows);   // the cursor's row left → highlight the row that took its place
   }
-  const clickIn = (row, sel) => { const b = row && row.querySelector(sel); if (b) b.click(); };
+  // A page opened from the board takes this tab (the board is a launcher); Cmd/Ctrl+click
+  // asks for a new tab behind it instead. `fresh`: nothing to go Back to, so switching to an
+  // already-open page may close this tab. The worker honors these only from the board.
+  const openOpts = (e) => ({ where: (e && (e.metaKey || e.ctrlKey)) ? 'background' : 'here', fresh: history.length <= 1 });
+
+  // O and F click with Ctrl+Cmd held, which every open handler reads as "a new tab".
+  const clickTarget = (el, newTab) => {
+    if (!newTab) { el.click(); return; }
+    el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true, metaKey: true }));
+  };
+  const clickIn = (row, sel, newTab) => { const b = row && row.querySelector(sel); if (b) clickTarget(b, newTab); };
 
   // f-hints (U9): label every host-rendered clickable, type a label to open it. Targets
   // are host DOM only (recall titles + top-sites) — sandboxed RSS iframes are a
   // separate origin we can't badge into (pattern 16; noted in the U10 cheatsheet).
   let hintsActive = false;
+  let hintNewTab = false;   // F: the chosen hint opens in a new tab
   let hintBuf = '';
   let hintLabels = [];
   let hintTargets = [];
@@ -2130,8 +2141,9 @@
   const hintTargetEls = () => [...document.querySelectorAll('.recent-item[data-id] .title.clickable, .topsite, .shelf-more, .shelf-older, .shelf-page')]
     .filter((el) => el.offsetParent !== null);
 
-  function enterHints() {
+  function enterHints(newTab) {
     if (hintsActive) return;
+    hintNewTab = !!newTab;
     const targets = hintTargetEls();
     if (!targets.length) return;   // nothing to label — stay quiet
     clearKbdCursor();
@@ -2177,7 +2189,7 @@
     if (m.index !== undefined) {
       const target = hintTargets[m.index];
       exitHints();
-      if (target) target.click();
+      if (target) clickTarget(target, hintNewTab);
     } else if (m.noMatch) {
       exitHints();   // a typo cancels — calm, predictable
     } else {
@@ -2274,6 +2286,7 @@
         } else pendingG = true;
         break;
       case 'open': e.preventDefault(); clickIn(cursorRow(), '.title.clickable'); reanchorCursor(); break;
+      case 'openNew': e.preventDefault(); clickIn(cursorRow(), '.title.clickable', true); reanchorCursor(); break;
       case 'restoreSet': e.preventDefault(); clickIn(cursorRow(), '.set-restore'); break;
       case 'forget': {
         const r = cursorRow();
@@ -2297,6 +2310,7 @@
       }
       case 'edit': e.preventDefault(); editBtn.click(); break;
       case 'hints': e.preventDefault(); enterHints(); break;       // U9
+      case 'hintsNew': e.preventDefault(); enterHints(true); break;
       case 'settings': e.preventDefault(); openSettings(); break;
       case 'help': e.preventDefault(); openCheatsheet(); break;    // U10
       case 'escape':
@@ -2342,10 +2356,10 @@
       const body = ctx.body;
       const cssEsc = (s) => ((window.CSS && CSS.escape) ? CSS.escape(String(s)) : String(s));
       const handlers = {
-        thread: (id) => send('restore-thread', { recordId: id }),
-        bookmark: (url) => send('open-bookmark', { url }),
-        open: (id) => {
-          send('recall-open', { recordId: id });
+        thread: (id, ev) => send('restore-thread', { recordId: id, ...openOpts(ev) }),
+        bookmark: (url, ev) => send('open-bookmark', { url, ...openOpts(ev) }),
+        open: (id, ev) => {
+          send('recall-open', { recordId: id, ...openOpts(ev) });
           // Opening a page dismisses its row from the shelf — it's a live tab now,
           // not a let-go page. It stays in the searchable archive (and the recent
           // shelf omits currently-open pages), so it won't reappear until it's let
@@ -2356,7 +2370,7 @@
         },
         // One-box (Recall v2): a kind:'open' row jumps to the live tab rather than
         // restoring an archived copy. The SW validates the tabId against live state.
-        jump: (tabId) => { send('focus-tab', { tabId: Number(tabId) }); },
+        jump: (tabId, ev) => { send('focus-tab', { tabId: Number(tabId), ...openOpts(ev) }); },
       };
       let destroyed = false;   // armed by the teardown so late SW replies can't write into a torn-down panel
       const undoTimers = new Set();   // pending forget-undo timers, cleared on teardown so none outlive the mount
@@ -2508,10 +2522,10 @@
           restore.title = `Bring back the ${n} tab${n === 1 ? '' : 's'} this was open with`;
           restore.setAttribute('aria-label', `Bring back the ${n} tab${n === 1 ? '' : 's'} this page was open with`);
           let restoreInflight = false;   // ignore a double-press / double-click until the round-trip settles
-          restore.addEventListener('click', () => {
+          restore.addEventListener('click', (ev) => {
             if (restoreInflight) return;
             restoreInflight = true;
-            send('restore-set', { recordId: it.id, urls }).then(() => { if (!destroyed) restoreInflight = false; }).catch(() => { restoreInflight = false; });
+            send('restore-set', { recordId: it.id, urls, ...openOpts(ev) }).then(() => { if (!destroyed) restoreInflight = false; }).catch(() => { restoreInflight = false; });
           });
           // Inline on the meta line so a set-bearing row keeps the same height as every
           // other row (a stacked chip reserved a line even at opacity:0, breaking the rhythm).
@@ -2898,7 +2912,7 @@
       const panel = ctx.mountSandbox(ctx.body, (intent) => {
         if (intent.intent !== 'open') return;
         const url = channel.resolveOpen(intent.index, links);
-        if (url && isHttpUrl(url)) chrome.tabs.create({ url }); // belt-and-suspenders (links[] is already http(s)-only)
+        if (url && isHttpUrl(url)) intent.bg ? chrome.tabs.create({ url, active: false }) : location.assign(url); // belt-and-suspenders (links[] is already http(s)-only)
       });
 
       const show = (items, note) => {
@@ -2969,6 +2983,10 @@
           const a = document.createElement('a');
           a.className = 'topsite';
           a.href = s.url;
+          // A plain click follows the link in this tab; Cmd/Ctrl (or O/F) opens it behind the board.
+          a.addEventListener('click', (e) => {
+            if (openOpts(e).where === 'background') { e.preventDefault(); chrome.tabs.create({ url: a.href, active: false }); }
+          });
           const ico = document.createElement('img');
           ico.className = 'topsite-ico';
           ico.alt = '';
@@ -3026,7 +3044,7 @@
         const a = document.createElement('a');
         a.className = 'topsite bm-row';
         a.href = b.url;
-        a.addEventListener('click', (e) => { e.preventDefault(); send('open-bookmark', { url: b.url }); });
+        a.addEventListener('click', (e) => { e.preventDefault(); send('open-bookmark', { url: b.url, ...openOpts(e) }); });
         const ico = document.createElement('img');
         ico.className = 'topsite-ico'; ico.alt = ''; ico.src = faviconUrl(b.url);
         ico.addEventListener('error', () => ico.remove());
@@ -3184,10 +3202,10 @@
         opts = opts || {};
         const r = (it.faviconUrl || !it.url) ? it : Object.assign({}, it, { faviconUrl: faviconUrl(it.url) });
         let openInflight = false;
-        const handlers = { open: (id) => {
+        const handlers = { open: (id, ev) => {
           if (openInflight) return;
           openInflight = true;
-          send('recall-open', { recordId: id }).then(() => { openInflight = false; if (alive && ctx.remount) ctx.remount(); }).catch(() => { openInflight = false; });
+          send('recall-open', { recordId: id, ...openOpts(ev) }).then(() => { openInflight = false; if (alive && ctx.remount) ctx.remount(); }).catch(() => { openInflight = false; });
         } };
         const li = SR.toDom(SR.itemRow(r, opts.wake ? [returnLabel(it)] : [], T, { action: 'open' }), document, handlers);
         const fav = li.querySelector('.fav');
@@ -3369,7 +3387,7 @@
         for (const it of items) {
           const r = Object.assign({}, it, { faviconUrl: faviconUrl(it.url) });
           const tags = [`${it.size} page${it.size === 1 ? '' : 's'}`, T.timeAgo ? T.timeAgo(it.newest) : ''];
-          const handlers = { thread: () => send('restore-thread', { recordId: it.id }) };
+          const handlers = { thread: (_id, ev) => send('restore-thread', { recordId: it.id, ...openOpts(ev) }) };
           ul.appendChild(SR.toDom(SR.itemRow(r, tags, T, { action: 'thread', id: it.id }), document, handlers));
         }
         body.appendChild(ul);

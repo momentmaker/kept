@@ -97,3 +97,10 @@ test('themeEnvelope rejects an unknown/garbled mode (the host never posts it)', 
     assert.equal(ch.themeEnvelope(bad), null, `${bad} should not build an envelope`);
   }
 });
+
+test('parseIntent carries a new-tab request (Cmd/Ctrl+click) only as a strict boolean', () => {
+  const base = { kept: 'panel', v: 1, kind: 'intent', intent: 'open', index: 2 };
+  assert.deepEqual(ch.parseIntent(Object.assign({ bg: true }, base)), { intent: 'open', index: 2, bg: true });
+  assert.deepEqual(ch.parseIntent(Object.assign({ bg: 'yes' }, base)), { intent: 'open', index: 2 });
+  assert.deepEqual(ch.parseIntent(Object.assign({ bg: false }, base)), { intent: 'open', index: 2 });
+});

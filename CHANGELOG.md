@@ -7,6 +7,19 @@ All notable changes to Kept are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+- **Pages open in the new tab you're on.** Opening a page from the new tab (Recall,
+  Snooze, Pick up where you left off, Bookmarks, RSS headlines) now replaces the
+  board in that tab, like top sites already did; Back brings the board back. A page
+  that's already open is switched to instead, and an empty new tab you switched away
+  from closes. Cmd/Ctrl+click opens a page in a new tab behind the board, so you can
+  open several and stay. The toolbar popup and the Ctrl+Shift+K overlay still open
+  new tabs, since they sit on a page you're using.
+
+### Added
+- **`O` and `F` open in a new tab.** On the new tab, `o`/Enter and `f` hints open here;
+  `O` and `F` do the same into a new tab behind the board, as in Vimium.
+
 ## [2.2.0] — 2026-12-14
 
 ### Added

@@ -74,7 +74,7 @@
     if (node.attrs) for (const k of Object.keys(node.attrs)) e.setAttribute(k, node.attrs[k]);
     if (typeof node.text === 'string') e.textContent = node.text;
     if (node.click && handlers && typeof handlers[node.click.action] === 'function') {
-      e.addEventListener('click', () => handlers[node.click.action](node.click.id));
+      e.addEventListener('click', (ev) => handlers[node.click.action](node.click.id, ev));
     }
     for (const child of (node.children || [])) e.appendChild(toDom(child, document, handlers));
     return e;

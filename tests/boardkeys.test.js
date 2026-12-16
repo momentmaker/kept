@@ -117,3 +117,14 @@ test('searchStep ignores Cmd+J/K (browser shortcuts on macOS)', () => {
   assert.equal(bk.searchStep(key('j', { metaKey: true })), 0);
   assert.equal(bk.searchStep(key('k', { metaKey: true })), 0);
 });
+
+// Vimium's convention: lowercase opens here, uppercase opens in a new tab.
+test('O opens the cursored page in a new tab; F hints into a new tab', () => {
+  assert.equal(bk.intent('O', {}), 'openNew');
+  assert.equal(bk.intent('F', {}), 'hintsNew');
+});
+
+test('O and F type literally in a focused field', () => {
+  assert.equal(bk.intent('O', { fieldFocused: true }), 'none');
+  assert.equal(bk.intent('F', { fieldFocused: true }), 'none');
+});
