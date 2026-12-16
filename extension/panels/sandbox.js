@@ -23,11 +23,11 @@
   const THEME_MODES = ['light', 'dark', 'star'];   // re-validate inbound theme (defense in depth); mirrors lib/theme.js + lib/channel.js — keep in sync
   const root = document.getElementById('root');
 
-  function postIntent(intent, index) {
+  function postIntent(intent, index, bg) {
     // Null-origin sandbox → the parent's origin is "null", so targetOrigin must be
     // '*'. We carry no secret outbound (just an intent index the host re-validates),
     // and the host validates event.source before acting, so '*' is safe here.
-    window.parent.postMessage({ kept: PROTO, v: VERSION, kind: 'intent', intent, index }, '*');
+    window.parent.postMessage({ kept: PROTO, v: VERSION, kind: 'intent', intent, index, bg }, '*');
   }
 
   function fillLine(el, line) {
@@ -46,7 +46,7 @@
       b.type = 'button';
       b.className = 'line';
       fillLine(b, line);
-      b.addEventListener('click', () => postIntent('open', line.open));
+      b.addEventListener('click', (ev) => postIntent('open', line.open, !!(ev.metaKey || ev.ctrlKey)));   // Cmd/Ctrl: a new tab behind the board
       return b;
     }
     const li = document.createElement('li');

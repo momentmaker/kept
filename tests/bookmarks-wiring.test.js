@@ -45,7 +45,7 @@ const nt = read('extension/newtab/newtab.js');
 
 test('the board renders bookmark rows and opens them through the SW', () => {
   assert.match(nt, /it\.kind === 'bookmark'/);
-  assert.match(nt, /bookmark: \(url\) => send\('open-bookmark', \{ url \}\)/);
+  assert.match(nt, /bookmark: \(url, ev\) => send\('open-bookmark', \{ url, \.\.\.openOpts\(ev\) \}\)/);
 });
 
 test('the Bookmarks panel asks for the optional permission in-gesture and shows a grant affordance without it (Review Focus 3)', () => {

@@ -13,7 +13,7 @@ test('resume: SW lists recent threads; the panel restores a thread; new installs
   assert.match(bg, /msg\.type === 'resume-list'/);
   assert.match(bg, /threads\.recent\(/);
   assert.match(nt, /registerPanelType\('resume', \{/);
-  assert.match(nt, /send\('restore-thread', \{ recordId: it\.id \}\)/);
+  assert.match(nt, /send\('restore-thread', \{ recordId: it\.id, \.\.\.openOpts\(ev\) \}\)/);
   assert.match(bg, /\{ id: 'resume-1', type: 'resume', col: 2 \}/);
 });
 

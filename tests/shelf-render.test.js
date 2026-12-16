@@ -127,3 +127,12 @@ test('titleOf and hostOf fall back gracefully and use injected helpers when pres
   assert.equal(sr.titleOf({ title: 'hi' }, T), 'HI');
   assert.equal(sr.hostOf({ host: 'x.test' }, T), 'Friendly');
 });
+
+test('toDom hands the click event to the handler, so a modified click can open a new tab', () => {
+  let got = null;
+  const row = sr.itemRow({ id: 'rec-7', title: 'A', host: 'e.test' }, [], null, { action: 'open', id: 'rec-7' });
+  const node = sr.toDom(row, fakeDoc(), { open: (id, ev) => { got = { id, ev }; } });
+  const click = { metaKey: true };
+  node.children[0].listeners.click[0](click);
+  assert.deepEqual(got, { id: 'rec-7', ev: click });
+});
