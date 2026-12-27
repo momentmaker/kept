@@ -7,6 +7,12 @@ All notable changes to Kept are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- **A page you reopen now stays out of the Recall list.** It used to come back as soon
+  as you followed a link on it or closed its tab, often at the top. Now it returns only
+  when it's let go again. This also covers threads, sets brought back with ⊕, the toolbar
+  popup and Pick up where you left off. Search still finds every page.
+
 ## [2.3.0] — 2026-12-16
 
 ### Changed

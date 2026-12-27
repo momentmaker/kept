@@ -55,3 +55,26 @@ test('empty archive is safe', () => {
   assert.equal(r.total, 0);
   assert.equal(r.hasMore, false);
 });
+
+// --- stillLetGo: what belongs in the list you browse ---------------------------
+
+const M = (id, timestamp, lastAccessed, threadId = null) => ({ id, timestamp, lastAccessed, threadId });
+const ids = (items) => items.map((m) => m.id);
+
+test('a page reopened since it was let go leaves the list', () => {
+  assert.deepEqual(ids(rp.stillLetGo([M('reopened', 100, 250), M('waiting', 100, 100)])), ['waiting']);
+});
+
+test('a page with no recorded reopen time stays in the list', () => {
+  assert.deepEqual(ids(rp.stillLetGo([M('old', 100, undefined)])), ['old']);
+});
+
+test('a settled thread stays whole while any of its pages is still let go', () => {
+  const items = [M('a', 100, 250, 't1'), M('b', 100, 100, 't1')];
+  assert.deepEqual(ids(rp.stillLetGo(items)), ['a', 'b']);
+});
+
+test('a settled thread leaves once every page in it was reopened', () => {
+  const items = [M('a', 100, 250, 't1'), M('b', 100, 260, 't1'), M('c', 100, 100, 't2')];
+  assert.deepEqual(ids(rp.stillLetGo(items)), ['c']);
+});

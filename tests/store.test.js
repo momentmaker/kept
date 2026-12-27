@@ -159,6 +159,13 @@ test('listMetaRecent returns lightweight, reverse-chronological projections (no 
   assert.equal(metas[2].snoozeState, null);                  // absent snoozeState → null
 });
 
+test('listMetaRecent carries when a page was last reopened', async () => {
+  await store.put(rec({ id: 'a', timestamp: 100 }));
+  await store.touch('a', 250);
+  const [meta] = await store.listMetaRecent();
+  assert.equal(meta.lastAccessed, 250);
+});
+
 // --- v3: the per-URL signal store -------------------------------------------
 
 // A real v2 database, built the way v2 shipped — so the v3 upgrade runs over it.

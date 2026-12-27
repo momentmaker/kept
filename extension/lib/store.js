@@ -206,10 +206,10 @@
     return Number.isFinite(limit) ? all.slice(0, limit) : all;
   }
 
-  // Lightweight recency-ordered projection for the recall panel pager: id + url +
-  // timestamp + snoozeState only. A cursor keeps just one record in memory at a time
-  // (getAll() would hold every ~200 KB body at once); each body is deserialised
-  // transiently into cur.value, then projected out and discarded. Newest-first.
+  // Lightweight recency-ordered projection for the recall panel pager: ids, address,
+  // times and snooze/thread state, never page content. A cursor keeps just one record
+  // in memory at a time (getAll() would hold every ~200 KB body at once); each body is
+  // deserialised transiently into cur.value, then projected out and discarded. Newest-first.
   async function listMetaRecent() {
     const out = await withStore('readonly', (s) => new Promise((resolve, reject) => {
       const acc = [];
@@ -218,7 +218,7 @@
         const cur = req.result;
         if (!cur) { resolve(acc); return; }
         const v = cur.value;
-        acc.push({ id: v.id, url: v.url, timestamp: v.timestamp, snoozeState: v.snoozeState || null,
+        acc.push({ id: v.id, url: v.url, timestamp: v.timestamp, lastAccessed: v.lastAccessed, snoozeState: v.snoozeState || null,
           threadId: v.threadId || null, threadLead: !!v.threadLead });
         cur.continue();
       };
