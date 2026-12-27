@@ -2355,18 +2355,19 @@
       const T = (window.kept && window.kept.titles) || {};
       const body = ctx.body;
       const cssEsc = (s) => ((window.CSS && CSS.escape) ? CSS.escape(String(s)) : String(s));
+      // Opening a page dismisses its row — it's a live tab now, not a let-go page. It stays
+      // searchable, and the SW keeps it out of the list until it's let go again. Every
+      // matching row goes: a leftover duplicate would re-fire on click.
+      const dismissRow = (id) => body.querySelectorAll('[data-id="' + cssEsc(id) + '"]').forEach((el) => el.remove());
       const handlers = {
-        thread: (id, ev) => send('restore-thread', { recordId: id, ...openOpts(ev) }),
+        thread: (id, ev) => {
+          send('restore-thread', { recordId: id, ...openOpts(ev) });
+          dismissRow(id);
+        },
         bookmark: (url, ev) => send('open-bookmark', { url, ...openOpts(ev) }),
         open: (id, ev) => {
           send('recall-open', { recordId: id, ...openOpts(ev) });
-          // Opening a page dismisses its row from the shelf — it's a live tab now,
-          // not a let-go page. It stays in the searchable archive (and the recent
-          // shelf omits currently-open pages), so it won't reappear until it's let
-          // go again. Covers recent, back-now, and search-result rows alike.
-          // Remove every matching row — a record can sit in both the recent and the
-          // back-now lists, and leaving the duplicate behind would re-fire on click.
-          body.querySelectorAll('[data-id="' + cssEsc(id) + '"]').forEach((el) => el.remove());
+          dismissRow(id);
         },
         // One-box (Recall v2): a kind:'open' row jumps to the live tab rather than
         // restoring an archived copy. The SW validates the tabId against live state.

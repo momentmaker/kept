@@ -108,6 +108,10 @@ again. The system visibly gets smarter ("I'll keep GitHub PRs open for you").
   reset its clock or its Recall recency. Found while dogfooding: checking whether tabs
   were gone reset every clock, so Bold never fired. Time in front only — no in-page
   interaction signals (privacy line).
+- **Reopened means yours again** *(2026-12-27)*: opening a page from Kept takes it off
+  every list you browse (Recall, popup, Pick up where you left off) until it's let go
+  again, not just while its tab is open. A thread leaves once all its pages were
+  reopened. Search always finds everything (`recallpage.stillLetGo`).
 - **Hard "never-touch" list:** unsaved form input, tabs playing audio, mid-flow
   logins/checkouts, pinned tabs, frequently-revisited tabs (now: a longer window,
   not immunity).

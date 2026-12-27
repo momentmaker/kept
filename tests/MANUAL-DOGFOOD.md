@@ -243,6 +243,8 @@ verified by hand.
 - [ ] Opening any board row — **recent, back-now, or a search result** — removes it
       from the shelf immediately; a currently-open page no longer shows under recent
       (it returns to the shelf only after it's let go again). Search still finds it.
+- [ ] Reopen a page from Recall, then **follow a link on it** or **close its tab**, and
+      open a new tab: it's still not listed (board or popup). Let it go again → it's back.
 - [ ] **"When I'm back"** does *not* return on a mid-session SW wake; it surfaces
       on the **next browser startup** (snoozed row reads "next time you're back").
 - [ ] Returning several snoozes at once shows them all under "Back now"; the

@@ -1422,9 +1422,9 @@ async function blocklistAdd(host) {
 
 async function listRecent(limit) {
   await sweepPendingForget(Date.now()); // keep shelf set-offers free of just-forgotten siblings
-  // Over-fetch: a settled thread collapses to one row, so take more before collapsing.
-  const recs = await store.listRecent(limit * 4);
-  const items = recs.filter((r) => !r.snoozeState).map((r) => ({ // snoozed/back-now live in their own groups
+  // Cap last: reopened pages drop out and a settled thread collapses to one row.
+  const recs = recallpage.stillLetGo((await store.listRecent()).filter((r) => !r.snoozeState)); // snoozed/back-now live in their own groups
+  const items = recs.map((r) => ({
     id: r.id, title: r.title, url: r.url, host: r.host,
     timestamp: r.timestamp, contentLess: r.contentLess, autoClosed: !!r.autoClosed,
     siblings: Array.isArray(r.siblings) ? r.siblings : [],
@@ -1635,16 +1635,16 @@ async function getRecallResults(q, opts = {}) {
     // Proactive "reaching for these" (U9) + calm paging past the peek (recall panel paging).
     // Page 0 stays the intent-ranked peek; pages 1+ walk the REST of the let-go archive
     // reverse-chronologically. A content-free meta read builds the deduped archive; only the
-    // visible page's records are hydrated. A page you have OPEN now, or a snoozed page, is
-    // not a pageable let-go — omit both (mirrors the pre-paging proactive filter).
+    // visible page's records are hydrated. A page you have OPEN now, one you've reopened
+    // since it was let go, or a snoozed page is not a pageable let-go — omit all three.
     const pageSize = (opts.pageSize > 0) ? opts.pageSize : proactive.DEFAULT_CAP;
     const page = (opts.page > 0) ? opts.page : 0;
     const openTabs = await chrome.tabs.query({}).catch(() => []);
     const openKeys = new Set(openTabs.map((t) => (t.url ? cluster.originPathKey(t.url) : null)).filter(Boolean));
-    const archive = recallmerge.dedupeRecords(threads.collapse(
+    const archive = recallmerge.dedupeRecords(threads.collapse(recallpage.stillLetGo(
       (await store.listMetaRecent())
         .filter((m) => m.url && !m.snoozeState && !openKeys.has(cluster.originPathKey(m.url)))
-    ));
+    )));
     const threadSizes = new Map(archive.filter((m) => m.threadSize).map((m) => [m.id, m.threadSize]));
     // Page 0 = the proactive peek, ranked over the recent window (same peek (recency+frequency-dominated);
     // the candidate set is just filtered/deduped before the rank window, and cap is 6→7 when the board asks).
@@ -1728,6 +1728,8 @@ async function restoreSet(recordId, urls, opts = {}) {
   for (let i = 0; i < plan.length; i++) {
     const res = await reopenUrl(plan[i], openTabs, { ...opts, where: opentarget.groupWhere(opts.where, i) }).catch((e) => { logErr(e); return null; });
     if (res && (res.created || res.navigated)) opened += 1;
+    const own = res && await store.getByCanonicalKey(cluster.originPathKey(plan[i]));
+    if (own) await store.touch(own.id);
   }
   return { ok: true, opened };
 }
@@ -1738,9 +1740,9 @@ async function restoreSet(recordId, urls, opts = {}) {
 const RESUME_MAX_AGE_MS = 3 * 86400000;
 const RESUME_CAP = 5;
 async function resumeList() {
-  // A thread you've already brought back (its lead page is open) isn't waiting for you.
+  // A thread you've already brought back (reopened, or its lead page is open) isn't waiting for you.
   const openKeys = new Set((await chrome.tabs.query({}).catch(() => [])).map((t) => (t.url ? cluster.originPathKey(t.url) : '')).filter(Boolean));
-  const picks = threads.recent(await store.listMetaRecent(), Date.now(), { maxAgeMs: RESUME_MAX_AGE_MS, cap: RESUME_CAP * 3 });
+  const picks = threads.recent(recallpage.stillLetGo(await store.listMetaRecent()), Date.now(), { maxAgeMs: RESUME_MAX_AGE_MS, cap: RESUME_CAP * 3 });
   const items = [];
   for (const p of picks) {
     if (items.length >= RESUME_CAP) break;
