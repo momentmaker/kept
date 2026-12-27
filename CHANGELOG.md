@@ -7,6 +7,8 @@ All notable changes to Kept are documented here. The format follows
 
 ## [Unreleased]
 
+## [2.3.1] — 2026-12-27
+
 ### Fixed
 - **A page you reopen now stays out of the Recall list.** It used to come back as soon
   as you followed a link on it or closed its tab, often at the top. Now it returns only
@@ -216,7 +218,8 @@ First public release — submitted to the Chrome Web Store.
   when you turn on content indexing or add a panel source — never by default.
 - No remote code; the extension is unminified vanilla JS bundled in the package.
 
-[Unreleased]: https://github.com/momentmaker/kept/compare/v2.3.0...HEAD
+[Unreleased]: https://github.com/momentmaker/kept/compare/v2.3.1...HEAD
+[2.3.1]: https://github.com/momentmaker/kept/releases/tag/v2.3.1
 [2.3.0]: https://github.com/momentmaker/kept/releases/tag/v2.3.0
 [2.2.0]: https://github.com/momentmaker/kept/releases/tag/v2.2.0
 [2.1.0]: https://github.com/momentmaker/kept/releases/tag/v2.1.0
